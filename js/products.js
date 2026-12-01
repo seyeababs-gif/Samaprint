@@ -29,7 +29,7 @@
       vues: {
         front: { label: "Devant", zone: { x: 160, y: 130, w: 180, h: 260 },
           dessiner(ctx, c) { corps(ctx, TSHIRT_FRONT, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140 M170 40 Q250 110 330 40", c); } },
-        back: { label: "Dos", zone: { x: 150, y: 100, w: 200, h: 300 },
+        back: { label: "Dos", zone: { x: 160, y: 105, w: 180, h: 280 },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140", c); } }
       }
     },
@@ -44,7 +44,7 @@
             remplir(ctx, "M170 40 L215 120 L250 92 Z M330 40 L285 120 L250 92 Z", ombre(c, -0.12), c);
             trait(ctx, "M250 92 L250 175 M240 112 L260 112 M240 140 L260 140 M240 166 L260 166", c);
           } },
-        back: { label: "Dos", zone: { x: 150, y: 100, w: 200, h: 300 },
+        back: { label: "Dos", zone: { x: 160, y: 110, w: 180, h: 270 },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); remplir(ctx, "M170 40 Q250 70 330 40 L330 52 Q250 82 170 52 Z", ombre(c, -0.12), c); } }
       }
     },
@@ -59,7 +59,7 @@
             remplir(ctx, "M160 58 Q250 -20 340 58 Q310 128 250 134 Q190 128 160 58 Z", ombre(c, -0.15), c);
             trait(ctx, "M160 400 L340 400 L372 486 L128 486 Z M232 134 L226 210 M268 134 L274 210 M106 506 L394 506", c);
           } },
-        back: { label: "Dos", zone: { x: 155, y: 214, w: 190, h: 256 },
+        back: { label: "Dos", zone: { x: 160, y: 205, w: 180, h: 240 },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 10 340 58 L320 120 Q250 140 180 120 Z", ombre(c, -0.1), c);
@@ -73,7 +73,7 @@
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
         front: { label: "Devant", zone: { x: 172, y: 146, w: 156, h: 230 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
-        back: { label: "Dos", zone: { x: 162, y: 104, w: 176, h: 280 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
+        back: { label: "Dos", zone: { x: 170, y: 105, w: 160, h: 260 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
       }
     },
     {
@@ -82,7 +82,7 @@
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
         front: { label: "Devant", zone: { x: 160, y: 130, w: 180, h: 260 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
-        back: { label: "Dos", zone: { x: 150, y: 100, w: 200, h: 300 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
+        back: { label: "Dos", zone: { x: 162, y: 105, w: 176, h: 280 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
       }
     },
     {
@@ -91,7 +91,7 @@
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
         front: { label: "Devant", zone: { x: 166, y: 160, w: 168, h: 240 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
-        back: { label: "Dos", zone: { x: 160, y: 120, w: 180, h: 280 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
+        back: { label: "Dos", zone: { x: 170, y: 120, w: 160, h: 270 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
       }
     },
     {

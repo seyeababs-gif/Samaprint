@@ -469,7 +469,7 @@
 
   // ---------- Mockups réalistes ----------
   // mockups/{produit}-{vue}.webp : niveaux de gris = lumière (128 neutre), alpha = silhouette.
-  const VERSION_MOCKUPS = "5";
+  const VERSION_MOCKUPS = "6";
   const mockups = {}, mockupsPrets = {};
   function chargerMockup(id, vue) {
     const cle = id + "-" + vue;
