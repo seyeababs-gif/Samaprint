@@ -56,7 +56,7 @@ function listePremium() {
   if (!cachePremium) {
     const ctx = { window: { SAMA_DESIGNS: [], SAMA_CONFIG: {} } }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(RACINE, "js", "designs-premium.js"), "utf8"), ctx);
-    cachePremium = ctx.window.SAMA_PREMIUM || [];
+    cachePremium = (ctx.window.SAMA_PREMIUM || []).filter(d => d.fichier);
   }
   return cachePremium;
 }
@@ -424,7 +424,7 @@ async function api(req, res, route, q) {
 // ---------- Fichiers du site (liste blanche) ----------
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon" };
-const PUBLICS = ["index.html", "admin.html", "manifest.webmanifest", "sw.js"], DOSSIERS = ["css/", "js/", "mockups/", "icons/"];
+const PUBLICS = ["index.html", "admin.html", "manifest.webmanifest", "sw.js"], DOSSIERS = ["css/", "js/", "mockups/", "icons/", "designs/"];
 function statique(req, res, chemin) {
   let rel = decodeURIComponent(chemin).replace(/^\/+/, "");
   if (rel === "" ) rel = "index.html";

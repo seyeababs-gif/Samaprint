@@ -1,9 +1,13 @@
-// Collection « Premium » : 44 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : 57 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
   const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_33tFAnmtBydJTHrZjNdCvemoAtn/hf_20261201_";
   const collection = [
+    // ----- Serigne Touba (portraits stylisés, fichiers dans designs/) -----
+    { id: "st-medaillon", nom: "Serigne Touba, médaillon d'or", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#ffffff", local: "designs/st-medaillon" },
+    { id: "st-arche", nom: "Serigne Touba, Khadimou Rassoul", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", local: "designs/st-arche" },
+    { id: "st-street", nom: "Serigne Touba streetwear", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba", "Streetwear"], vitrine: "#ffffff", local: "designs/st-street" },
     // ----- Culture & patrimoine (remplacent les anciens designs basiques) -----
     { id: "pr-touba", nom: "Touba, la ville sainte", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Religion"], vitrine: "#ffffff", fichier: "132647_518954b0-872c-4541-a872-ebe92637a200" },
     { id: "pr-gamou", nom: "Gamou, Tivaouane", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Religion"], vitrine: "#141414", fichier: "132648_cffba8e1-f525-4f39-9270-ef5f686d9e7f" },
@@ -21,6 +25,17 @@
     { id: "pr-soumbedioune", nom: "Soumbédioune", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Mer"], vitrine: "#ffffff", fichier: "132822_3690f3fc-ee90-44d0-800d-ba1c53f71eac" },
     { id: "pr-baobab-or", nom: "Baobab d'or, 221", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Baobab"], vitrine: "#141414", fichier: "132828_32dc6ca4-008b-4ce6-9d4f-a46a6dde9484" },
     { id: "pr-sunu-gainde", nom: "Sunu Gaïndé", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Sénégal", "Lion", "Streetwear"], vitrine: "#141414", fichier: "132823_31ffcdc8-c69d-405c-b83b-6fda6bc84eac" },
+    // ----- Série 4 -----
+    { id: "pr-magal", nom: "Touba Magal", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Religion"], vitrine: "#141414", fichier: "135632_8cf82abc-f3aa-42be-916f-1ecaca63ceaf" },
+    { id: "pr-dakar-hoops", nom: "Dakar Hoops", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Sport", "Basket", "Streetwear"], vitrine: "#141414", fichier: "135631_254d4af5-5de1-435f-9c8f-5189a1bdb6b1" },
+    { id: "pr-taxi-dakar", nom: "Taxi Dakar", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Vintage"], vitrine: "#ffffff", fichier: "135632_bc5cfe8a-64aa-4cdf-9227-03edcca2b63f" },
+    { id: "pr-class-2027", nom: "Class of 2027", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Étudiants", "Famille"], vitrine: "#ffffff", fichier: "135635_a37e7431-62b7-4012-a856-050e7e99de51" },
+    { id: "pr-tailleur", nom: "Tailleur de Dakar", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Business", "Culture", "Wax"], vitrine: "#ffffff", fichier: "135632_3204ec46-9e85-4c2b-aef8-af6e9f2a094a" },
+    { id: "pr-diriyanke", nom: "Diriyanké", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Mode", "Femme", "Culture"], vitrine: "#ffffff", fichier: "135634_45761b62-88b1-4f42-8399-ced4ee175959" },
+    { id: "pr-gamer-221", nom: "Gamer 221", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Tech", "Geek", "Humour"], vitrine: "#141414", fichier: "135635_0ac68ae3-7f76-43f9-b934-d660eb2e415a" },
+    { id: "pr-kayar", nom: "Kayar pêche", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Mer"], vitrine: "#ffffff", fichier: "135631_35310615-2668-4bdb-977c-cd9c5e36ad60" },
+    { id: "pr-borom-boppam", nom: "Borom boppam", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Streetwear", "Wolof", "Business"], vitrine: "#ffffff", fichier: "135718_b0f2fff1-f4ae-4b79-9d98-017615cb00c9" },
+    { id: "pr-njaboot", nom: "Njaboot, la famille", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Famille", "Enfants", "Animaux"], vitrine: "#ffffff", fichier: "135721_96ceaf84-5c75-4b01-be22-16d52bf97c07" },
     // ----- Sénégal, fierté nationale -----
     { id: "pr-gainde", nom: "Gaïndé couronné", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Sénégal", "Lion"], vitrine: "#141414", fichier: "124425_33b51415-5b98-4f67-8a16-6a42c03a017d" },
     { id: "pr-senegal-wax", nom: "SÉNÉGAL en wax", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Sénégal", "Wax", "Typo"], vitrine: "#ffffff", fichier: "124429_d6060d4f-ddca-4526-8acc-7f8c257173c5" },
@@ -58,6 +73,8 @@
     { id: "pr-attaya-cool", nom: "Attaya cool", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Culture", "Humour", "Wolof"], vitrine: "#ffffff", fichier: "125112_097b302f-1c35-4714-be29-6048986385bf" },
   ];
   collection.forEach(d => {
+    d.collection = "Premium";
+    if (d.local) { d.src = d.local + ".webp?v=1"; d.mini = d.local + "-m.webp?v=1"; d.natW = 2000; return; }
     d.distant = CDN + d.fichier + ".png";
     d.natW = 2048; // résolution d'origine utilisée pour l'impression
     d.collection = "Premium";
