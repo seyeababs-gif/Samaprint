@@ -138,3 +138,9 @@ crée deux tailles (1200 px pour l'atelier, 360 px pour les vignettes) et les ga
 Elles sont ensuite servies par `api/?r=premium/ID` (et `&t=m` pour la vignette). Pour l'impression,
 l'original 2048 px est dans `samaprint-data/premium/ID-orig.png`.
 Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'identifiant de fichier Higgsfield.
+
+## Médias de marque
+
+- Vidéo d'accueil : `api/?r=premium/hero-video` (lue en fond du hero, coupée en mode économie de données).
+- Pub verticale pour statuts WhatsApp / TikTok : `https://ton-domaine/api/?r=premium/pub-verticale`.
+- Image de partage WhatsApp / Facebook : `api/?r=premium/partage` (adresse absolue injectée par server.js dans `og:image`).

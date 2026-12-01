@@ -262,8 +262,8 @@ if ($ressource === 'premium' && $id !== '') {
   $src = @file_get_contents(dirname(__DIR__) . '/js/designs-premium.js') ?: '';
   if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '"[^\n]*?fichier:\s*"([\w-]+)"([^\n]*)/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
     repondre(404, ['erreur' => 'Introuvable']);
-  $ext = preg_match('/ext:\s*"(webp|jpg|jpeg|png)"/', $mm[2], $me) ? $me[1] : 'png';
-  $types = ['png' => 'image/png', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg'];
+  $ext = preg_match('/ext:\s*"(webp|jpg|jpeg|png|mp4)"/', $mm[2], $me) ? $me[1] : 'png';
+  $types = ['png' => 'image/png', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'mp4' => 'video/mp4'];
   $t = ($_GET['t'] ?? '') === 'm' ? 'm' : 'g';
   @mkdir("$D/premium", 0755, true);
   $sortie = "$D/premium/$id-$t.$ext";

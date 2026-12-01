@@ -56,7 +56,7 @@ function listePremium() {
   if (!cachePremium) {
     const ctx = { window: { SAMA_DESIGNS: [], SAMA_CONFIG: {} } }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(RACINE, "js", "designs-premium.js"), "utf8"), ctx);
-    cachePremium = [...(ctx.window.SAMA_PREMIUM || []), ...(ctx.window.SAMA_LOOKBOOK || [])].filter(d => d.fichier);
+    cachePremium = [...(ctx.window.SAMA_PREMIUM || []), ...(ctx.window.SAMA_LOOKBOOK || []), ...Object.values(ctx.window.SAMA_MEDIAS || {})].filter(d => d.fichier);
   }
   return cachePremium;
 }
@@ -259,8 +259,18 @@ async function api(req, res, route, q) {
   if (ressource === "premium" && id && m === "GET") {
     const fichier = await premium.obtenir(id, q.get("t") === "m" ? "m" : "g").catch(e => { console.warn("Premium", id, e.message); return null; });
     if (!fichier) erreur(404, "Image indisponible");
-    const type = fichier.endsWith(".webp") ? "image/webp" : /\.jpe?g$/.test(fichier) ? "image/jpeg" : "image/png";
-    res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+    const type = fichier.endsWith(".webp") ? "image/webp" : /\.jpe?g$/.test(fichier) ? "image/jpeg" : fichier.endsWith(".mp4") ? "video/mp4" : "image/png";
+    const taille = fs.statSync(fichier).size, entetes = { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Accept-Ranges": "bytes" };
+    // Lecture partielle (Range) : indispensable pour la vidéo sur iPhone
+    const plage = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (plage) {
+      let debut = plage[1] === "" ? Math.max(0, taille - parseInt(plage[2] || "0")) : parseInt(plage[1]);
+      let fin = plage[1] !== "" && plage[2] !== "" ? Math.min(parseInt(plage[2]), taille - 1) : taille - 1;
+      if (isNaN(debut) || debut >= taille || debut > fin) { res.writeHead(416, { "Content-Range": `bytes */${taille}` }); return res.end(); }
+      res.writeHead(206, { ...entetes, "Content-Range": `bytes ${debut}-${fin}/${taille}`, "Content-Length": fin - debut + 1 });
+      return fs.createReadStream(fichier, { start: debut, end: fin }).pipe(res);
+    }
+    res.writeHead(200, { ...entetes, "Content-Length": taille });
     return fs.createReadStream(fichier).pipe(res);
   }
   if (ressource === "image" && id) {
@@ -435,6 +445,12 @@ function statique(req, res, chemin) {
   if (!ok || !fichier.startsWith(RACINE)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Page introuvable"); }
   fs.readFile(fichier, (err, contenu) => {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Page introuvable"); }
+    if (rel === "index.html") {
+      // Image de partage WhatsApp/Facebook : les robots exigent une adresse absolue
+      const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
+      const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0] === "http" ? "http" : "https";
+      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="${proto}://${hote}/">`));
+    }
     const ext = path.extname(fichier);
     res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
       "Cache-Control": [".html", ".js", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=2592000" });

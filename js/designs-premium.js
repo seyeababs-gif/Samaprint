@@ -112,6 +112,18 @@
     l.src = CFG.sansServeur ? l.distant : "api/?r=premium/" + l.id;
   });
   window.SAMA_LOOKBOOK = lookbook;
+
+  // ----- Médias de marque : vidéo d'accueil, pub verticale, image de partage WhatsApp/Facebook -----
+  const medias = {
+    heroVideo: { id: "hero-video", fichier: "172803_ef4eac2d-88c0-4b82-b57b-3a44837092ec", ext: "mp4" },
+    pubVerticale: { id: "pub-verticale", fichier: "172806_80b5461c-0676-410c-9a80-ae5ed667f44b", ext: "mp4" },
+    partage: { id: "partage", fichier: "172808_256ac41a-39a9-4573-8a5b-a66c72a7cb97", ext: "jpeg" },
+  };
+  Object.values(medias).forEach(x => {
+    x.distant = CDN + x.fichier + "." + x.ext;
+    x.src = CFG.sansServeur ? x.distant : "api/?r=premium/" + x.id;
+  });
+  window.SAMA_MEDIAS = medias;
   window.SAMA_PREMIUM = collection;
   // Les anciens designs vectoriels basiques sont archivés : invisibles, mais toujours valides pour les paniers et commandes existants
   window.SAMA_DESIGNS.forEach(d => { d.archive = true; });

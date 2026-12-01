@@ -182,6 +182,18 @@
         <div class="logos-paiement">${Object.values(CFG.paiement).map(p => `<span style="--c:${p.couleur}">${esc(p.label)}</span>`).join("")}</div>
       </section>`;
 
+    // Vidéo d'ambiance derrière le hero (pas en mode économie de données ni si l'utilisateur limite les animations)
+    const M = window.SAMA_MEDIAS || {}, cnx = navigator.connection || {};
+    const lent = cnx.saveData || /(^|-)2g$/.test(cnx.effectiveType || "");
+    if (M.heroVideo && M.heroVideo.src && !lent && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const v = document.createElement("video");
+      Object.assign(v, { muted: true, autoplay: true, loop: true, playsInline: true, preload: "metadata", className: "hero-video" });
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.src = M.heroVideo.src;
+      v.addEventListener("playing", () => $(".hero") && $(".hero").classList.add("avec-video"), { once: true });
+      $(".hero").prepend(v);
+      v.play().catch(() => {});
+    }
     const hv = $("#hero-visuel");
     [["tshirt", "#ffffff", "pr-lions-221"], ["hoodie", "#141414", "pr-gainde"], ["tshirt", "#FDEF42", "pr-senegal-wax"]].forEach(([pid, c, did], i) => {
       const m = miniature(produit(pid), c, DESIGNS.find(d => d.id === did).src, "front", 520);
