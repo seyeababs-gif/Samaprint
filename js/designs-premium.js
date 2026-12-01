@@ -1,4 +1,4 @@
-// Collection « Premium » : 86 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : 98 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
@@ -39,6 +39,19 @@
     { id: "pr-soumbedioune", nom: "Soumbédioune", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Mer"], vitrine: "#ffffff", fichier: "132822_3690f3fc-ee90-44d0-800d-ba1c53f71eac" },
     { id: "pr-baobab-or", nom: "Baobab d'or, 221", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Baobab"], vitrine: "#141414", fichier: "132828_32dc6ca4-008b-4ce6-9d4f-a46a6dde9484" },
     { id: "pr-sunu-gainde", nom: "Sunu Gaïndé", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Sénégal", "Lion", "Streetwear"], vitrine: "#141414", fichier: "132823_31ffcdc8-c69d-405c-b83b-6fda6bc84eac" },
+    // ----- Événements : baby shower, anniversaires, baptême, diplôme, mariage, famille -----
+    { id: "ev-baby-shower", nom: "Baby Shower", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Baby shower"], vitrine: "#ffffff", fichier: "185831_3c6b5765-85ff-43fc-89cc-89870289322e" },
+    { id: "ev-garcon-fille", nom: "Garçon ou fille ?", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Baby shower"], vitrine: "#ffffff", fichier: "185830_cd6ade26-287c-4b90-b807-04b05de09e2e" },
+    { id: "ev-futur-papa", nom: "Futur Papa", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Baby shower", "Famille"], vitrine: "#ffffff", fichier: "185830_32cc04de-70d3-4051-a7a2-6c7c579413ad" },
+    { id: "ev-future-maman", nom: "Future Maman", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Baby shower", "Famille", "Femme"], vitrine: "#ffffff", fichier: "185830_add608ea-3aee-4095-9591-a3cf8d55ee5f" },
+    { id: "ev-joyeux-anniv", nom: "Joyeux Anniversaire", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Anniversaire", "Fêtes"], vitrine: "#ffffff", fichier: "185832_a0283bb7-f116-468e-a91f-2633e8c4fa3a" },
+    { id: "ev-birthday-squad", nom: "Birthday Squad", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Anniversaire", "Fêtes"], vitrine: "#ffffff", fichier: "185832_28817a35-b7aa-4d4a-9eb8-d0524afc4de0" },
+    { id: "ev-mon-anniv", nom: "C'est mon anniv !", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Anniversaire", "Enfants"], vitrine: "#ffffff", fichier: "185830_26df935b-078c-494e-a4c4-04e341756c92" },
+    { id: "ev-dirty-thirty", nom: "Dirty Thirty", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Événements", "Anniversaire", "Fêtes"], vitrine: "#141414", fichier: "185831_bb151996-c779-4a2d-a154-30cc2629d1e2" },
+    { id: "ev-ngente", nom: "Ngénte, bienvenue bébé", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Baptême", "Famille", "Culture"], vitrine: "#ffffff", fichier: "190009_63c7c629-2132-4538-a835-20b5404acb31" },
+    { id: "ev-diplome", nom: "Diplômé, promo 2027", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Diplôme", "Étudiants"], vitrine: "#ffffff", fichier: "190010_c46a5af6-6d19-48b1-86d3-05cf751ee1da" },
+    { id: "ev-team-mariee", nom: "Team Mariée", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Mariage", "Femme"], vitrine: "#ffffff", fichier: "190009_b780d95c-0e2e-4417-8662-0a948051f865" },
+    { id: "ev-njaboot-gi", nom: "Njaboot gi, réunion de famille", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Événements", "Famille", "Culture"], vitrine: "#ffffff", fichier: "190011_8783d927-89cf-494d-b95a-a83a4b081bcf" },
     // ----- Série 6 -----
     { id: "pr-cafe-touba", nom: "Café Touba", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Cuisine", "Vintage"], vitrine: "#ffffff", fichier: "184811_91243c5d-e928-4d95-a9d9-4f5147cee5f2" },
     { id: "pr-dakar-gothic", nom: "DAKAR gothique", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Streetwear", "Dakar", "Typo"], vitrine: "#ffffff", fichier: "184812_76106223-d155-4139-a0d0-edcd0779f279" },
