@@ -14,8 +14,10 @@
     const tailles = {};
     // Emplacement du design : mode, décalage vertical, taille, face
     const pl = { mode: "centre", decalage: 0, taille: 1, face: "front" };
+    const maillot = { nom: "", numero: "" };
+    const avecMaillot = () => !!(p.vues.back && (maillot.nom || maillot.numero));
     const PLACEMENTS = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format"]];
-    const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0);
+    const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0) + (avecMaillot() ? CFG.prixImpressionFace : 0);
     const createurLien = d.boutique ? `<a href="#/boutique/${esc(d.boutique)}">${esc(d.createur)}</a>` : esc(d.createur);
     const lien = urlPage("#/design/" + d.id);
 
@@ -39,6 +41,15 @@
           <button class="btn btn-secondaire" data-regle="moins">− Plus petit</button>
           <button class="btn btn-secondaire" data-regle="plus">+ Plus grand</button>
         </div>
+        <details class="maillot" id="bloc-maillot">
+          <summary>${ico("ballon")} Nom et numéro au dos, style maillot <small>+${fcfa(CFG.prixImpressionFace)}</small></summary>
+          <div class="maillot-champs">
+            <label>Nom<input id="m-nom" maxlength="14" placeholder="DIOP" autocomplete="off"></label>
+            <label>Numéro<input id="m-num" inputmode="numeric" maxlength="2" placeholder="10" autocomplete="off"></label>
+          </div>
+          <div class="maillot-apercu" id="m-apercu"></div>
+          <p class="aide-maillot">Une équipe entière avec un nom par personne ? <a href="#/volume">Demande un devis groupé</a>, c'est moins cher.</p>
+        </details>
         <h3 class="volet-titre">Taille <button class="lien" id="guide">Guide des tailles</button></h3>
         <div class="fiche-tailles" id="tailles"></div>
         <div class="fiche-actions">
@@ -55,6 +66,43 @@
       <section class="bloc" id="bloc-avis"></section>
       <section class="bloc"><h2>Vous aimerez aussi</h2><div class="grille-designs defile" id="similaires"></div></section>`;
 
+    // Construit l'article complet (design + nom/numéro au dos) dans un éditeur hors écran
+    async function construire() {
+      const cv = document.createElement("canvas");
+      const ed = new window.SamaEditeur(cv, { produit: p, couleur });
+      const face = p.vues[pl.face] ? pl.face : "front";
+      ed.vue = face;
+      await ed.ajouterImage(d.src, { designId: d.id, prix: d.prix, nom: d.nom, placement: pl });
+      if (avecMaillot()) {
+        await window.SamaEditeur.chargerPolice("Anton");
+        ed.vue = "back";
+        const z = ed.zone;
+        let bas = z.y + z.h * 0.05;
+        if (maillot.nom) {
+          const o = ed.ajouterTexte(maillot.nom, { police: "Anton", taille: 60, espacement: 4, courbe: 10, y: 1 });
+          o.echelle = Math.min((z.w * 0.86) / o.w, (z.h * 0.13) / o.h);
+          o.y = bas + (o.h * o.echelle) / 2; bas = o.y + (o.h * o.echelle) / 2 + z.h * 0.03;
+        }
+        if (maillot.numero) {
+          const o = ed.ajouterTexte(maillot.numero, { police: "Anton", taille: 200, y: 1 });
+          o.echelle = Math.min((z.w * 0.7) / o.w, (z.h * 0.4) / o.h);
+          o.y = bas + (o.h * o.echelle) / 2;
+        }
+      }
+      ed.selection = null;
+      return ed;
+    }
+    let minuterie;
+    function apercuMaillot() {
+      clearTimeout(minuterie);
+      const box = $("#m-apercu"); if (!box) return;
+      if (!avecMaillot()) { box.innerHTML = ""; return; }
+      minuterie = setTimeout(async () => {
+        const ed = await construire();
+        await window.SamaEditeur.chargerMockup(p.id, "back").catch(() => {});
+        box.innerHTML = `<img src="${ed.apercu("back", 360)}" alt="Aperçu du dos">`;
+      }, 250);
+    }
     const scene = $("#scene");
     function dessiner() {
       if (!p.vues[pl.face]) pl.face = "front";
@@ -63,6 +111,8 @@
       const actif = pl.face === "back" ? "dos" : pl.mode;
       $("#placement").innerHTML = options.map(([k, l]) => `<button class="chip ${k === actif ? "on" : ""}" data-place="${k}">${esc(l)}</button>`).join("");
       $("#nom-placement").textContent = (options.find(o => o[0] === actif) || options[0])[1];
+      $("#bloc-maillot").hidden = !p.vues.back;
+      apercuMaillot();
       $("#prix").textContent = fcfa(prixUnit());
       $("#nom-produit").textContent = p.nom;
       $("#choix").innerHTML = ""; $$("#choix button").forEach(b => b.remove());
@@ -85,6 +135,7 @@
       else if (t.dataset.couleur) { couleur = t.dataset.couleur; dessiner(); }
       else if (t.dataset.place) {
         const k = t.dataset.place;
+        if (k === "dos" && avecMaillot()) { toast("Le dos est réservé au nom et au numéro : le design reste devant"); return; }
         if (k === "dos") Object.assign(pl, { face: "back", mode: "haut", decalage: 0.04, taille: 1.2 });
         else Object.assign(pl, { face: "front", mode: k, decalage: 0, taille: 1 });
         dessiner();
@@ -102,18 +153,22 @@
       else if (t.id === "copier") { try { await navigator.clipboard.writeText(lien); toast("Lien copié"); } catch { toast(lien); } }
       else if (t.id === "ajouter") ajouter();
     };
+    app.oninput = e => {
+      if (e.target.id === "m-nom") { maillot.nom = e.target.value.toUpperCase().replace(/[^A-ZÀ-Ÿ' .-]/g, "").slice(0, 14); e.target.value = maillot.nom; }
+      else if (e.target.id === "m-num") { maillot.numero = e.target.value.replace(/\D/g, "").slice(0, 2); e.target.value = maillot.numero; }
+      else return;
+      if (avecMaillot() && pl.face === "back") Object.assign(pl, { face: "front", mode: "centre", decalage: 0, taille: 1 });
+      dessiner();
+    };
     async function ajouter() {
       if (!Object.keys(tailles).length) { if (p.tailles.length === 1) tailles[p.tailles[0]] = 1; else { toast("Choisis ta taille", "erreur"); $("#tailles").scrollIntoView({ block: "center", behavior: "smooth" }); return; } }
-      const cv = document.createElement("canvas");
-      const ed = new window.SamaEditeur(cv, { produit: p, couleur });
+      const ed = await construire();
       const face = p.vues[pl.face] ? pl.face : "front";
-      ed.vue = face;
-      await ed.ajouterImage(d.src, { designId: d.id, prix: d.prix, nom: d.nom, placement: pl });
-      await window.SamaEditeur.chargerMockup(p.id, face).catch(() => {});
-      ed.selection = null;
+      const faces = avecMaillot() ? ["front", "back"] : [face];
+      for (const v of faces) await window.SamaEditeur.chargerMockup(p.id, v).catch(() => {});
       const qte = U.somme(tailles), c = p.couleurs.find(x => x.hex === couleur);
-      S.Panier.ajouter({ produitId: p.id, nom: p.nom, couleur, couleurNom: c ? c.nom : "", tailles: { ...tailles }, prixUnitaire: prixUnit(), faces: 1,
-        designs: d.prix ? [{ id: d.id, nom: d.nom, prix: d.prix }] : [], design: ed.exporter(), apercus: { [face]: ed.apercu(face, 300) } });
+      S.Panier.ajouter({ produitId: p.id, nom: p.nom, couleur, couleurNom: c ? c.nom : "", tailles: { ...tailles }, prixUnitaire: prixUnit(), faces: faces.length,
+        designs: d.prix ? [{ id: d.id, nom: d.nom, prix: d.prix }] : [], design: ed.exporter(), apercus: Object.fromEntries(faces.map(v => [v, ed.apercu(v, 300)])) });
       U.afficherModale(`<div class="modale-ok">${ico("check")}</div><h2>Ajouté au panier</h2><p>${esc(d.nom)} · ${esc(p.nom)} · ${qte} pièce${qte > 1 ? "s" : ""}</p>
         <div class="cta colonne"><a class="btn btn-primaire" href="#/panier" data-fermer>Voir le panier</a><button class="btn btn-secondaire" data-fermer>Continuer mes achats</button></div>`);
     }
