@@ -1,4 +1,4 @@
-// Collection « Premium » : 70 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : 86 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
@@ -39,6 +39,23 @@
     { id: "pr-soumbedioune", nom: "Soumbédioune", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Mer"], vitrine: "#ffffff", fichier: "132822_3690f3fc-ee90-44d0-800d-ba1c53f71eac" },
     { id: "pr-baobab-or", nom: "Baobab d'or, 221", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Baobab"], vitrine: "#141414", fichier: "132828_32dc6ca4-008b-4ce6-9d4f-a46a6dde9484" },
     { id: "pr-sunu-gainde", nom: "Sunu Gaïndé", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Sénégal", "Lion", "Streetwear"], vitrine: "#141414", fichier: "132823_31ffcdc8-c69d-405c-b83b-6fda6bc84eac" },
+    // ----- Série 6 -----
+    { id: "pr-cafe-touba", nom: "Café Touba", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Cuisine", "Vintage"], vitrine: "#ffffff", fichier: "184811_91243c5d-e928-4d95-a9d9-4f5147cee5f2" },
+    { id: "pr-dakar-gothic", nom: "DAKAR gothique", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Streetwear", "Dakar", "Typo"], vitrine: "#ffffff", fichier: "184812_76106223-d155-4139-a0d0-edcd0779f279" },
+    { id: "pr-chrome-221", nom: "221 chrome Y2K", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Streetwear", "Mode"], vitrine: "#141414", fichier: "184810_7f6f4b44-fe16-4b92-8d2b-4522c9066590" },
+    { id: "pr-korite", nom: "Korité Mubarak", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Religion", "Fêtes", "Culture"], vitrine: "#141414", fichier: "184809_75df83be-f5d2-4726-a063-d0817e60ae58" },
+    { id: "pr-sama-gox", nom: "Sama Gox", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Dakar", "Culture", "Streetwear"], vitrine: "#ffffff", fichier: "184810_d6a84363-e4db-487a-a058-d0c0581261ac" },
+    { id: "pr-leuk-bouki", nom: "Leuk & Bouki", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Enfants", "Culture", "Humour"], vitrine: "#ffffff", fichier: "184810_ba602284-427a-421a-8a62-942b9cd3ce0b" },
+    { id: "pr-ndiaga-ndiaye", nom: "Ndiaga Ndiaye", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Dakar", "Culture", "Vintage"], vitrine: "#ffffff", fichier: "184811_6bf47d5f-02e8-4110-9f31-77901372dc06" },
+    { id: "pr-jef-jel", nom: "Jëf Jël", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Religion", "Baye Fall", "Culture"], vitrine: "#ffffff", fichier: "184810_4e43817f-8e43-4fad-97e6-54e0980fa07b" },
+    { id: "pr-teranga-warrior", nom: "Teranga Warrior", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Mode", "Geek", "Femme"], vitrine: "#ffffff", fichier: "184952_1029903d-9ff2-4862-bab2-ed5926535cde" },
+    { id: "pr-senegal-90s", nom: "Sénégal 90s Classic", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Sport", "Football", "Vintage"], vitrine: "#ffffff", fichier: "184950_becd65f7-9676-4e1e-a6d7-6d63a7fdb790" },
+    { id: "pr-dieuredieuf", nom: "Dieuredieuf", createur: "SamaPrint Studio", prix: 1000, tags: ["Premium", "Wolof", "Typo", "Famille"], vitrine: "#ffffff", fichier: "184951_0cc686a2-3789-489f-b654-cb27e17e835f" },
+    { id: "pr-sama-noppie", nom: "Sama Noppié", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Mariage", "Famille", "Wax"], vitrine: "#ffffff", fichier: "184953_47f4fec2-79b0-4bb7-9b88-14be197a9ce9" },
+    { id: "pr-jakarta", nom: "Jakarta Dakar", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Dakar", "Humour", "Pop art"], vitrine: "#ffffff", fichier: "184952_b2298c45-6e18-4a2d-9419-1f6a864d8db5" },
+    { id: "pr-sine-saloum", nom: "Sine Saloum", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Voyage", "Culture"], vitrine: "#ffffff", fichier: "184951_39c0f115-c8b9-4230-8dfa-823708fd998b" },
+    { id: "pr-djembe", nom: "Djembé mandala", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Musique", "Art", "Culture"], vitrine: "#ffffff", fichier: "184953_07bf0aff-c10f-4787-9eca-4633cbf5510d" },
+    { id: "pr-night-senegal", nom: "Night in Sénégal", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Baobab", "Art"], vitrine: "#141414", fichier: "184952_31ffda11-4a11-46cc-9dd1-061e97936b75" },
     // ----- Série 4 -----
     { id: "pr-magal", nom: "Touba Magal", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Religion"], vitrine: "#141414", fichier: "135632_8cf82abc-f3aa-42be-916f-1ecaca63ceaf" },
     { id: "pr-dakar-hoops", nom: "Dakar Hoops", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Sport", "Basket", "Streetwear"], vitrine: "#141414", fichier: "135631_254d4af5-5de1-435f-9c8f-5189a1bdb6b1" },
