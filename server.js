@@ -84,7 +84,7 @@ async function gemini(idee, style) {
 function catalogue() {
   const ctx = { window: {}, encodeURIComponent };
   vm.createContext(ctx);
-  for (const f of ["config.js", "products.js", "designs.js"]) vm.runInContext(fs.readFileSync(path.join(RACINE, "js", f), "utf8"), ctx);
+  for (const f of ["config.js", "products.js", "designs.js", "designs-senegal.js"]) vm.runInContext(fs.readFileSync(path.join(RACINE, "js", f), "utf8"), ctx);
   const w = ctx.window;
   return {
     produits: Object.fromEntries(w.SAMA_PRODUITS.map(p => [p.id, p.prix])),

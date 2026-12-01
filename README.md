@@ -9,6 +9,7 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 | Atelier mobile-first : barre d'outils en bas, panneaux glissants, zoom automatique sur la zone d'impression | Tableau de bord `/admin` protégé par mot de passe |
 | Texte : 16 polices, **texte en arc**, espacement, contour, modèles prêts (mariage, baptême, équipe…) | Liste des commandes, changement de statut |
 | Photo ou logo : **retrait du fond blanc**, indicateur de qualité d'impression et taille en cm | Téléchargement des **fichiers d'impression PNG haute définition** par face |
+| **Collection Sénégal** (15 designs) : Touba, Tivaouane, Renaissance africaine, laamb, mbalax, ceebu jën, attaya, car rapide, Ndar, Lac Rose, Casamance, devise nationale… |
 | **Studio IA Gemini** dans l'admin : génère un design, retire le fond, publie sur la marketplace |
 | Gestes tactiles (pincer pour zoomer/tourner), guides d'alignement, annuler / rétablir, miroir |
 | **Mockups réalistes** recolorables (volume, plis, maille, coutures) : le design s'imprime dans les plis du tissu, s'enroule autour du mug · 12 designs originaux | Demandes de devis et designs proposés par les créateurs |
@@ -97,6 +98,7 @@ css/style.css     Styles (responsive mobile)
 js/config.js      Réglages de la boutique
 js/products.js    Catalogue et dessins des produits
 js/designs.js     Galerie de designs (SVG)
+js/designs-senegal.js  Collection Sénégal (SVG)
 js/editor.js      Éditeur de personnalisation (canvas, rendu sur mockups)
 mockups/          Visuels produits réalistes (générés par tools/mockups.py)
 js/store.js       Panier, commandes, devis (API ou stockage local)

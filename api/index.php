@@ -79,7 +79,7 @@ function liste(string $dossier, int $max = 500): array {
 // ---------- Catalogue : lu directement dans les fichiers du site (source unique) ----------
 function catalogue(): ?array {
   $js = dirname(__DIR__) . '/js/';
-  $cfg = @file_get_contents($js . 'config.js'); $prd = @file_get_contents($js . 'products.js'); $dsg = @file_get_contents($js . 'designs.js');
+  $cfg = @file_get_contents($js . 'config.js'); $prd = @file_get_contents($js . 'products.js'); $dsg = @file_get_contents($js . 'designs.js') . @file_get_contents($js . 'designs-senegal.js');
   if (!$cfg || !$prd || !$dsg) return null;
   $c = ['produits' => [], 'designs' => [], 'livraison' => [], 'remises' => [], 'impression' => null];
   preg_match_all('/id:\s*"([\w-]+)",\s*nom:\s*"[^"]*",\s*categorie:\s*"[^"]*",\s*prix:\s*(\d+)/u', $prd, $m, PREG_SET_ORDER);

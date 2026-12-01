@@ -133,7 +133,8 @@
       </section>
 
       <section class="bloc">
-        <div class="titre-bloc"><h2>Designs de créateurs sénégalais</h2><a class="lien-fleche" href="#/designs">Marketplace ${ico("fleche")}</a></div>
+        <div class="titre-bloc"><h2>Collection Sénégal</h2><a class="lien-fleche" href="#/designs">Toute la collection ${ico("fleche")}</a></div>
+        <p class="sous-titre">Touba, Tivaouane, laamb, mbalax, ceebu jën, car rapide, Ndar, Casamance… la culture sénégalaise à porter fièrement.</p>
         <div class="grille-designs defile" id="accueil-designs"></div>
       </section>
 
@@ -160,7 +161,7 @@
         <span class="occ-ico">${ico(m.icone)}</span><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p><span class="occ-go">${ico("fleche")}</span></a>`;
     }).join("");
     remplirProduits($("#accueil-produits"), PRODUITS);
-    remplirDesigns($("#accueil-designs"), DESIGNS.slice(0, 8));
+    remplirDesigns($("#accueil-designs"), DESIGNS.filter(d => d.collection === "Sénégal").slice(0, 10));
   }
 
   function remplirProduits(el, liste) {
@@ -178,7 +179,7 @@
   }
   function remplirDesigns(el, liste) {
     el.innerHTML = liste.map(d => `
-      <a class="carte-design" href="#/creer/tshirt?design=${d.id}&couleur=${encodeURIComponent(VITRINE[d.id] || "#ffffff")}">
+      <a class="carte-design" href="#/creer/tshirt?design=${d.id}&couleur=${encodeURIComponent(d.vitrine || VITRINE[d.id] || "#ffffff")}">
         <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
           ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : ""}
@@ -190,7 +191,7 @@
     }), { rootMargin: "200px" }) : null;
     const peindre = box => {
       const d = DESIGNS.find(x => x.id === box.dataset.vitrine);
-      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), VITRINE[d.id] || "#ffffff", d.src, "front", 360));
+      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), d.vitrine || VITRINE[d.id] || "#ffffff", d.src, "front", 360));
     };
     $$("[data-vitrine]", el).forEach(b => (io ? io.observe(b) : peindre(b)));
   }
