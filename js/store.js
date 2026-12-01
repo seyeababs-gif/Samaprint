@@ -186,5 +186,5 @@
 
   function lienWhatsApp(texte) { return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(texte)}`; }
 
-  window.Sama = { detecter, Catalogue, Compte, Favoris, Promo, Avis, Boutiques, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
+  window.Sama = { api, detecter, Catalogue, Compte, Favoris, Promo, Avis, Boutiques, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
 })();

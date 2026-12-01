@@ -30,5 +30,17 @@ window.SAMA_CONFIG = {
     { min: 10, remise: 10 }
   ],
   // Commission reversée aux créateurs sur chaque vente de leur design
-  commissionCreateur: 0.7
+  commissionCreateur: 0.7,
+  // Accueil : designs mis en avant tant qu'il n'y a pas assez de ventes réelles
+  // (dès 6 designs vendus, l'accueil affiche automatiquement les vraies meilleures ventes)
+  vedettes: ["st-arche", "pr-lions-221", "pr-gainde", "sn-teranga-dakar", "pr-ibra-fall-medaillon", "pr-senegal-wax",
+    "ev-joyeux-anniv", "pr-just-married", "pr-galsen-hiphop", "pr-yaay-boy", "sg-vitrail-gainde", "pr-dakar-221"],
+  // Bannière « du moment » : à changer selon la saison (Korité, Tabaski, Magal, rentrée, CAN…)
+  tendance: {
+    titre: "Spécial fêtes de fin d'année",
+    texte: "Fanal, Noël, Nouvel An, anniversaires : offre un t-shirt unique, prêt en 24 h à Dakar.",
+    designs: ["pr-fanal", "ev-joyeux-anniv", "ev-birthday-squad", "sg-neon-teranga", "pr-dakar-night", "ev-dirty-thirty", "ev-team-mariee", "pr-sama-noppie"]
+  },
+  // Badges sur les produits de l'accueil
+  badgesProduits: { tshirt: "Le plus vendu", hoodie: "Idéal en ce moment", polo: "Top entreprises", "tshirt-femme": "Coupe ajustée" }
 };

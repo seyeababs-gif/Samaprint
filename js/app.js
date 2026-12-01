@@ -127,6 +127,28 @@
         <div>${ico("bouclier")}<span><b>Dès 1 pièce</b>jusqu'à -25 % en volume</span></div>
       </section>
 
+      <section class="bloc vedettes-bloc">
+        <div class="titre-bloc"><h2 id="titre-vedettes">Les incontournables</h2><a class="lien-fleche" href="#/designs?tag=Premium">Tout voir ${ico("fleche")}</a></div>
+        <p class="sous-titre" id="sous-vedettes">Les designs préférés de nos clients, prêts à commander en 1 minute.</p>
+        <div class="grille-designs defile" id="accueil-vedettes"></div>
+      </section>
+
+      <section class="bloc lookbook-bloc">
+        <div class="titre-bloc"><h2>Portés à Dakar</h2><a class="lien-fleche" href="#/designs?tag=Premium">Tous les designs ${ico("fleche")}</a></div>
+        <p class="sous-titre">Nos designs dans la vraie vie : Corniche, Médina, Ngor, jour de match, mariage…</p>
+        <div class="lookbook defile-x">${(window.SAMA_LOOKBOOK || []).map(l => `
+          <a class="look" href="#/design/${l.design}?produit=${l.produit}">
+            <img src="${l.src}" alt="${esc(l.titre)} porté, ${esc(l.lieu)}" loading="lazy" width="400" height="500">
+            <span class="look-txt"><b>${esc(l.titre)}</b><small>${esc(l.lieu)}</small></span>
+            <span class="look-go">Je le veux ${ico("fleche")}</span>
+          </a>`).join("")}</div>
+      </section>
+
+      ${CFG.tendance ? `<section class="bloc"><div class="tendance">
+        <div class="tendance-txt"><span class="tendance-tag">Du moment</span><h2>${esc(CFG.tendance.titre)}</h2><p>${esc(CFG.tendance.texte)}</p></div>
+        <div class="grille-designs defile" id="accueil-tendance"></div>
+      </div></section>` : ""}
+
       <section class="bloc">
         <div class="titre-bloc"><h2>Pour chaque occasion</h2></div>
         <div class="occasions" id="occasions"></div>
@@ -144,17 +166,6 @@
           <li><span class="num">2</span><h3>Personnalise</h3><p>Texte en arc, 16 polices, ta photo ou un design. Pince pour zoomer, comme sur Instagram.</p></li>
           <li><span class="num">3</span><h3>Reçois</h3><p>On t'envoie l'aperçu sur WhatsApp, on imprime, on livre. Tu paies comme tu veux.</p></li>
         </ol>
-      </section>
-
-      <section class="bloc lookbook-bloc">
-        <div class="titre-bloc"><h2>Portés à Dakar</h2><a class="lien-fleche" href="#/designs?tag=Premium">Tous les designs ${ico("fleche")}</a></div>
-        <p class="sous-titre">Nos designs dans la vraie vie : Corniche, Médina, Ngor, jour de match, mariage…</p>
-        <div class="lookbook defile-x">${(window.SAMA_LOOKBOOK || []).map(l => `
-          <a class="look" href="#/design/${l.design}?produit=${l.produit}">
-            <img src="${l.src}" alt="${esc(l.titre)} porté, ${esc(l.lieu)}" loading="lazy" width="400" height="500">
-            <span class="look-txt"><b>${esc(l.titre)}</b><small>${esc(l.lieu)}</small></span>
-            <span class="look-go">Je le veux ${ico("fleche")}</span>
-          </a>`).join("")}</div>
       </section>
 
       <section class="bloc">
@@ -205,6 +216,19 @@
         <span class="occ-ico">${ico(m.icone)}</span><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p><span class="occ-go">${ico("fleche")}</span></a>`;
     }).join("");
     remplirProduits($("#accueil-produits"), PRODUITS);
+    // Incontournables : vraies meilleures ventes dès qu'il y en a assez, sinon la sélection de config.js
+    const parId = id => visibles().find(d => d.id === id);
+    const vedettes = (CFG.vedettes || []).map(parId).filter(Boolean).map(d => ({ ...d, badge: "★ Incontournable" }));
+    remplirDesigns($("#accueil-vedettes"), vedettes);
+    window.Sama.api("populaires").then(top => {
+      const vendus = (Array.isArray(top) ? top : []).map(t => { const d = parId(t.id); return d && { ...d, badge: `🔥 ${t.ventes} vendu${t.ventes > 1 ? "s" : ""}` }; }).filter(Boolean);
+      if (vendus.length >= 6 && $("#accueil-vedettes")) {
+        $("#titre-vedettes").textContent = "Meilleures ventes";
+        $("#sous-vedettes").textContent = "Les designs les plus commandés ces 3 derniers mois.";
+        remplirDesigns($("#accueil-vedettes"), vendus.slice(0, 12));
+      }
+    }).catch(() => {});
+    if (CFG.tendance && $("#accueil-tendance")) remplirDesigns($("#accueil-tendance"), (CFG.tendance.designs || []).map(parId).filter(Boolean));
     remplirDesigns($("#accueil-designs"), visibles().filter(d => d.tags.includes("Culture")).slice(0, 12));
     const premium = DESIGNS.filter(d => d.collection === "Premium");
     const montrerPremium = t => remplirDesigns($("#accueil-premium"), (t === "Tout" ? premium : premium.filter(d => d.tags.includes(t))).slice(0, 12));
@@ -220,6 +244,8 @@
     const couleurs = { tshirt: "#ffffff", polo: "#1f2a44", hoodie: "#00853F", "tshirt-femme": "#7a1f2b", "manches-longues": "#e6d5b3", debardeur: "#141414", casquette: "#141414", tote: "#efe4cc", coussin: "#efe4cc", mug: "#ffffff" };
     liste.forEach(p => {
       const a = document.createElement("a"); a.className = "carte-produit"; a.href = "#/creer/" + p.id;
+      const badge = (CFG.badgesProduits || {})[p.id];
+      if (badge) a.insertAdjacentHTML("beforeend", `<span class="badge-produit">${esc(badge)}</span>`);
       const fond = document.createElement("div"); fond.className = "fond-produit";
       fond.appendChild(miniature(p, p.couleurs.some(c => c.hex === couleurs[p.id]) ? couleurs[p.id] : p.couleurs[0].hex, null, "front", 400));
       a.appendChild(fond);
@@ -234,7 +260,7 @@
         <button class="coeur ${window.Sama.Favoris.a(d.id) ? "on" : ""}" data-fav="${d.id}" aria-label="Ajouter aux favoris">${ico("coeur")}</button>
         <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
-          ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : d.collection === "Premium" ? `<span class="badge-nouveau badge-hd">HD</span>` : ""}
+          ${d.badge ? `<span class="badge-nouveau badge-top">${esc(d.badge)}</span>` : d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : d.collection === "Premium" ? `<span class="badge-nouveau badge-hd">HD</span>` : ""}
           <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Voir ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
     // Rendu progressif des mockups (seulement quand la carte devient visible)

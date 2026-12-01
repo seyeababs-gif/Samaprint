@@ -51,7 +51,7 @@ const telNormalise = t => { t = String(t || "").replace(/\D/g, ""); return t.len
 
 // ---------- Collection Premium : images HD mises en cache côté serveur ----------
 const { creerPremium } = require("./lib/images");
-let cachePremium = null;
+let cachePremium = null, cachePop = null;
 function listePremium() {
   if (!cachePremium) {
     const ctx = { window: { SAMA_DESIGNS: [], SAMA_CONFIG: {} } }; vm.createContext(ctx);
@@ -404,6 +404,22 @@ async function api(req, res, route, q) {
   }
 
   // ----- Avis vérifiés -----
+  // Designs les plus commandés (90 derniers jours) : uniquement des compteurs, aucune donnée client
+  if (ressource === "populaires" && m === "GET") {
+    if (!cachePop || Date.now() - cachePop.t > 600000) {
+      const limite = Date.now() - 90 * 86400000, n = {};
+      for (const c of liste("commandes", 2000)) {
+        if (c.statut === "Annulée" || new Date(c.date).getTime() < limite) continue;
+        for (const l of c.lignes || []) {
+          const ids = new Set(Object.values((l.design && l.design.objets) || {}).flat().map(o => o && o.designId).filter(Boolean));
+          const qte = Object.values(l.tailles || {}).reduce((a, b) => a + (parseInt(b) || 0), 0) || 1;
+          for (const did of ids) n[did] = (n[did] || 0) + qte;
+        }
+      }
+      cachePop = { t: Date.now(), data: Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([id, ventes]) => ({ id, ventes })) };
+    }
+    return json(res, 200, cachePop.data);
+  }
   if (ressource === "avis") {
     if (m === "GET" && !id) {
       let l = liste("avis", 1000);

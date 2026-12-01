@@ -197,6 +197,23 @@ if ($ressource === 'promos') {
   if ($methode === 'POST' && ($parts[2] ?? '') === 'supprimer') { @unlink("$D/promos/" . preg_replace('/[^A-Z0-9]/', '', strtoupper($id)) . '.json'); repondre(200, ['ok' => true]); }
 }
 
+// Designs les plus commandés (90 derniers jours) : uniquement des compteurs
+if ($ressource === 'populaires' && $methode === 'GET') {
+  $limite = time() - 90 * 86400; $n = [];
+  foreach (liste("$D/commandes", 2000) as $c) {
+    if (($c['statut'] ?? '') === 'Annulée' || strtotime($c['date'] ?? '') < $limite) continue;
+    foreach ($c['lignes'] ?? [] as $l) {
+      $ids = [];
+      foreach ((array)($l['design']['objets'] ?? []) as $objs) foreach ((array)$objs as $o) if (!empty($o['designId'])) $ids[(string)$o['designId']] = 1;
+      $qte = max(1, (int)array_sum(array_map('intval', (array)($l['tailles'] ?? []))));
+      foreach (array_keys($ids) as $did) $n[$did] = ($n[$did] ?? 0) + $qte;
+    }
+  }
+  arsort($n); $r = [];
+  foreach (array_slice($n, 0, 24, true) as $id => $v) $r[] = ['id' => $id, 'ventes' => $v];
+  repondre(200, $r);
+}
+
 if ($ressource === 'avis') {
   if ($methode === 'GET' && $id === '') {
     $l = liste("$D/avis", 300);

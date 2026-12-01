@@ -621,3 +621,15 @@ label.paie { border-left: 5px solid var(--c); }
 .hero.avec-video::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgba(4,48,28,.92) 0%, rgba(6,60,35,.72) 45%, rgba(6,60,35,.25) 100%); }
 .hero-int { position: relative; z-index: 2; }
 @media (max-width: 900px) { .hero.avec-video::before { background: linear-gradient(180deg, rgba(4,48,28,.55) 0%, rgba(4,48,28,.88) 60%); } }
+/* Mise en avant ventes */
+.badge-top { background: #141414; color: #ffd23f; }
+.carte-produit { position: relative; }
+.badge-produit { position: absolute; top: .7rem; left: .7rem; z-index: 2; padding: .3rem .65rem; border-radius: 999px; background: var(--rouge, #e4312b); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.tendance { border-radius: 24px; padding: 1.3rem 1.1rem 1.1rem; background: linear-gradient(135deg, #0b3d26 0%, #0a5c36 55%, #13804c 100%); color: #fff; position: relative; overflow: hidden; }
+.tendance::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,63,.35), transparent 70%); }
+.tendance-txt { position: relative; z-index: 1; margin-bottom: .9rem; }
+.tendance-txt h2 { color: #fff; margin: .35rem 0 .3rem; }
+.tendance-txt p { margin: 0; opacity: .9; }
+.tendance-tag { display: inline-block; padding: .25rem .65rem; border-radius: 999px; background: var(--jaune, #ffd23f); color: #141414; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.tendance .grille-designs { position: relative; z-index: 1; }
+.tendance .carte-design { background: #fff; color: #141414; }
