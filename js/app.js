@@ -53,8 +53,8 @@
   document.addEventListener("panier", majBadge);
 
   // Vignette réaliste (mockup recoloré + design imprimé dans les plis)
-  function miniature(p, couleur, designSrc, vue = "front", taille = 420) {
-    const c = window.SamaEditeur.vignette(p, couleur || p.couleurs[0].hex, { vue, designSrc, taille });
+  function miniature(p, couleur, designSrc, vue = "front", taille = 420, placement = null) {
+    const c = window.SamaEditeur.vignette(p, couleur || p.couleurs[0].hex, { vue, designSrc, taille, placement });
     c.className = "mini"; c.setAttribute("role", "img"); c.setAttribute("aria-label", p.nom);
     return c;
   }

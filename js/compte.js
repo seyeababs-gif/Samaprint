@@ -12,6 +12,9 @@
     if (!d) { app.innerHTML = `<section class="bloc centre"><h1>Design introuvable</h1><a class="btn btn-primaire" href="#/designs">Voir la marketplace</a></section>`; return; }
     let p = produit("tshirt"), couleur = d.vitrine || U.VITRINE[d.id] || "#ffffff";
     const tailles = {};
+    // Emplacement du design : mode, décalage vertical, taille, face
+    const pl = { mode: "centre", decalage: 0, taille: 1, face: "front" };
+    const PLACEMENTS = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format"]];
     const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0);
     const createurLien = d.boutique ? `<a href="#/boutique/${esc(d.boutique)}">${esc(d.createur)}</a>` : esc(d.createur);
     const lien = urlPage("#/design/" + d.id);
@@ -28,6 +31,14 @@
         <div class="fiche-produits" id="choix"></div>
         <h3 class="volet-titre">Couleur : <span id="nom-couleur"></span></h3>
         <div class="nuancier" id="couleurs"></div>
+        <h3 class="volet-titre">Emplacement : <span id="nom-placement">Centré</span></h3>
+        <div class="placement" id="placement"></div>
+        <div class="reglages-placement">
+          <button class="btn btn-secondaire" data-regle="monter">${ico("fleche")} Monter</button>
+          <button class="btn btn-secondaire" data-regle="descendre">${ico("fleche")} Descendre</button>
+          <button class="btn btn-secondaire" data-regle="moins">− Plus petit</button>
+          <button class="btn btn-secondaire" data-regle="plus">+ Plus grand</button>
+        </div>
         <h3 class="volet-titre">Taille <button class="lien" id="guide">Guide des tailles</button></h3>
         <div class="fiche-tailles" id="tailles"></div>
         <div class="fiche-actions">
@@ -46,7 +57,12 @@
 
     const scene = $("#scene");
     function dessiner() {
-      scene.innerHTML = ""; scene.appendChild(miniature(p, couleur, d.src, "front", 640));
+      if (!p.vues[pl.face]) pl.face = "front";
+      scene.innerHTML = ""; scene.appendChild(miniature(p, couleur, d.src, pl.face, 640, pl));
+      const options = [...PLACEMENTS, ...(p.vues.back ? [["dos", p.vues.back.label || "Dos"]] : [])];
+      const actif = pl.face === "back" ? "dos" : pl.mode;
+      $("#placement").innerHTML = options.map(([k, l]) => `<button class="chip ${k === actif ? "on" : ""}" data-place="${k}">${esc(l)}</button>`).join("");
+      $("#nom-placement").textContent = (options.find(o => o[0] === actif) || options[0])[1];
       $("#prix").textContent = fcfa(prixUnit());
       $("#nom-produit").textContent = p.nom;
       $("#choix").innerHTML = ""; $$("#choix button").forEach(b => b.remove());
@@ -67,6 +83,20 @@
       const t = e.target.closest("button, a"); if (!t) return;
       if (t.dataset.produit) { p = produit(t.dataset.produit); if (!p.couleurs.some(c => c.hex === couleur)) couleur = p.couleurs[0].hex; Object.keys(tailles).forEach(k => delete tailles[k]); dessiner(); }
       else if (t.dataset.couleur) { couleur = t.dataset.couleur; dessiner(); }
+      else if (t.dataset.place) {
+        const k = t.dataset.place;
+        if (k === "dos") Object.assign(pl, { face: "back", mode: "haut", decalage: 0.04, taille: 1.2 });
+        else Object.assign(pl, { face: "front", mode: k, decalage: 0, taille: 1 });
+        dessiner();
+      }
+      else if (t.dataset.regle) {
+        const r = t.dataset.regle;
+        if (r === "monter") pl.decalage = Math.max(-0.6, pl.decalage - 0.04);
+        if (r === "descendre") pl.decalage = Math.min(0.6, pl.decalage + 0.04);
+        if (r === "moins") pl.taille = Math.max(0.4, +(pl.taille - 0.1).toFixed(2));
+        if (r === "plus") pl.taille = Math.min(1.25, +(pl.taille + 0.1).toFixed(2));
+        dessiner();
+      }
       else if (t.dataset.taille) { const k = t.dataset.taille; tailles[k] = (tailles[k] || 0) + 1; if (tailles[k] > 5) delete tailles[k]; dessiner(); }
       else if (t.id === "guide") guideTailles();
       else if (t.id === "copier") { try { await navigator.clipboard.writeText(lien); toast("Lien copié"); } catch { toast(lien); } }
@@ -76,12 +106,14 @@
       if (!Object.keys(tailles).length) { if (p.tailles.length === 1) tailles[p.tailles[0]] = 1; else { toast("Choisis ta taille", "erreur"); $("#tailles").scrollIntoView({ block: "center", behavior: "smooth" }); return; } }
       const cv = document.createElement("canvas");
       const ed = new window.SamaEditeur(cv, { produit: p, couleur });
-      await ed.ajouterImage(d.src, { designId: d.id, prix: d.prix, nom: d.nom });
-      await window.SamaEditeur.chargerMockup(p.id, "front").catch(() => {});
+      const face = p.vues[pl.face] ? pl.face : "front";
+      ed.vue = face;
+      await ed.ajouterImage(d.src, { designId: d.id, prix: d.prix, nom: d.nom, placement: pl });
+      await window.SamaEditeur.chargerMockup(p.id, face).catch(() => {});
       ed.selection = null;
       const qte = U.somme(tailles), c = p.couleurs.find(x => x.hex === couleur);
       S.Panier.ajouter({ produitId: p.id, nom: p.nom, couleur, couleurNom: c ? c.nom : "", tailles: { ...tailles }, prixUnitaire: prixUnit(), faces: 1,
-        designs: d.prix ? [{ id: d.id, nom: d.nom, prix: d.prix }] : [], design: ed.exporter(), apercus: { front: ed.apercu("front", 300) } });
+        designs: d.prix ? [{ id: d.id, nom: d.nom, prix: d.prix }] : [], design: ed.exporter(), apercus: { [face]: ed.apercu(face, 300) } });
       U.afficherModale(`<div class="modale-ok">${ico("check")}</div><h2>Ajouté au panier</h2><p>${esc(d.nom)} · ${esc(p.nom)} · ${qte} pièce${qte > 1 ? "s" : ""}</p>
         <div class="cta colonne"><a class="btn btn-primaire" href="#/panier" data-fermer>Voir le panier</a><button class="btn btn-secondaire" data-fermer>Continuer mes achats</button></div>`);
     }

@@ -27,7 +27,7 @@
       description: "100 % coton, 180 g/m². Coupe unisexe, confortable sous la chaleur de Dakar.",
       couleurs: COULEURS_TEXTILE, tailles: ["2-4 ans", "6-8 ans", "10-12 ans", ...TAILLES_ADULTE],
       vues: {
-        front: { label: "Devant", zone: { x: 160, y: 130, w: 180, h: 260 },
+        front: { label: "Devant", zone: { x: 160, y: 92, w: 180, h: 298 },
           dessiner(ctx, c) { corps(ctx, TSHIRT_FRONT, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140 M170 40 Q250 110 330 40", c); } },
         back: { label: "Dos", zone: { x: 160, y: 105, w: 180, h: 280 },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140", c); } }
@@ -72,7 +72,7 @@
       description: "Coupe ajustée, col rond dégagé, coton doux 160 g/m².",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 172, y: 146, w: 156, h: 230 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
+        front: { label: "Devant", zone: { x: 172, y: 102, w: 156, h: 274 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
         back: { label: "Dos", zone: { x: 170, y: 105, w: 160, h: 260 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
       }
     },
@@ -81,7 +81,7 @@
       description: "Jersey coton 180 g/m², poignets côtelés. Pour l'harmattan et la clim.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 160, y: 130, w: 180, h: 260 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
+        front: { label: "Devant", zone: { x: 160, y: 96, w: 180, h: 294 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
         back: { label: "Dos", zone: { x: 162, y: 105, w: 176, h: 280 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
       }
     },
@@ -90,7 +90,7 @@
       description: "Léger et respirant, parfait pour le sport et la plage.",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 166, y: 160, w: 168, h: 240 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
+        front: { label: "Devant", zone: { x: 166, y: 145, w: 168, h: 255 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
         back: { label: "Dos", zone: { x: 170, y: 120, w: 160, h: 270 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
       }
     },
