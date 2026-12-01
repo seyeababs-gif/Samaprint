@@ -17,8 +17,13 @@ RedirectMatch 404 ^/data(/|$)
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # CSS et JS sont versionnés (?v=…) : on peut les garder longtemps en cache
-  <FilesMatch "\.(css|js|svg|png|jpg|webp|woff2)$">
+  # CSS et JS : revalidés à chaque visite (réponse 304 très légère si rien n'a changé).
+  # Indispensable avec le déploiement GitHub : une modification de js/config.js
+  # faite sur GitHub est visible immédiatement par tous les visiteurs.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(svg|png|jpg|webp|woff2)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

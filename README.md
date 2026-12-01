@@ -36,9 +36,13 @@ Le site fonctionne sur **toutes les offres d'hébergement Hostinger** (Premium, 
 
 **Où sont les commandes ?** Dans un dossier `samaprint-data/` créé automatiquement **à côté** de `public_html`, donc inaccessible depuis le web. Si ce n'est pas possible, il est créé dans `api/data/`, protégé par `.htaccess`. Pense à le sauvegarder (hPanel → Sauvegardes).
 
-**Mettre à jour le site** : remplace les fichiers. `api/config.php` et les commandes ne sont pas touchés. Les fichiers CSS et JS sont versionnés (`?v=…` dans `index.html`), donc les visiteurs reçoivent la nouvelle version tout de suite.
+**Mettre à jour le site** : remplace les fichiers. `api/config.php` et les commandes ne sont pas touchés, et les visiteurs reçoivent la nouvelle version tout de suite.
 
-**Déploiement via Git (facultatif)** : hPanel → Avancé → Git → dépôt `seyeababs-gif/Samaprint`, branche `main`, dossier `public_html`. Crée ensuite `api/config.php` à la main, car il n'est pas dans le dépôt pour protéger ton mot de passe.
+### Déploiement depuis GitHub (mises à jour automatiques)
+
+1. hPanel → **Avancé → Git** → connecte GitHub, puis choisis le dépôt `Samaprint`, la branche `main` et le dossier `public_html`. Ce dossier doit être **vide** : supprime `default.php` avant.
+2. Après le premier déploiement, dans le **Gestionnaire de fichiers** → `public_html/api/`, copie `config.example.php` en **`config.php`** et remplace `CHANGE-MOI` par ton mot de passe admin. Ce fichier n'est volontairement pas dans GitHub, car le dépôt est public.
+3. Ensuite, chaque modification poussée sur `main` est mise en ligne automatiquement. `config.php` et les commandes sont conservés.
 
 ### Autres options
 
