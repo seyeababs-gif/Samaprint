@@ -50,6 +50,17 @@ Le site fonctionne sur **toutes les offres d'hébergement Hostinger** (Premium, 
 2. Après le premier déploiement, dans le **Gestionnaire de fichiers** → `public_html/api/`, copie `config.example.php` en **`config.php`** et remplace `CHANGE-MOI` par ton mot de passe admin. Ce fichier n'est volontairement pas dans GitHub, car le dépôt est public.
 3. Ensuite, chaque modification poussée sur `main` est mise en ligne automatiquement. `config.php` et les commandes sont conservés.
 
+### Hostinger en application Node.js (Web App, déploiement GitHub)
+
+Si ton site Hostinger est une **application Node.js** (offres Business ou Cloud), c'est `server.js` qui sert le site et l'API, avec exactement les mêmes fonctions que la version PHP.
+
+- Réglages de build : Node **18 ou plus**, gestionnaire **npm**, fichier d'entrée **server.js**, commande de démarrage `npm start`.
+- **Variables d'environnement** (hPanel → ton application → Paramètres) :
+  - `ADMIN_TOKEN` : le mot de passe de l'admin (obligatoire) ;
+  - `GEMINI_API_KEY` : pour le Studio IA (facultatif) ;
+  - `DATA_DIR` : facultatif. Par défaut, les données vont dans `~/samaprint-data`, en dehors du dossier de l'application, donc elles sont **conservées** à chaque redéploiement.
+- Chaque push sur `main` redéploie automatiquement.
+
 ### Autres options
 
 - **En local** : crée `api/config.php` (à partir de l'exemple), lance `php -S localhost:8000` à la racine, puis ouvre http://localhost:8000. Il faut PHP 8.1 ou plus.
