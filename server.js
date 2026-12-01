@@ -1,6 +1,7 @@
 // Serveur SamaPrint — Node.js pur, aucune dépendance.
 // Lancement : ADMIN_TOKEN=motdepasse node server.js   →  http://localhost:3000
 const http = require("http");
+const vm = require("vm");
 const fs = require("fs");
 const path = require("path");
 
@@ -38,25 +39,68 @@ function corps(req) {
 const estAdmin = req => req.headers["x-admin-token"] === ADMIN_TOKEN;
 const nettoyer = (s, max = 500) => String(s ?? "").slice(0, max);
 
+// Catalogue lu dans les fichiers du site (source unique des prix)
+function catalogue() {
+  const ctx = { window: {}, encodeURIComponent };
+  vm.createContext(ctx);
+  for (const f of ["config.js", "products.js", "designs.js"]) vm.runInContext(fs.readFileSync(path.join(RACINE, "js", f), "utf8"), ctx);
+  const w = ctx.window;
+  return {
+    produits: Object.fromEntries(w.SAMA_PRODUITS.map(p => [p.id, p.prix])),
+    designs: Object.fromEntries(w.SAMA_DESIGNS.map(d => [d.id, d.prix])),
+    livraison: Object.fromEntries(w.SAMA_CONFIG.livraison.map(z => [z.id, z.prix])),
+    remises: [...w.SAMA_CONFIG.remisesVolume].sort((a, b) => b.min - a.min),
+    impression: w.SAMA_CONFIG.prixImpressionFace
+  };
+}
+class ErreurClient extends Error {}
+function recalculer(lignes, zoneId, cat) {
+  let sousTotal = 0, qteTotale = 0;
+  const sorties = lignes.map(l => {
+    if (!(l.produitId in cat.produits)) throw new ErreurClient("Produit inconnu");
+    const tailles = {};
+    for (const [t, n] of Object.entries(l.tailles || {})) { const q = parseInt(n); if (q > 0 && q <= 5000) tailles[nettoyer(t, 20)] = q; }
+    const qte = Object.values(tailles).reduce((a, b) => a + b, 0);
+    if (qte < 1) throw new ErreurClient("Quantité invalide");
+    const objets = (l.design && l.design.objets) || {};
+    const faces = Object.values(objets).filter(o => Array.isArray(o) && o.length).length;
+    if (!faces) throw new ErreurClient("Article sans personnalisation");
+    const designs = new Set(Object.values(objets).flat().map(o => o && o.designId).filter(id => id && id in cat.designs));
+    const unitaire = cat.produits[l.produitId] + faces * cat.impression + [...designs].reduce((s, id) => s + cat.designs[id], 0);
+    sousTotal += unitaire * qte; qteTotale += qte;
+    return { ...l, tailles, prixUnitaire: unitaire, faces };
+  });
+  const r = cat.remises.find(r => qteTotale >= r.min), pct = r ? r.remise : 0;
+  const remise = Math.round(sousTotal * pct / 100);
+  if (!(zoneId in cat.livraison)) throw new ErreurClient("Zone de livraison inconnue");
+  const livraison = cat.livraison[zoneId];
+  return [sorties, { qteTotale, sousTotal, pct, remise, livraison, total: sousTotal - remise + livraison }];
+}
+
 const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
 
 async function api(req, res, chemin) {
-  const [ressource, id] = chemin.split("/").filter(Boolean);
+  const [ressource, id, action] = chemin.split("/").filter(Boolean);
+  if (!ressource) return json(res, 200, { ok: true, service: "SamaPrint API", node: process.version });
   const m = req.method;
 
   if (ressource === "commandes") {
-    if (m === "POST") {
+    if (m === "POST" && !id) {
       const c = await corps(req);
-      if (!c.client || !c.client.nom || !c.client.telephone || !Array.isArray(c.lignes) || !c.lignes.length)
+      if (!c.client || !c.client.nom || !/^[+\d][\d\s]{7,15}$/.test(String(c.client.telephone || "").trim()) || !Array.isArray(c.lignes) || !c.lignes.length || c.lignes.length > 50)
         return json(res, 400, { erreur: "Commande incomplète" });
+      if (!["wave", "orange", "free", "livraison"].includes(c.paiement)) return json(res, 400, { erreur: "Moyen de paiement invalide" });
+      let lignes, totaux, alerte;
+      try { [lignes, totaux] = recalculer(c.lignes, nettoyer(c.livraison?.zoneId, 30), catalogue()); }
+      catch (e) { if (e instanceof ErreurClient) return json(res, 400, { erreur: e.message }); throw e; }
+      if (Number(c.totaux?.total) !== totaux.total) alerte = `Total recalculé par le serveur (navigateur : ${c.totaux?.total} FCFA)`;
       const commande = {
-        id: nettoyer(c.id, 20) || "SP-" + Date.now().toString(36).toUpperCase().slice(-6),
+        id: "SP-" + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, "0"),
         date: new Date().toISOString(), statut: STATUTS[0],
         client: { nom: nettoyer(c.client.nom, 120), telephone: nettoyer(c.client.telephone, 30), email: nettoyer(c.client.email, 120) },
-        livraison: { zone: nettoyer(c.livraison?.zone, 120), adresse: nettoyer(c.livraison?.adresse, 300), note: nettoyer(c.livraison?.note, 500), prix: Number(c.livraison?.prix) || 0 },
-        paiement: nettoyer(c.paiement, 20), lignes: c.lignes, totaux: c.totaux
+        livraison: { zoneId: nettoyer(c.livraison?.zoneId, 30), zone: nettoyer(c.livraison?.zone, 120), adresse: nettoyer(c.livraison?.adresse, 300), note: nettoyer(c.livraison?.note, 500), prix: totaux.livraison },
+        paiement: c.paiement, lignes, totaux, ...(alerte ? { alerte } : {})
       };
-      // NB : en production, recalcule les prix côté serveur à partir du catalogue.
       const l = lire("commandes"); l.unshift(commande); ecrire("commandes", l);
       console.log(`🧾 Nouvelle commande ${commande.id} — ${commande.client.nom} — ${commande.totaux?.total} FCFA`);
       return json(res, 201, commande);
@@ -69,7 +113,7 @@ async function api(req, res, chemin) {
     }
     if (!estAdmin(req)) return json(res, 401, { erreur: "Accès refusé" });
     if (m === "GET") return json(res, 200, lire("commandes"));
-    if (m === "PATCH" && id) {
+    if ((m === "PATCH" || (m === "POST" && action === "statut")) && id) {
       const { statut } = await corps(req);
       if (!STATUTS.includes(statut)) return json(res, 400, { erreur: "Statut invalide" });
       const l = lire("commandes"); const c = l.find(x => x.id === id);
@@ -100,7 +144,7 @@ function statique(req, res, chemin) {
   if (chemin === "/") chemin = "/index.html";
   if (chemin === "/admin") chemin = "/admin.html";
   const fichier = path.normalize(path.join(RACINE, chemin));
-  if (!fichier.startsWith(RACINE) || fichier.startsWith(DATA) || path.basename(fichier).startsWith(".") || fichier.endsWith("server.js")) {
+  if (!fichier.startsWith(RACINE) || fichier.startsWith(DATA) || path.basename(fichier).startsWith(".") || fichier.endsWith("server.js") || fichier.startsWith(path.join(RACINE, "api"))) {
     res.writeHead(403); return res.end("Interdit");
   }
   fs.readFile(fichier, (err, contenu) => {
@@ -113,6 +157,8 @@ function statique(req, res, chemin) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   try {
+    // Même format que l'API PHP : api/?r=commandes/ID
+    if (url.pathname === "/api/" || url.pathname === "/api" || url.pathname === "/api/index.php") return await api(req, res, url.searchParams.get("r") || "");
     if (url.pathname.startsWith("/api/")) return await api(req, res, url.pathname.slice(5));
     statique(req, res, decodeURIComponent(url.pathname));
   } catch (e) {

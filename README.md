@@ -19,22 +19,37 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 | Page « Commandes en volume » avec simulateur et devis | |
 | Espace créateurs : proposition de designs avec commission | |
 
-## Démarrer
+## Mettre en ligne sur Hostinger (recommandé)
 
-Aucune dépendance à installer : il faut seulement Node.js 18 ou plus.
+Le site fonctionne sur **toutes les offres d'hébergement Hostinger** (Premium, Business, Cloud) grâce à l'API PHP du dossier `api/`. Il n'y a rien à installer et aucune base de données à créer.
 
-```bash
-git clone https://github.com/seyeababs-gif/samaprint.git
-cd samaprint
-ADMIN_TOKEN=ton-mot-de-passe node server.js
-```
+1. **hPanel → Sites web → Gérer → Gestionnaire de fichiers**, puis ouvre `public_html`. Supprime le `default.php` s'il existe.
+2. **Envoie** le fichier `samaprint-hostinger.zip`, puis fais un clic droit et choisis **Extraire** dans `public_html`.
+   Sans le ZIP, copie : `index.html`, `admin.html`, `.htaccess`, `css/`, `js/`, `api/`.
+3. **Mot de passe admin** : dans `api/`, ouvre `config.php` (crée-le à partir de `config.example.php` s'il manque) et indique ton `admin_token`.
+4. **PHP 8.1 ou plus** : hPanel → Avancé → Configuration PHP. C'est la valeur par défaut chez Hostinger.
+5. **HTTPS** : hPanel → Sécurité → SSL. Active le certificat gratuit, puis **Forcer HTTPS**.
+6. **Teste** :
+   - `https://ton-domaine/api/?r=` doit afficher `{"ok":true,...}` ;
+   - passe une commande d'essai ;
+   - ouvre `https://ton-domaine/admin.html`.
 
-- Boutique : http://localhost:3000
-- Admin : http://localhost:3000/admin
+**Où sont les commandes ?** Dans un dossier `samaprint-data/` créé automatiquement **à côté** de `public_html`, donc inaccessible depuis le web. Si ce n'est pas possible, il est créé dans `api/data/`, protégé par `.htaccess`. Pense à le sauvegarder (hPanel → Sauvegardes).
 
-Les commandes, devis et designs sont enregistrés dans `data/*.json`. Ce dossier n'est pas versionné et n'est pas accessible depuis le web.
+**Mettre à jour le site** : remplace les fichiers. `api/config.php` et les commandes ne sont pas touchés. Les fichiers CSS et JS sont versionnés (`?v=…` dans `index.html`), donc les visiteurs reçoivent la nouvelle version tout de suite.
 
-> Le site fonctionne aussi **sans serveur**, par exemple sur GitHub Pages. Les commandes sont alors gardées dans le navigateur, et la confirmation passe par WhatsApp.
+**Déploiement via Git (facultatif)** : hPanel → Avancé → Git → dépôt `seyeababs-gif/Samaprint`, branche `main`, dossier `public_html`. Crée ensuite `api/config.php` à la main, car il n'est pas dans le dépôt pour protéger ton mot de passe.
+
+### Autres options
+
+- **Node.js** (offres Business ou Cloud, « Web App » dans hPanel, ou un VPS) : `ADMIN_TOKEN=motdepasse node server.js`. Le serveur Node propose exactement la même API que la version PHP.
+- **En local** : `ADMIN_TOKEN=admin node server.js`, puis ouvre http://localhost:3000.
+
+### Sécurité intégrée
+
+- Les **prix sont recalculés par le serveur** à partir du catalogue (`js/*.js`). Un client qui modifierait le prix dans son navigateur est corrigé, et l'admin affiche une alerte.
+- L'admin est protégé par mot de passe. Les identifiants de commande sont contrôlés, et les fichiers sensibles (`config.php`, données, `.git`, `server.js`) sont bloqués.
+- Si le serveur ne répond pas au moment de commander, le client voit un message et **son panier est conservé**. Aucune commande n'est perdue en silence.
 
 ## Personnaliser
 
@@ -52,7 +67,10 @@ Produits et prix : **`js/products.js`**. Designs : **`js/designs.js`**. Les cré
 ```
 index.html        Boutique (application monopage)
 admin.html        Espace administration
-server.js         Serveur Node sans dépendance (fichiers + API JSON)
+api/index.php     API PHP (Hostinger et tout hébergement PHP 8.1+)
+api/config.example.php  Modèle de configuration (mot de passe admin…)
+.htaccess         Sécurité et cache (Apache / LiteSpeed)
+server.js         Alternative Node.js sans dépendance (même API)
 css/style.css     Styles (responsive mobile)
 js/config.js      Réglages de la boutique
 js/products.js    Catalogue et dessins des produits
@@ -62,15 +80,9 @@ js/store.js       Panier, commandes, devis (API ou stockage local)
 js/app.js         Pages et navigation
 ```
 
-## Mise en ligne
-
-- **Avec serveur** (recommandé) : Render, Railway, Fly.io ou un VPS. Commande de démarrage `node server.js`, variable `ADMIN_TOKEN`. Prévois un disque persistant pour `data/`.
-- **Sans serveur** : active GitHub Pages sur la branche `main`.
-
 ## Prochaines étapes conseillées
 
 1. **Paiement automatique** : brancher l'API Wave Business, PayDunya ou CinetPay pour confirmer les paiements sans capture d'écran.
-2. **Prix recalculés côté serveur** : aujourd'hui, le total vient du navigateur. Il faut le recalculer sur le serveur avant d'encaisser de vrais paiements.
-3. **Base de données** : passer de `data/*.json` à PostgreSQL ou Supabase quand le volume augmente.
-4. **Comptes clients et créateurs** : historique, tableau des gains, versements.
-5. **Notifications** : SMS ou WhatsApp automatiques à chaque changement de statut.
+2. **Base de données** : passer de `data/*.json` à PostgreSQL ou Supabase quand le volume augmente.
+3. **Comptes clients et créateurs** : historique, tableau des gains, versements.
+4. **Notifications** : SMS ou WhatsApp automatiques à chaque changement de statut.

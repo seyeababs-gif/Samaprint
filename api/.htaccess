@@ -1,0 +1,5 @@
+# Seul index.php est accessible dans ce dossier
+<FilesMatch "^(config\.php|config\.example\.php)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^.*/api/data(/.*)?$

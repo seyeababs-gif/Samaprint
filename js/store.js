@@ -7,20 +7,40 @@
     set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   };
 
-  let apiDispo = null;
+  // apiDispo : true = serveur présent, false = site statique (aperçu), null = pas encore vérifié
+  let apiDispo = CFG.sansServeur ? false : null, detection = null;
+  function detecter() {
+    if (apiDispo !== null) return Promise.resolve(apiDispo);
+    if (!detection) detection = fetch("api/?r=", { cache: "no-store" })
+      .then(async r => {
+        const type = r.headers.get("content-type") || "";
+        apiDispo = r.ok && type.includes("json") && !!(await r.json()).ok;
+        return apiDispo;
+      })
+      .catch(() => { detection = null; return null; }); // réseau indisponible : on réessaiera
+    return detection;
+  }
   async function api(chemin, options = {}) {
-    if (apiDispo === false) throw new Error("hors-ligne");
+    const dispo = await detecter();
+    if (dispo === false) throw Object.assign(new Error("hors-ligne"), { horsLigne: true });
+    let r;
     try {
-      const r = await fetch("/api" + chemin, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
-      if (!r.ok && r.status === 404 && apiDispo === null) throw new Error("pas d'API");
-      apiDispo = true;
-      const data = await r.json();
-      if (!r.ok) throw Object.assign(new Error(data.erreur || "Erreur serveur"), { status: r.status });
-      return data;
-    } catch (e) {
-      if (apiDispo !== true) apiDispo = false;
-      throw e;
+      // Chemin relatif : fonctionne à la racine du domaine comme dans un sous-dossier
+      r = await fetch("api/?r=" + encodeURIComponent(chemin.replace(/^\//, "")), { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+    } catch {
+      throw new Error("Connexion impossible. Vérifie ta connexion internet et réessaie.");
     }
+    const type = r.headers.get("content-type") || "";
+    if (!type.includes("json")) throw new Error("Le serveur ne répond pas correctement. Réessaie dans un instant.");
+    const data = await r.json();
+    if (!r.ok) throw Object.assign(new Error(data.erreur || "Erreur serveur"), { status: r.status });
+    return data;
+  }
+  // Mode sans serveur (aperçu) uniquement : on garde une copie locale.
+  // Avec un serveur, une erreur est remontée à l'écran : aucune commande n'est perdue en silence.
+  async function envoyer(chemin, data, secours) {
+    try { return await api(chemin, { method: "POST", body: JSON.stringify(data) }); }
+    catch (e) { if (e.horsLigne) return secours(); throw e; }
   }
 
   const fcfa = n => new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/ | /g, " ") + " " + CFG.devise;
@@ -61,54 +81,54 @@
       commande.id = commande.id || "SP-" + Date.now().toString(36).toUpperCase().slice(-6);
       commande.date = new Date().toISOString();
       commande.statut = "En attente de paiement";
-      try { return await api("/commandes", { method: "POST", body: JSON.stringify(commande) }); }
-      catch {
+      return envoyer("/commandes", commande, () => {
         const l = local.get("sama_commandes", []);
-        // On allège les images pour le stockage local
-        l.unshift({ ...commande, lignes: commande.lignes.map(x => ({ ...x, fichiers: undefined })) });
-        local.set("sama_commandes", l.slice(0, 50));
+        l.unshift(commande);
+        if (!local.set("sama_commandes", l.slice(0, 30))) local.set("sama_commandes", [{ ...commande, lignes: commande.lignes.map(x => ({ ...x, design: undefined })) }]);
         return commande;
-      }
+      });
     },
     async liste(token) {
       try { return await api("/commandes", { headers: { "x-admin-token": token || "" } }); }
-      catch (e) { if (e.status === 401) throw e; return local.get("sama_commandes", []); }
+      catch (e) { if (!e.horsLigne) throw e; return local.get("sama_commandes", []); }
     },
     async statut(id, statut, token) {
-      try { return await api("/commandes/" + encodeURIComponent(id), { method: "PATCH", headers: { "x-admin-token": token || "" }, body: JSON.stringify({ statut }) }); }
+      try { return await api("/commandes/" + encodeURIComponent(id) + "/statut", { method: "POST", headers: { "x-admin-token": token || "" }, body: JSON.stringify({ statut }) }); }
       catch (e) {
-        if (e.status === 401) throw e;
+        if (!e.horsLigne) throw e;
         local.set("sama_commandes", local.get("sama_commandes", []).map(c => (c.id === id ? { ...c, statut } : c)));
       }
     },
-    locale(id) { return local.get("sama_commandes", []).find(c => c.id === id); }
+    locale(id) { return local.get("sama_commandes", []).find(c => c.id === id); },
+    async suivi(id) {
+      try { return await api("/commandes/" + encodeURIComponent(id)); }
+      catch (e) { if (e.horsLigne) return this.locale(id) || null; if (e.status === 404) return null; throw e; }
+    }
   };
 
   const Devis = {
     async envoyer(d) {
       d.id = "DV-" + Date.now().toString(36).toUpperCase().slice(-6); d.date = new Date().toISOString();
-      try { return await api("/devis", { method: "POST", body: JSON.stringify(d) }); }
-      catch { local.set("sama_devis", [d, ...local.get("sama_devis", [])]); return d; }
+      return envoyer("/devis", d, () => { local.set("sama_devis", [d, ...local.get("sama_devis", [])]); return d; });
     },
     async liste(token) {
       try { return await api("/devis", { headers: { "x-admin-token": token || "" } }); }
-      catch (e) { if (e.status === 401) throw e; return local.get("sama_devis", []); }
+      catch (e) { if (!e.horsLigne) throw e; return local.get("sama_devis", []); }
     }
   };
 
   const DesignsCreateurs = {
     async proposer(d) {
       d.id = "DS-" + Date.now().toString(36).toUpperCase().slice(-6); d.date = new Date().toISOString(); d.statut = "En validation";
-      try { return await api("/designs", { method: "POST", body: JSON.stringify(d) }); }
-      catch { const l = local.get("sama_designs", []); l.unshift(d); local.set("sama_designs", l.slice(0, 20)); return d; }
+      return envoyer("/designs", d, () => { const l = local.get("sama_designs", []); l.unshift(d); local.set("sama_designs", l.slice(0, 20)); return d; });
     },
     async liste(token) {
       try { return await api("/designs", { headers: { "x-admin-token": token || "" } }); }
-      catch (e) { if (e.status === 401) throw e; return local.get("sama_designs", []); }
+      catch (e) { if (!e.horsLigne) throw e; return local.get("sama_designs", []); }
     }
   };
 
   function lienWhatsApp(texte) { return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(texte)}`; }
 
-  window.Sama = { local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
+  window.Sama = { detecter, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
 })();

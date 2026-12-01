@@ -3,3 +3,6 @@ data/*.json
 data/*.tmp
 .env
 .DS_Store
+api/config.php
+api/data/
+samaprint-data/

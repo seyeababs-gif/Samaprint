@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=202612011042">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -22,20 +22,21 @@
     .cmd-ligne { display: flex; gap: .6rem; background: #faf8f3; border-radius: 12px; padding: .6rem; font-size: .86rem; }
     .cmd-ligne img { width: 78px; border-radius: 8px; }
     .meta { color: var(--doux); font-size: .88rem; }
+    .alerte { background: #fdecea; color: #a1261f; border-radius: 10px; padding: .6rem .8rem; font-weight: 600; font-size: .9rem; }
     .connexion { max-width: 380px; margin: 4rem auto; text-align: center; display: flex; flex-direction: column; gap: .8rem; }
     @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
-  <header class="entete"><a class="logo" href="index.html"><span class="logo-s">S</span>Sama<b>Print</b></a><span class="meta" style="margin-left:auto">Administration</span></header>
+  <header class="entete"><a class="logo" href="index.html"><span class="logo-s">S</span><span>Sama<b>Print</b></span></a><span class="meta" style="margin-left:auto">Administration</span></header>
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/products.js"></script>
-  <script src="js/designs.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/editor.js"></script>
+  <script src="js/config.js?v=202612011042"></script>
+  <script src="js/products.js?v=202612011042"></script>
+  <script src="js/designs.js?v=202612011042"></script>
+  <script src="js/store.js?v=202612011042"></script>
+  <script src="js/editor.js?v=202612011042"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
@@ -76,6 +77,7 @@
           <p><b>${esc(x.client.nom)}</b> · <a href="https://wa.me/${esc(String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)/, "221"))}" target="_blank" rel="noopener">${esc(x.client.telephone)}</a> ${x.client.email ? "· " + esc(x.client.email) : ""}<br>
           <span class="meta">${esc(x.livraison.zone)} — ${esc(x.livraison.adresse)} ${x.livraison.note ? "· « " + esc(x.livraison.note) + " »" : ""}</span><br>
           <span class="meta">Paiement : ${esc(window.SAMA_CONFIG.paiement[x.paiement]?.label || x.paiement)} · Total <b>${fcfa(x.totaux?.total || 0)}</b></span></p>
+          ${x.alerte ? `<p class="alerte">⚠ ${esc(x.alerte)}. Vérifie le paiement reçu avant de lancer la production.</p>` : ""}
           <div class="cmd-lignes">${x.lignes.map((li, i) => `<div class="cmd-ligne">${Object.values(li.apercus || {}).map(s => `<img src="${s}" alt="">`).join("")}
             <div><b>${esc(li.nom)}</b><br>${esc(li.couleurNom)}<br>${Object.entries(li.tailles).map(([k, n]) => `${esc(k)}×${n}`).join(", ")}<br>
             ${li.design ? `<button class="lien" data-fichiers="${esc(x.id)}|${i}">⬇ Fichiers d'impression</button>` : ""}</div></div>`).join("")}</div>

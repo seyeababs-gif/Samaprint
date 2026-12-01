@@ -558,7 +558,7 @@
       if (f.size > 10 * 1024 * 1024) { toast("Image trop lourde (10 Mo max)", "erreur"); return; }
       const r = new FileReader();
       r.onload = async () => {
-        const src = await reduireImage(r.result, 2400);
+        const src = await reduireImage(r.result, 2000);
         const o = await ed.ajouterImage(src, { nom: f.name.replace(/\.[^.]+$/, "").slice(0, 30) });
         const qa = ed.qualite(o);
         toast(qa.niveau === "faible" ? "Image ajoutée, mais sa résolution est faible" : "Image ajoutée", qa.niveau === "faible" ? "erreur" : "ok");
@@ -713,11 +713,19 @@
       const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Envoi en cours…";
       const t = Panier.totaux(f.zone);
       const zone = CFG.livraison.find(z => z.id === f.zone);
-      const cmd = await Commandes.creer({
-        client: { nom: f.nom.trim(), telephone: f.telephone.trim(), email: f.email },
-        livraison: { zone: zone.label, adresse: f.adresse, note: f.note, prix: t.livraison },
-        paiement: f.paiement, lignes: Panier.lignes(), totaux: t
-      });
+      let cmd;
+      try {
+        cmd = await Commandes.creer({
+          client: { nom: f.nom.trim(), telephone: f.telephone.trim(), email: f.email },
+          livraison: { zoneId: zone.id, zone: zone.label, adresse: f.adresse, note: f.note, prix: t.livraison },
+          paiement: f.paiement, lignes: Panier.lignes(), totaux: t
+        });
+      } catch (err) {
+        btn.disabled = false; btn.innerHTML = `${ico("bouclier")} Valider la commande`;
+        afficherModale(`<h2>La commande n'est pas passée</h2><p>${esc(err.message)}</p><p class="doux">Ton panier est conservé. Tu peux réessayer, ou nous écrire sur WhatsApp.</p>
+          <div class="cta colonne"><button class="btn btn-primaire" data-fermer>Réessayer</button><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp("Bonjour, je n'arrive pas à valider ma commande sur le site.")}">${ico("whatsapp")} WhatsApp</a></div>`);
+        return;
+      }
       sessionSet("sama_derniere", cmd);
       Panier.vider();
       location.hash = "#/merci/" + cmd.id;
@@ -754,9 +762,8 @@
       <form id="form-suivi" class="suivi"><input name="id" placeholder="Ex. : SP-K3X9QA" value="${esc(params[0] || "")}" required aria-label="Numéro de commande"><button class="btn btn-primaire">Rechercher</button></form>
       <div id="resultat"></div></section>`;
     const chercher = async id => {
-      let c = null;
-      try { const r = await fetch("/api/commandes/" + encodeURIComponent(id)); if (r.ok) c = await r.json(); } catch {}
-      c = c || Commandes.locale(id);
+      let c;
+      try { c = await Commandes.suivi(id); } catch (err) { $("#resultat").innerHTML = `<p class="vide">${esc(err.message)}</p>`; return; }
       const etapes = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée"];
       $("#resultat").innerHTML = !c ? `<p class="vide">Aucune commande trouvée pour « ${esc(id)} ».</p>` :
         `<ol class="frise">${etapes.map((e, i) => `<li class="${i <= etapes.indexOf(c.statut) ? "fait" : ""}"><span>${ico("check")}</span>${e}</li>`).join("")}</ol>
@@ -801,7 +808,8 @@
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target));
       d.simulation = { produit: $("#sim-produit").value, quantite: $("#sim-qte").value, faces: $("#sim-faces").value };
-      const r = await Devis.envoyer(d);
+      let r;
+      try { r = await Devis.envoyer(d); } catch (err) { toast(err.message, "erreur"); return; }
       e.target.reset();
       afficherModale(`<div class="modale-ok">${ico("check")}</div><h2>Demande envoyée</h2><p>Référence <b>${esc(r.id)}</b>. Nous te recontactons sous 24 h.</p>
         <div class="cta colonne"><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp(`Bonjour, je viens d'envoyer la demande de devis ${r.id} (${d.type}).`)}">${ico("whatsapp")} Accélérer sur WhatsApp</a></div>`);
@@ -833,7 +841,8 @@
       r.onload = async () => {
         const d = Object.fromEntries(new FormData(form)); delete d.fichier;
         d.image = await reduireImage(r.result, 1200);
-        const res = await DesignsCreateurs.proposer(d);
+        let res;
+        try { res = await DesignsCreateurs.proposer(d); } catch (err) { toast(err.message, "erreur"); return; }
         form.reset(); $("#nom-fichier").textContent = "Choisir le fichier";
         afficherModale(`<div class="modale-ok">${ico("check")}</div><h2>Design envoyé</h2><p>Référence <b>${esc(res.id)}</b>. Réponse sous 48 h sur ton téléphone.</p>`);
       };

@@ -1,0 +1,215 @@
+<?php
+/**
+ * API SamaPrint — version PHP (compatible avec tous les hébergements Hostinger).
+ * Routes (paramètre ?r=) :
+ *   POST commandes                  → créer une commande (public, prix recalculés ici)
+ *   GET  commandes/{ID}             → suivi public (statut et total uniquement)
+ *   GET  commandes                  → liste (admin)
+ *   POST commandes/{ID}/statut      → changer le statut (admin)
+ *   POST devis | designs            → créer (public)
+ *   GET  devis | designs            → liste (admin)
+ * L'admin s'authentifie avec l'en-tête X-Admin-Token (voir config.php).
+ */
+declare(strict_types=1);
+
+date_default_timezone_set('Africa/Dakar');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+const STATUTS = ['En attente de paiement', 'Payée', 'En production', 'Expédiée', 'Livrée', 'Annulée'];
+const MAX_CORPS = 25 * 1024 * 1024;
+
+$config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
+$TOKEN = (string)($config['admin_token'] ?? '');
+
+// ---------- Stockage : de préférence hors du dossier public ----------
+function dossier_donnees(array $config): string {
+  if (!empty($config['data_dir'])) $d = $config['data_dir'];
+  else {
+    $parent = dirname(__DIR__, 2); // ex. /home/u123/domains/monsite.com
+    $d = (is_dir($parent) && is_writable($parent)) ? $parent . '/samaprint-data' : __DIR__ . '/data';
+  }
+  if (!is_dir($d) && !@mkdir($d, 0750, true)) repondre(500, ['erreur' => 'Impossible de créer le dossier de données']);
+  foreach (['commandes', 'devis', 'designs'] as $s) if (!is_dir("$d/$s")) @mkdir("$d/$s", 0750, true);
+  if (str_starts_with($d, __DIR__) && !is_file("$d/.htaccess")) @file_put_contents("$d/.htaccess", "Require all denied\nDeny from all\n");
+  return $d;
+}
+
+function repondre(int $code, $data): void {
+  http_response_code($code);
+  echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+function corps(): array {
+  $taille = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+  if ($taille > MAX_CORPS) repondre(413, ['erreur' => 'Requête trop volumineuse']);
+  $brut = file_get_contents('php://input') ?: '{}';
+  $d = json_decode($brut, true);
+  if (!is_array($d)) repondre(400, ['erreur' => 'JSON invalide']);
+  return $d;
+}
+function txt($v, int $max = 500): string { return mb_substr(trim((string)($v ?? '')), 0, $max); }
+function est_admin(string $token): bool {
+  if ($token === '' || $token === 'CHANGE-MOI') return false;
+  $h = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '';
+  if ($h === '' && function_exists('getallheaders')) foreach (getallheaders() as $k => $v) if (strtolower($k) === 'x-admin-token') $h = $v;
+  return hash_equals($token, (string)$h);
+}
+function exiger_admin(string $token): void {
+  if ($token === '' || $token === 'CHANGE-MOI') repondre(401, ['erreur' => "Admin désactivé : définis admin_token dans api/config.php"]);
+  if (!est_admin($token)) repondre(401, ['erreur' => 'Accès refusé']);
+}
+function id_valide(string $id): bool { return (bool)preg_match('/^[A-Z]{2}-[A-Z0-9]{3,16}$/i', $id); }
+function nouvel_id(string $prefixe): string { return $prefixe . '-' . strtoupper(substr(base_convert((string)(int)(microtime(true) * 1000), 10, 36), -6)) . strtoupper(bin2hex(random_bytes(1))); }
+
+function ecrire(string $fichier, array $data): void {
+  $tmp = $fichier . '.' . bin2hex(random_bytes(4)) . '.tmp';
+  if (file_put_contents($tmp, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) === false || !rename($tmp, $fichier)) {
+    @unlink($tmp); repondre(500, ['erreur' => "Impossible d'enregistrer"]);
+  }
+}
+function lire(string $fichier): ?array { $c = @file_get_contents($fichier); return $c ? json_decode($c, true) : null; }
+function liste(string $dossier, int $max = 500): array {
+  $f = glob($dossier . '/*.json') ?: [];
+  usort($f, fn($a, $b) => filemtime($b) <=> filemtime($a));
+  return array_values(array_filter(array_map('lire', array_slice($f, 0, $max))));
+}
+
+// ---------- Catalogue : lu directement dans les fichiers du site (source unique) ----------
+function catalogue(): ?array {
+  $js = dirname(__DIR__) . '/js/';
+  $cfg = @file_get_contents($js . 'config.js'); $prd = @file_get_contents($js . 'products.js'); $dsg = @file_get_contents($js . 'designs.js');
+  if (!$cfg || !$prd || !$dsg) return null;
+  $c = ['produits' => [], 'designs' => [], 'livraison' => [], 'remises' => [], 'impression' => null];
+  preg_match_all('/id:\s*"([\w-]+)",\s*nom:\s*"[^"]*",\s*categorie:\s*"[^"]*",\s*prix:\s*(\d+)/u', $prd, $m, PREG_SET_ORDER);
+  foreach ($m as $x) $c['produits'][$x[1]] = (int)$x[2];
+  preg_match_all('/id:\s*"([\w-]+)",\s*nom:\s*"[^"]*",\s*createur:\s*"[^"]*",\s*prix:\s*(\d+)/u', $dsg, $m, PREG_SET_ORDER);
+  foreach ($m as $x) $c['designs'][$x[1]] = (int)$x[2];
+  preg_match_all('/\{\s*id:\s*"([\w-]+)",\s*label:\s*"[^"]*",\s*prix:\s*(\d+)/u', $cfg, $m, PREG_SET_ORDER);
+  foreach ($m as $x) $c['livraison'][$x[1]] = (int)$x[2];
+  preg_match_all('/\{\s*min:\s*(\d+),\s*remise:\s*(\d+)\s*\}/', $cfg, $m, PREG_SET_ORDER);
+  foreach ($m as $x) $c['remises'][] = ['min' => (int)$x[1], 'remise' => (int)$x[2]];
+  usort($c['remises'], fn($a, $b) => $b['min'] <=> $a['min']);
+  if (preg_match('/prixImpressionFace:\s*(\d+)/', $cfg, $x)) $c['impression'] = (int)$x[1];
+  if (!$c['produits'] || $c['impression'] === null || !$c['livraison']) return null;
+  return $c;
+}
+
+// Recalcule les prix à partir du catalogue (on ne fait jamais confiance au navigateur)
+function recalculer(array $lignes, string $zoneId, array $cat): array {
+  $sous = 0; $qteTot = 0; $sorties = [];
+  foreach ($lignes as $l) {
+    $pid = (string)($l['produitId'] ?? '');
+    if (!isset($cat['produits'][$pid])) repondre(400, ['erreur' => "Produit inconnu : $pid"]);
+    $tailles = [];
+    foreach ((array)($l['tailles'] ?? []) as $t => $n) { $n = (int)$n; if ($n > 0 && $n <= 5000) $tailles[txt($t, 20)] = $n; }
+    $qte = array_sum($tailles);
+    if ($qte < 1) repondre(400, ['erreur' => 'Quantité invalide']);
+    $faces = 0; $designs = [];
+    foreach ((array)($l['design']['objets'] ?? []) as $vue => $objets) {
+      if (is_array($objets) && count($objets) > 0) $faces++;
+      foreach ((array)$objets as $o) {
+        $did = (string)($o['designId'] ?? '');
+        if ($did !== '' && isset($cat['designs'][$did])) $designs[$did] = $cat['designs'][$did];
+      }
+    }
+    if ($faces < 1) repondre(400, ['erreur' => 'Article sans personnalisation']);
+    $unitaire = $cat['produits'][$pid] + $faces * $cat['impression'] + array_sum($designs);
+    $sous += $unitaire * $qte; $qteTot += $qte;
+    $l['tailles'] = $tailles; $l['prixUnitaire'] = $unitaire; $l['faces'] = $faces;
+    $sorties[] = $l;
+  }
+  $pct = 0;
+  foreach ($cat['remises'] as $r) if ($qteTot >= $r['min']) { $pct = $r['remise']; break; }
+  $remise = (int)round($sous * $pct / 100);
+  $livraison = $cat['livraison'][$zoneId] ?? null;
+  if ($livraison === null) repondre(400, ['erreur' => 'Zone de livraison inconnue']);
+  return [$sorties, ['qteTotale' => $qteTot, 'sousTotal' => $sous, 'pct' => $pct, 'remise' => $remise, 'livraison' => $livraison, 'total' => $sous - $remise + $livraison]];
+}
+
+// ---------- Routage ----------
+$route = trim((string)($_GET['r'] ?? ''), '/');
+$parts = $route === '' ? [] : explode('/', $route);
+$methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($methode === 'OPTIONS') repondre(204, null);
+$ressource = $parts[0] ?? '';
+$id = $parts[1] ?? '';
+
+if ($ressource === '') repondre(200, ['ok' => true, 'service' => 'SamaPrint API', 'php' => PHP_VERSION]);
+$D = dossier_donnees($config);
+
+if ($ressource === 'commandes') {
+  if ($methode === 'POST' && $id === '') {
+    $c = corps();
+    $cli = (array)($c['client'] ?? []);
+    if (txt($cli['nom'] ?? '') === '' || !preg_match('/^[+\d][\d\s]{7,15}$/', txt($cli['telephone'] ?? '', 30)))
+      repondre(400, ['erreur' => 'Nom ou téléphone invalide']);
+    $lignes = (array)($c['lignes'] ?? []);
+    if (!$lignes || count($lignes) > 50) repondre(400, ['erreur' => 'Panier vide ou trop grand']);
+    $paiement = txt($c['paiement'] ?? '', 20);
+    if (!in_array($paiement, ['wave', 'orange', 'free', 'livraison'], true)) repondre(400, ['erreur' => 'Moyen de paiement invalide']);
+    $liv = (array)($c['livraison'] ?? []);
+    $zoneId = txt($liv['zoneId'] ?? '', 30);
+
+    $cat = catalogue();
+    $alerte = null;
+    if ($cat) {
+      [$lignes, $totaux] = recalculer($lignes, $zoneId, $cat);
+      $client = (int)($c['totaux']['total'] ?? -1);
+      if ($client !== $totaux['total']) $alerte = "Total recalculé par le serveur (navigateur : $client FCFA)";
+    } else {
+      $totaux = (array)($c['totaux'] ?? []);
+      $alerte = 'Catalogue illisible : total non vérifié';
+    }
+    $cmd = [
+      'id' => nouvel_id('SP'), 'date' => date('c'), 'statut' => STATUTS[0],
+      'client' => ['nom' => txt($cli['nom'], 120), 'telephone' => txt($cli['telephone'], 30), 'email' => txt($cli['email'] ?? '', 120)],
+      'livraison' => ['zoneId' => $zoneId, 'zone' => txt($liv['zone'] ?? '', 120), 'adresse' => txt($liv['adresse'] ?? '', 300), 'note' => txt($liv['note'] ?? '', 500), 'prix' => $totaux['livraison'] ?? 0],
+      'paiement' => $paiement, 'lignes' => $lignes, 'totaux' => $totaux,
+    ];
+    if ($alerte) $cmd['alerte'] = $alerte;
+    ecrire("$D/commandes/{$cmd['id']}.json", $cmd);
+    if (!empty($config['email_notification'])) @mail($config['email_notification'], "Nouvelle commande {$cmd['id']}", "{$cmd['client']['nom']} — {$cmd['client']['telephone']}\nTotal : {$totaux['total']} FCFA\n");
+    repondre(201, $cmd);
+  }
+  if ($methode === 'GET' && $id !== '') {
+    if (!id_valide($id)) repondre(404, ['erreur' => 'Introuvable']);
+    $c = lire("$D/commandes/$id.json");
+    if (!$c) repondre(404, ['erreur' => 'Introuvable']);
+    repondre(200, ['id' => $c['id'], 'date' => $c['date'], 'statut' => $c['statut'], 'totaux' => ['total' => $c['totaux']['total'] ?? 0]]);
+  }
+  exiger_admin($TOKEN);
+  if ($methode === 'GET') repondre(200, liste("$D/commandes"));
+  if (($methode === 'POST' || $methode === 'PATCH') && $id !== '' && (($parts[2] ?? '') === 'statut' || $methode === 'PATCH')) {
+    if (!id_valide($id)) repondre(404, ['erreur' => 'Introuvable']);
+    $statut = (string)(corps()['statut'] ?? '');
+    if (!in_array($statut, STATUTS, true)) repondre(400, ['erreur' => 'Statut invalide']);
+    $f = "$D/commandes/$id.json"; $c = lire($f);
+    if (!$c) repondre(404, ['erreur' => 'Introuvable']);
+    $c['statut'] = $statut; $c['majLe'] = date('c');
+    ecrire($f, $c);
+    repondre(200, $c);
+  }
+}
+
+if ($ressource === 'devis' || $ressource === 'designs') {
+  if ($methode === 'POST') {
+    $d = corps();
+    $propre = [];
+    foreach ($d as $k => $v) {
+      if (!preg_match('/^\w{1,30}$/', (string)$k)) continue;
+      if ($k === 'image') { if (is_string($v) && preg_match('#^data:image/(png|svg\+xml|jpeg|webp);#', $v)) $propre[$k] = $v; continue; }
+      $propre[$k] = is_array($v) ? array_map(fn($x) => txt($x, 200), array_slice($v, 0, 10)) : txt($v, 2000);
+    }
+    $propre['id'] = nouvel_id($ressource === 'devis' ? 'DV' : 'DS');
+    $propre['date'] = date('c');
+    if ($ressource === 'designs') $propre['statut'] = 'En validation';
+    ecrire("$D/$ressource/{$propre['id']}.json", $propre);
+    repondre(201, $propre);
+  }
+  exiger_admin($TOKEN);
+  if ($methode === 'GET') repondre(200, liste("$D/$ressource"));
+}
+
+repondre(404, ['erreur' => 'Route inconnue']);
