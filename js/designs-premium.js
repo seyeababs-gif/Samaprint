@@ -1,4 +1,4 @@
-// Collection « Premium » : 98 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : 114 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
@@ -8,6 +8,23 @@
     { id: "sn-teranga-collage", nom: "Sénégal Teranga, collage", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-collage", natW: 1444 },
     { id: "sn-teranga-dakar", nom: "Sénégal Teranga, Dakar", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-dakar", natW: 1519 },
     { id: "sn-renaissance-dakar", nom: "Dakar, Renaissance africaine", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Dakar", "Monument"], vitrine: "#ffffff", local: "designs/sn-renaissance-dakar", natW: 1180 },
+    // ----- Collection Signature (techniques haut de gamme) -----
+    { id: "sg-vitrail-gainde", nom: "Gaïndé vitrail", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Lion", "Art"], vitrine: "#141414", fichier: "190355_8ef39ee3-dab3-46e1-b201-9d392a0974d3" },
+    { id: "sg-patch-dakar", nom: "Patch brodé Dakar", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Dakar", "Vintage"], vitrine: "#ffffff", fichier: "190354_e5396fb2-cf7d-4854-89c0-4eced1cae49e" },
+    { id: "sg-neon-teranga", nom: "Teranga néon", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Streetwear", "Mode"], vitrine: "#141414", fichier: "190355_42eb3e20-5b28-47e9-817f-05f3d7ada0f6" },
+    { id: "sg-billet-teranga", nom: "République de la Teranga", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Vintage", "Art"], vitrine: "#ffffff", fichier: "190355_9eec06d0-56c3-4003-9d9b-56d13e061597" },
+    { id: "sg-dakar-ame", nom: "Dakar Âme", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Femme", "Art", "Dakar"], vitrine: "#ffffff", fichier: "190356_70ddb0a7-08ed-4e5a-8458-a1c14463e465" },
+    { id: "sg-clay-dakar", nom: "Dakar en pâte à modeler", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Dakar", "Humour", "Enfants"], vitrine: "#ffffff", fichier: "190356_486795d7-e7e7-4d3e-9475-99322f0fb2be" },
+    { id: "sg-signare", nom: "Signare art nouveau", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Femme", "Art", "Culture"], vitrine: "#ffffff", fichier: "190354_1dad9365-94a1-48bc-8abe-ccf48a6043e9" },
+    { id: "sg-baraka", nom: "Baraka, géométrie sacrée", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Religion", "Art"], vitrine: "#141414", fichier: "190355_a3d9fcda-b17b-4f8c-abf7-e2964a8688d2" },
+    { id: "sg-vague-dakar", nom: "La grande vague de Dakar", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Mer", "Art"], vitrine: "#ffffff", fichier: "190542_a870fca9-1944-4976-a563-d1b930afef62" },
+    { id: "sg-tattoo-geej", nom: "Sunu Géej tattoo", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Streetwear", "Lion", "Mer"], vitrine: "#ffffff", fichier: "190546_0dc0c584-689d-44f0-af16-4d3a0598cf65" },
+    { id: "sg-cristal-senegal", nom: "Sénégal cristal", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Sénégal", "Art"], vitrine: "#141414", fichier: "190552_28dfd22c-f772-4531-b8f4-8ec7208c0fee" },
+    { id: "sg-space-program", nom: "Teranga Space Program", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Geek", "Humour", "Vintage"], vitrine: "#ffffff", fichier: "190545_f96db377-1f55-479f-b933-14d2ca526fb6" },
+    { id: "sg-savane", nom: "Savane en papier découpé", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Nature", "Art"], vitrine: "#ffffff", fichier: "190547_5ed6f4a1-6c82-4111-9b1b-484014dc8f3d" },
+    { id: "sg-monogramme", nom: "Monogramme SP", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Mode", "Luxe"], vitrine: "#ffffff", fichier: "190550_4b5b774e-579e-4dc7-ac53-12bdb8b522ea" },
+    { id: "sg-galsen-wildstyle", nom: "GALSEN wildstyle", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Streetwear", "Musique"], vitrine: "#ffffff", fichier: "190544_b41b9eda-508d-4ba8-86c8-ca495b46c716" },
+    { id: "sg-sunu-gaal-reve", nom: "Sunu Gaal, le rêve", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Signature", "Mer", "Art", "Nature"], vitrine: "#141414", fichier: "190546_15f04276-bd40-4874-89bd-3a7d46bbac94" },
     { id: "pr-ibra-fall-medaillon", nom: "Mame Cheikh Ibra Fall, médaillon", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Baye Fall"], vitrine: "#ffffff", fichier: "140524_3259fff1-f9f9-492f-97bb-fea316964a43" },
     { id: "pr-ibra-fall-street", nom: "Mame Cheikh Ibra Fall streetwear", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Baye Fall", "Streetwear"], vitrine: "#ffffff", fichier: "140601_1325e1d1-c80e-4d29-8670-3139dbd5c9b7" },
     { id: "pr-st-arche-hd", nom: "Serigne Touba, arche HD", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", fichier: "140518_a788c224-7a7f-4f57-b65a-7681b258a751" },

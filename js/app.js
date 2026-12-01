@@ -160,7 +160,7 @@
       <section class="bloc">
         <div class="titre-bloc"><h2>Collection Premium <span class="badge-premium">HD</span></h2><a class="lien-fleche" href="#/designs?tag=Premium">Voir les ${DESIGNS.filter(d => d.collection === "Premium").length} designs ${ico("fleche")}</a></div>
         <p class="sous-titre">Illustrations haute définition pour chaque moment de vie : sport, musique, religion, famille, mariage, business, tech, voyage, enfants.</p>
-        <div class="filtres defile-x" id="premium-tags">${["Tout", "Événements", "Serigne Touba", "Baye Fall", "Dakar", "Sport", "Musique", "Religion", "Famille", "Mode", "Voyage", "Business", "Humour", "Enfants"].map((t, i) => `<button class="chip ${i ? "" : "on"}" data-ptag="${t}">${t}</button>`).join("")}</div>
+        <div class="filtres defile-x" id="premium-tags">${["Tout", "Signature", "Événements", "Serigne Touba", "Baye Fall", "Dakar", "Sport", "Musique", "Religion", "Famille", "Mode", "Voyage", "Business", "Humour", "Enfants"].map((t, i) => `<button class="chip ${i ? "" : "on"}" data-ptag="${t}">${t}</button>`).join("")}</div>
         <div class="grille-designs defile" id="accueil-premium"></div>
       </section>
 
