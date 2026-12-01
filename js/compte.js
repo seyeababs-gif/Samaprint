@@ -91,8 +91,8 @@
       $("#bloc-avis").innerHTML = `<h2>Avis clients</h2>` + (r.nombre ? `<p class="note grande">${etoiles(r.moyenne)} <b>${r.moyenne}/5</b> · ${r.nombre} avis vérifié${r.nombre > 1 ? "s" : ""}</p><div class="liste-avis">${r.avis.map(a => `<article><div>${etoiles(a.note)}</div><p>${esc(a.texte)}</p><small>${esc(a.nom)} · ${new Date(a.date).toLocaleDateString("fr-FR")} · achat vérifié</small></article>`).join("")}</div>`
         : `<p class="doux">Pas encore d'avis sur ce design. Les avis sont réservés aux clients qui ont reçu leur commande.</p>`);
     });
-    const sim = DESIGNS.filter(x => x.id !== d.id && x.tags?.some(t => d.tags?.includes(t))).slice(0, 8);
-    U.remplirDesigns($("#similaires"), sim.length ? sim : DESIGNS.filter(x => x.id !== d.id).slice(0, 8));
+    const sim = DESIGNS.filter(x => !x.archive && x.id !== d.id && x.tags?.some(t => d.tags?.includes(t))).slice(0, 8);
+    U.remplirDesigns($("#similaires"), sim.length ? sim : DESIGNS.filter(x => !x.archive && x.id !== d.id).slice(0, 8));
   };
 
   function guideTailles() {

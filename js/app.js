@@ -1,6 +1,8 @@
 // Application SamaPrint : routage et vues.
 (function () {
   const CFG = window.SAMA_CONFIG, PRODUITS = window.SAMA_PRODUITS, DESIGNS = window.SAMA_DESIGNS;
+  // Les anciens designs basiques restent valides (paniers, commandes) mais ne sont plus affichés
+  const visibles = () => DESIGNS.filter(d => !d.archive);
   const { Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp, local } = window.Sama;
   const ico = window.ico;
   const $ = (s, r = document) => r.querySelector(s);
@@ -97,7 +99,7 @@
   }
   window.addEventListener("hashchange", routeur);
   // Outils partagés avec js/compte.js (pages compte, design, boutique, aide)
-  window.SamaUI = { $, $$, esc, ico, fcfa, toast, afficherModale: (...a) => afficherModale(...a), miniature, produit, PRODUITS, DESIGNS, CFG, routes,
+  window.SamaUI = { $, $$, esc, ico, fcfa, toast, afficherModale: (...a) => afficherModale(...a), miniature, produit, PRODUITS, DESIGNS, visibles, CFG, routes,
     remplirDesigns: (...a) => remplirDesigns(...a), lienWhatsApp, VITRINE, somme };
 
   // ---------- Accueil ----------
@@ -152,8 +154,8 @@
       </section>
 
       <section class="bloc">
-        <div class="titre-bloc"><h2>Collection Sénégal</h2><a class="lien-fleche" href="#/designs">Toute la collection ${ico("fleche")}</a></div>
-        <p class="sous-titre">Touba, Tivaouane, laamb, mbalax, ceebu jën, car rapide, Ndar, Casamance… la culture sénégalaise à porter fièrement.</p>
+        <div class="titre-bloc"><h2>Culture sénégalaise</h2><a class="lien-fleche" href="#/designs?tag=Culture">Toute la collection ${ico("fleche")}</a></div>
+        <p class="sous-titre">Touba, Gamou, ceebu jën, kora, Ndar, Lac Rose, Casamance, Fanal… la culture sénégalaise à porter fièrement.</p>
         <div class="grille-designs defile" id="accueil-designs"></div>
       </section>
 
@@ -170,7 +172,7 @@
       </section>`;
 
     const hv = $("#hero-visuel");
-    [["tshirt", "#ffffff", "lions"], ["hoodie", "#141414", "wax"], ["tshirt", "#FDEF42", "baobab"]].forEach(([pid, c, did], i) => {
+    [["tshirt", "#ffffff", "pr-lions-221"], ["hoodie", "#141414", "pr-gainde"], ["tshirt", "#FDEF42", "pr-senegal-wax"]].forEach(([pid, c, did], i) => {
       const m = miniature(produit(pid), c, DESIGNS.find(d => d.id === did).src, "front", 520);
       m.style.setProperty("--i", i); hv.appendChild(m);
     });
@@ -180,7 +182,7 @@
         <span class="occ-ico">${ico(m.icone)}</span><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p><span class="occ-go">${ico("fleche")}</span></a>`;
     }).join("");
     remplirProduits($("#accueil-produits"), PRODUITS);
-    remplirDesigns($("#accueil-designs"), DESIGNS.filter(d => d.collection === "Sénégal").slice(0, 10));
+    remplirDesigns($("#accueil-designs"), visibles().filter(d => d.tags.includes("Culture")).slice(0, 12));
     const premium = DESIGNS.filter(d => d.collection === "Premium");
     const montrerPremium = t => remplirDesigns($("#accueil-premium"), (t === "Tout" ? premium : premium.filter(d => d.tags.includes(t))).slice(0, 12));
     montrerPremium("Tout");
@@ -236,7 +238,7 @@
 
   // ---------- Marketplace ----------
   function vueDesigns(_, q) {
-    const tags = ["Tous", ...new Set(DESIGNS.flatMap(d => d.tags))];
+    const tags = ["Tous", ...new Set(visibles().flatMap(d => d.tags))];
     app.innerHTML = `<section class="bloc"><h1>Marketplace des créateurs</h1>
       <p class="sous-titre">Des designs imaginés au Sénégal. Chaque vente rémunère son créateur à ${Math.round(CFG.commissionCreateur * 100)} % du prix du design.</p>
       <label class="recherche">${ico("loupe")}<input id="recherche" type="search" placeholder="Lion, wax, Dakar, mariage…" value="${esc(q.q || "")}" aria-label="Rechercher un design"></label>
@@ -248,7 +250,7 @@
     const norm = s => s.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
     const filtrer = () => {
       const s = norm($("#recherche").value);
-      remplirDesigns($("#liste"), DESIGNS.filter(d => (tag === "Tous" || d.tags.includes(tag)) && norm(d.nom + " " + d.createur + " " + d.tags.join(" ")).includes(s)));
+      remplirDesigns($("#liste"), visibles().filter(d => (tag === "Tous" || d.tags.includes(tag)) && norm(d.nom + " " + d.createur + " " + d.tags.join(" ")).includes(s)));
     };
     $("#recherche").addEventListener("input", filtrer);
     $("#tags").addEventListener("click", e => {
@@ -508,7 +510,7 @@
     }
     function majDesigns(f = "") {
       const s = f.toLowerCase();
-      $("#mini-designs").innerHTML = DESIGNS.filter(d => (d.nom + d.tags.join(" ") + d.createur).toLowerCase().includes(s)).map(d =>
+      $("#mini-designs").innerHTML = visibles().filter(d => (d.nom + d.tags.join(" ") + d.createur).toLowerCase().includes(s)).map(d =>
         `<button data-design="${d.id}" title="${esc(d.nom)}"><span class="img-design"><img src="${d.mini || d.src}" alt="" loading="lazy"></span><small>${esc(d.nom)}</small><em>${d.prix ? "+" + fcfa(d.prix) : "Gratuit"}</em></button>`).join("");
     }
     $("#modeles").innerHTML = MODELES.map(m => `<button data-modele="${m.id}"><span style="font-family:'${m.police}'">${esc(m.texte.split("\n")[0])}</span><small>${ico(m.icone)}${esc(m.nom)}</small></button>`).join("");
