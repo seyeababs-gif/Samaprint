@@ -26,7 +26,9 @@
     let r;
     try {
       // Chemin relatif : fonctionne à la racine du domaine comme dans un sous-dossier
-      r = await fetch("api/?r=" + encodeURIComponent(chemin.replace(/^\//, "")), { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+      const sess = local.get("sama_session", null);
+      const [route, qs] = chemin.replace(/^\//, "").split("?");
+      r = await fetch("api/?r=" + encodeURIComponent(route) + (qs ? "&" + qs : ""), { ...options, headers: { "Content-Type": "application/json", ...(sess ? { "X-Session": sess } : {}), ...(options.headers || {}) } });
     } catch {
       throw new Error("Connexion impossible. Vérifie ta connexion internet et réessaie.");
     }
@@ -64,7 +66,7 @@
     retirer(id) { this.sauver(this.lignes().filter(x => x.id !== id)); },
     vider() { this.sauver([]); },
     quantite() { return this.lignes().reduce((s, l) => s + Object.values(l.tailles).reduce((a, b) => a + b, 0), 0); },
-    totaux(zoneId) {
+    totaux(zoneId, promo) {
       const lignes = this.lignes();
       const qteTotale = this.quantite();
       const sousTotal = lignes.reduce((s, l) => s + l.prixUnitaire * Object.values(l.tailles).reduce((a, b) => a + b, 0), 0);
@@ -72,7 +74,8 @@
       const remise = Math.round(sousTotal * pct / 100);
       const zone = CFG.livraison.find(z => z.id === zoneId);
       const livraison = zone ? zone.prix : 0;
-      return { qteTotale, sousTotal, pct, remise, livraison, total: sousTotal - remise + livraison };
+      const p = promo && promo.ok ? { code: promo.code, libelle: promo.libelle, remise: promo.remise } : null;
+      return { qteTotale, sousTotal, pct, remise, livraison, ...(p ? { promo: p } : {}), total: sousTotal - remise - (p ? p.remise : 0) + livraison };
     }
   };
 
@@ -139,7 +142,49 @@
     supprimer(token, id) { return api("/publies/" + encodeURIComponent(id) + "/supprimer", { method: "POST", headers: { "x-admin-token": token || "" }, body: "{}" }); }
   };
 
+  // ---------- Comptes, favoris, promos, avis, boutiques ----------
+  const Compte = {
+    session() { return local.get("sama_session", null); },
+    profil() { return local.get("sama_profil", null); },
+    connecte() { return !!this.session(); },
+    _ok(r) { local.set("sama_session", r.session); local.set("sama_profil", r.compte); Favoris.fusionner(r.compte.favoris || []); document.dispatchEvent(new CustomEvent("compte")); return r.compte; },
+    async inscrire(d) { return this._ok(await api("/compte/inscription", { method: "POST", body: JSON.stringify(d) })); },
+    async connecter(d) { return this._ok(await api("/compte/connexion", { method: "POST", body: JSON.stringify(d) })); },
+    async deconnecter() { try { await api("/compte/deconnexion", { method: "POST", body: "{}" }); } catch {} local.set("sama_session", null); local.set("sama_profil", null); document.dispatchEvent(new CustomEvent("compte")); },
+    async moi() {
+      try { const r = await api("/compte/moi"); local.set("sama_profil", r.compte); return r; }
+      catch (e) { if (e.status === 401) { local.set("sama_session", null); local.set("sama_profil", null); document.dispatchEvent(new CustomEvent("compte")); } throw e; }
+    },
+    sauverCreation(c) { return api("/compte/creations", { method: "POST", body: JSON.stringify(c) }); },
+    supprimerCreation(id) { return api("/compte/creations/" + id + "/supprimer", { method: "POST", body: "{}" }); },
+    boutique(d) { return api("/compte/boutique", { method: "POST", body: JSON.stringify(d) }); },
+    devenirCreateur() { return api("/compte/devenir-createur", { method: "POST", body: "{}" }); }
+  };
+  const Favoris = {
+    liste() { return local.get("sama_favoris", []); },
+    a(id) { return this.liste().includes(id); },
+    basculer(id) {
+      const l = this.liste(), i = l.indexOf(id);
+      if (i >= 0) l.splice(i, 1); else l.unshift(id);
+      local.set("sama_favoris", l); this._sync(); document.dispatchEvent(new CustomEvent("favoris"));
+      return i < 0;
+    },
+    fusionner(serveur) { local.set("sama_favoris", [...new Set([...this.liste(), ...serveur])]); this._sync(); },
+    _sync() { if (Compte.connecte()) api("/compte/favoris", { method: "POST", body: JSON.stringify({ favoris: this.liste() }) }).catch(() => {}); }
+  };
+  const Promo = {
+    async verifier(code, base) {
+      try { return await api("/promo/verifier", { method: "POST", body: JSON.stringify({ code, base }) }); }
+      catch (e) { return { ok: false, erreur: e.horsLigne ? "Codes promo disponibles sur le site en ligne" : e.message }; }
+    }
+  };
+  const Avis = {
+    async liste(designId) { try { return await api("/avis" + (designId ? "?design=" + encodeURIComponent(designId) : "")); } catch { return { moyenne: null, nombre: 0, avis: [] }; } },
+    envoyer(d) { return api("/avis", { method: "POST", body: JSON.stringify(d) }); }
+  };
+  const Boutiques = { async voir(slug) { return api("/boutique/" + encodeURIComponent(slug)); } };
+
   function lienWhatsApp(texte) { return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(texte)}`; }
 
-  window.Sama = { detecter, Catalogue, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
+  window.Sama = { detecter, Catalogue, Compte, Favoris, Promo, Avis, Boutiques, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
 })();

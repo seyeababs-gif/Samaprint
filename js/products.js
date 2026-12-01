@@ -16,6 +16,9 @@
 
   const TSHIRT_FRONT = "M170 40 Q250 95 330 40 L440 82 L492 198 L412 230 L396 192 L396 532 L104 532 L104 192 L88 230 L8 198 L60 82 Z";
   const TSHIRT_BACK = "M170 40 Q250 62 330 40 L440 82 L492 198 L412 230 L396 192 L396 532 L104 532 L104 192 L88 230 L8 198 L60 82 Z";
+  const FEMME = "M 192 52 Q 250 {c} 308 52 Q 340 60 370 72 Q 404 108 426 156 L 386 180 Q 376 172 368 164 Q 350 250 366 330 Q 380 430 376 526 Q 250 538 124 526 Q 120 430 134 330 Q 150 250 132 164 Q 124 172 114 180 L 74 156 Q 96 108 130 72 Q 160 60 192 52 Z";
+  const LONGUES = "M 182 46 Q 250 {c} 318 46 Q 354 58 392 68 Q 430 160 450 300 Q 462 400 470 470 L 474 506 L 424 512 L 418 476 Q 404 360 396 230 Q 392 380 398 528 Q 250 538 102 528 Q 108 380 104 230 Q 96 360 82 476 L 76 512 L 26 506 L 30 470 Q 38 400 50 300 Q 70 160 108 68 Q 146 58 182 46 Z";
+  const DEBARDEUR = "M 196 40 Q 250 {c} 304 40 L 330 40 Q 334 122 382 170 Q 392 360 398 528 Q 250 538 102 528 Q 108 360 118 170 Q 166 122 170 40 Z";
   const HOODIE_BODY = "M160 58 L340 58 L448 110 L496 470 L430 482 L394 232 L394 534 L106 534 L106 232 L70 482 L4 470 L52 110 Z";
 
   const produits = [
@@ -65,6 +68,33 @@
       }
     },
     {
+      id: "tshirt-femme", nom: "T-shirt femme", categorie: "Vêtements", prix: 5500,
+      description: "Coupe ajustée, col rond dégagé, coton doux 160 g/m².",
+      couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
+      vues: {
+        front: { label: "Devant", zone: { x: 172, y: 146, w: 156, h: 230 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
+        back: { label: "Dos", zone: { x: 162, y: 104, w: 176, h: 280 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
+      }
+    },
+    {
+      id: "manches-longues", nom: "T-shirt manches longues", categorie: "Vêtements", prix: 7000,
+      description: "Jersey coton 180 g/m², poignets côtelés. Pour l'harmattan et la clim.",
+      couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
+      vues: {
+        front: { label: "Devant", zone: { x: 160, y: 130, w: 180, h: 260 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
+        back: { label: "Dos", zone: { x: 150, y: 100, w: 200, h: 300 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
+      }
+    },
+    {
+      id: "debardeur", nom: "Débardeur", categorie: "Vêtements", prix: 4500,
+      description: "Léger et respirant, parfait pour le sport et la plage.",
+      couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
+      vues: {
+        front: { label: "Devant", zone: { x: 166, y: 160, w: 168, h: 240 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
+        back: { label: "Dos", zone: { x: 160, y: 120, w: 180, h: 280 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
+      }
+    },
+    {
       id: "casquette", nom: "Casquette", categorie: "Accessoires", prix: 4000,
       description: "Coton sergé, fermeture réglable. Taille unique.",
       couleurs: COULEURS_TEXTILE.filter(c => ["Blanc", "Noir", "Vert Sénégal", "Rouge", "Bleu nuit", "Sable"].includes(c.nom)),
@@ -90,6 +120,13 @@
         back: { label: "Face B", zone: { x: 130, y: 230, w: 240, h: 260 },
           dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } }
       }
+    },
+    {
+      id: "coussin", nom: "Coussin", categorie: "Maison", prix: 6000,
+      description: "45 × 45 cm, housse en toile de coton avec garnissage. Un cadeau qui marque.",
+      couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Gris chiné", hex: "#a3a7ad" }, { nom: "Bleu ciel", hex: "#8ec5ee" }],
+      tailles: ["45 × 45 cm"],
+      vues: { front: { label: "Face", zone: { x: 110, y: 150, w: 280, h: 300 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
     },
     {
       id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 3000,

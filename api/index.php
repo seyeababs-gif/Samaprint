@@ -185,6 +185,7 @@ $id = $parts[1] ?? '';
 if ($ressource === '') repondre(200, ['ok' => true, 'service' => 'SamaPrint API', 'php' => PHP_VERSION]);
 $D = dossier_donnees($config);
 $GLOBALS['D'] = $D;
+require __DIR__ . '/extras.php';
 
 if ($ressource === 'commandes') {
   if ($methode === 'POST' && $id === '') {
@@ -203,6 +204,12 @@ if ($ressource === 'commandes') {
     $alerte = null;
     if ($cat) {
       [$lignes, $totaux] = recalculer($lignes, $zoneId, $cat);
+      if (!empty($c['promo'])) {
+        $pv = promo_valide($D, (string)$c['promo'], $totaux['sousTotal'] - $totaux['remise']);
+        if (!$pv['ok']) repondre(400, ['erreur' => $pv['erreur']]);
+        $totaux['promo'] = ['code' => $pv['code'], 'remise' => $pv['remise'], 'libelle' => $pv['libelle']];
+        $totaux['total'] -= $pv['remise'];
+      }
       $client = (int)($c['totaux']['total'] ?? -1);
       if ($client !== $totaux['total']) $alerte = "Total recalculé par le serveur (navigateur : $client FCFA)";
     } else {
@@ -216,7 +223,10 @@ if ($ressource === 'commandes') {
       'paiement' => $paiement, 'lignes' => $lignes, 'totaux' => $totaux,
     ];
     if ($alerte) $cmd['alerte'] = $alerte;
+    $sess = session_compte($D);
+    if ($sess) $cmd['compteId'] = $sess['id'];
     ecrire("$D/commandes/{$cmd['id']}.json", $cmd);
+    if (!empty($totaux['promo'])) { $pf = "$D/promos/{$totaux['promo']['code']}.json"; $pr = lire($pf); if ($pr) { $pr['utilises'] = ($pr['utilises'] ?? 0) + 1; ecrire($pf, $pr); } }
     if (!empty($config['email_notification'])) @mail($config['email_notification'], "Nouvelle commande {$cmd['id']}", "{$cmd['client']['nom']} — {$cmd['client']['telephone']}\nTotal : {$totaux['total']} FCFA\n");
     repondre(201, $cmd);
   }
@@ -242,7 +252,9 @@ if ($ressource === 'commandes') {
 
 if ($ressource === 'catalogue') {
   $l = liste("$D/publies", 300);
-  repondre(200, array_map(fn($p) => ['id' => $p['id'], 'nom' => $p['nom'], 'createur' => $p['createur'], 'prix' => $p['prix'], 'tags' => $p['tags'],
+  $slugs = [];
+  foreach (glob("$D/comptes/*.json") ?: [] as $f) { $cc = lire($f); if (!empty($cc['boutique']['slug'])) $slugs[$cc['id']] = $cc['boutique']['slug']; }
+  repondre(200, array_map(fn($p) => ['id' => $p['id'], 'nom' => $p['nom'], 'createur' => $p['createur'], 'prix' => $p['prix'], 'tags' => $p['tags'], 'boutique' => $slugs[$p['createurId'] ?? ''] ?? null,
     'src' => 'api/?r=image/' . $p['id'] . '&v=' . substr(md5($p['date']), 0, 6)], $l));
 }
 if ($ressource === 'image' && $id !== '') {
@@ -271,7 +283,9 @@ if ($ressource === 'publies') {
     if (!preg_match('#^data:image/(png|jpeg|webp);base64,#', $img) || strlen($img) > 12 * 1024 * 1024) repondre(400, ['erreur' => 'Image invalide (PNG, JPG ou WEBP, 9 Mo max)']);
     $p = ['id' => nouvel_id('DG'), 'date' => date('c'), 'nom' => txt($d['nom'] ?? 'Design', 60) ?: 'Design',
       'createur' => txt($d['createur'] ?? 'SamaPrint', 60) ?: 'SamaPrint', 'prix' => max(0, min(20000, (int)($d['prix'] ?? 1000))),
-      'tags' => array_values(array_filter(array_map(fn($t) => txt($t, 24), array_slice((array)($d['tags'] ?? []), 0, 6)))), 'image' => $img];
+      'tags' => array_values(array_filter(array_map(fn($t) => txt($t, 24), array_slice((array)($d['tags'] ?? []), 0, 6)))), 'image' => $img,
+      'createurId' => txt($d['createurId'] ?? '', 20)];
+    if (!empty($d['propositionId']) && id_valide((string)$d['propositionId'])) { $pf = "$D/designs/{$d['propositionId']}.json"; $pp = lire($pf); if ($pp) { $pp['statut'] = 'Publié'; $pp['publieId'] = $p['id']; ecrire($pf, $pp); } }
     ecrire("$D/publies/{$p['id']}.json", $p);
     unset($p['image']);
     repondre(201, $p);
@@ -293,6 +307,7 @@ if ($ressource === 'devis' || $ressource === 'designs') {
       $propre[$k] = is_array($v) ? array_map(fn($x) => txt($x, 200), array_slice($v, 0, 10)) : txt($v, 2000);
     }
     $propre['id'] = nouvel_id($ressource === 'devis' ? 'DV' : 'DS');
+    if ($ressource === 'designs' && ($sess = session_compte($D))) { $propre['compteId'] = $sess['id']; $propre['artiste'] = $propre['artiste'] ?? ($sess['boutique']['nom'] ?? $sess['nom']); }
     $propre['date'] = date('c');
     if ($ressource === 'designs') $propre['statut'] = 'En validation';
     ecrire("$D/$ressource/{$propre['id']}.json", $propre);

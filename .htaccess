@@ -1,5 +1,6 @@
 # SamaPrint — configuration Apache / LiteSpeed (Hostinger)
 Options -Indexes
+AddType application/manifest+json .webmanifest
 DirectoryIndex index.html
 
 # Fichiers du dépôt qui ne doivent pas être servis

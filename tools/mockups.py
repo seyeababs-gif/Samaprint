@@ -353,12 +353,79 @@ def mug():
     l = l + bord * 0.25
     sauver("mug-front", m, l)
 
+
+FEMME = ("M 192 52 Q 250 {c} 308 52 Q 340 60 370 72 Q 404 108 426 156 L 386 180 Q 376 172 368 164 "
+         "Q 350 250 366 330 Q 380 430 376 526 Q 250 538 124 526 Q 120 430 134 330 Q 150 250 132 164 Q 124 172 114 180 L 74 156 Q 96 108 130 72 Q 160 60 192 52 Z")
+def tshirt_femme(vue):
+    devant = vue == "front"
+    m = masque(FEMME.format(c=118 if devant else 70))
+    interieur = masque("M 192 52 Q 250 118 308 52 Q 250 72 192 52 Z") if devant else masque("M 196 52 Q 250 66 304 52 Q 250 58 196 52 Z")
+    col = masque("M 186 54 Q 250 132 314 54 L 308 52 Q 250 116 192 52 Z" if devant else "M 188 54 Q 250 80 312 54 L 306 52 Q 250 68 194 52 Z")
+    h = flou(m, 15) * 32 + bruit(70, 1.3) + bruit(18, 0.12)
+    h = plis([("M 366 176 Q 344 196 322 206", 6, 1.2), ("M 134 176 Q 156 196 178 206", 6, 1.2),
+              ("M 186 400 Q 180 460 176 524", 11, 1.2), ("M 316 404 Q 322 462 326 524", 11, 1.1),
+              ("M 250 300 Q 252 360 250 420", 14, 0.7)], h)
+    h += couture(["M 370 72 Q 372 120 368 164", "M 130 72 Q 128 120 132 164", "M 84 150 L 120 174", "M 416 150 L 380 174", "M 124 512 Q 250 522 376 512"], 1.8)
+    h += col * 3 + cotes(col, True, 2.2) * 0.7
+    l = eclairer(m, h, interieur * 0.42, maille(), 0.03)
+    sauver(f"tshirt-femme-{vue}", m, l)
+
+LONGUES = ("M 182 46 Q 250 {c} 318 46 Q 354 58 392 68 Q 430 160 450 300 Q 462 400 470 470 L 474 506 L 424 512 L 418 476 "
+           "Q 404 360 396 230 Q 392 380 398 528 Q 250 538 102 528 Q 108 380 104 230 Q 96 360 82 476 L 76 512 L 26 506 L 30 470 Q 38 400 50 300 Q 70 160 108 68 Q 146 58 182 46 Z")
+def manches_longues(vue):
+    devant = vue == "front"
+    m = masque(LONGUES.format(c=108 if devant else 64))
+    interieur = masque("M 182 46 Q 250 108 318 46 Q 250 66 182 46 Z") if devant else masque("M 186 46 Q 250 60 314 46 Q 250 52 186 46 Z")
+    col = masque("M 176 48 Q 250 124 324 48 L 318 46 Q 250 106 182 46 Z" if devant else "M 178 48 Q 250 76 322 48 L 316 46 Q 250 62 184 46 Z")
+    h = flou(m, 16) * 34 + bruit(70, 1.4) + bruit(18, 0.12)
+    h = plis([("M 104 236 Q 128 252 150 262", 7, 1.4), ("M 396 236 Q 372 252 350 262", 7, 1.4),
+              ("M 64 260 Q 72 330 68 420", 10, 1.3), ("M 436 260 Q 428 330 432 420", 10, 1.3),
+              ("M 44 430 Q 58 442 76 446", 5, -1.0), ("M 456 430 Q 442 442 424 446", 5, -1.0),
+              ("M 166 380 Q 160 450 156 524", 12, 1.3), ("M 336 388 Q 344 456 348 524", 12, 1.2)], h)
+    poignets = masque("M 30 478 L 80 482 L 76 512 L 26 506 Z") + masque("M 470 478 L 420 482 L 424 512 L 474 506 Z")
+    h += cotes(np.clip(poignets, 0, 1), True, 2.4) * 0.9
+    h += couture(["M 392 68 Q 398 150 396 230", "M 108 68 Q 102 150 104 230", "M 30 476 L 80 480", "M 470 476 L 420 480", "M 102 514 Q 250 524 398 514"], 2.0)
+    h += col * 3 + cotes(col, True, 2.4) * 0.8
+    l = eclairer(m, h, interieur * 0.42, maille(), 0.03)
+    sauver(f"manches-longues-{vue}", m, l)
+
+DEBARDEUR = "M 196 40 Q 250 {c} 304 40 L 330 40 Q 334 122 382 170 Q 392 360 398 528 Q 250 538 102 528 Q 108 360 118 170 Q 166 122 170 40 Z"
+def debardeur(vue):
+    devant = vue == "front"
+    m = masque(DEBARDEUR.format(c=124 if devant else 76))
+    interieur = masque("M 196 40 Q 250 124 304 40 Q 250 62 196 40 Z") if devant else masque("M 198 40 Q 250 70 302 40 Q 250 50 198 40 Z")
+    bord = traits(["M 196 40 Q 250 124 304 40" if devant else "M 196 40 Q 250 76 304 40", "M 330 40 Q 334 122 382 170", "M 170 40 Q 166 122 118 170"], 7) * m
+    h = flou(m, 15) * 30 + bruit(70, 1.3) + bruit(18, 0.12)
+    h = plis([("M 380 176 Q 362 200 350 230", 7, 1.0), ("M 120 176 Q 138 200 150 230", 7, 1.0),
+              ("M 168 380 Q 162 450 158 524", 12, 1.3), ("M 334 388 Q 342 456 346 524", 12, 1.2)], h)
+    h += flou(bord, 0.8) * 2.5 + cotes(bord, False, 2.2) * 0.5
+    h += couture(["M 104 514 Q 250 524 396 514"], 2.0)
+    l = eclairer(m, h, interieur * 0.42, maille(), 0.03)
+    sauver(f"debardeur-{vue}", m, l)
+
+def coussin():
+    d = "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z"
+    m = masque(d)
+    h = flou(m, 40) * 120 + bruit(60, 1.0)
+    # pincements aux coins
+    h = plis([("M 74 112 Q 100 140 120 160", 8, -1.6), ("M 426 112 Q 400 140 380 160", 8, -1.6),
+              ("M 74 496 Q 100 468 120 448", 8, -1.6), ("M 426 496 Q 400 468 380 448", 8, -1.6),
+              ("M 250 104 Q 252 130 250 150", 7, -0.8), ("M 250 504 Q 248 478 250 458", 7, -0.8)], h)
+    passepoil = traits([d.replace(" Z", "")], 5) * m
+    h += flou(passepoil, 0.9) * 6
+    l = eclairer(m, h, None, toile(), 0.03, bord=30)
+    sauver("coussin-front", m, l)
+
 if __name__ == "__main__":
     print("Génération des mockups…")
     taches = {"tshirt-front": lambda: tshirt("front"), "tshirt-back": lambda: tshirt("back"),
               "polo-front": lambda: polo("front"), "polo-back": lambda: polo("back"),
               "hoodie-front": lambda: hoodie("front"), "hoodie-back": lambda: hoodie("back"),
               "casquette-front": casquette, "tote-front": lambda: tote("front"), "tote-back": lambda: tote("back"),
-              "mug-front": mug}
+              "mug-front": mug,
+              "tshirt-femme-front": lambda: tshirt_femme("front"), "tshirt-femme-back": lambda: tshirt_femme("back"),
+              "manches-longues-front": lambda: manches_longues("front"), "manches-longues-back": lambda: manches_longues("back"),
+              "debardeur-front": lambda: debardeur("front"), "debardeur-back": lambda: debardeur("back"),
+              "coussin-front": coussin}
     for nom in (sys.argv[1:] or taches): taches[nom]()
     print("Terminé.")

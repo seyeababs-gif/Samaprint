@@ -9,6 +9,10 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 | Atelier mobile-first : barre d'outils en bas, panneaux glissants, zoom automatique sur la zone d'impression | Tableau de bord `/admin` protégé par mot de passe |
 | Texte : 16 polices, **texte en arc**, espacement, contour, modèles prêts (mariage, baptême, équipe…) | Liste des commandes, changement de statut |
 | Photo ou logo : **retrait du fond blanc**, indicateur de qualité d'impression et taille en cm | Téléchargement des **fichiers d'impression PNG haute définition** par face |
+| **Comptes clients** : historique des commandes, favoris ❤️, créations sauvegardées | **Codes promo** (%, montant, minimum, date, limite) |
+| **Boutiques de créateurs** : page publique, tableau de bord des ventes et des gains | **Avis clients vérifiés** (après livraison uniquement), modération |
+| **Fiche design** façon Redbubble : le design sur les 10 produits, partage WhatsApp/Facebook | Bouton « Prévenir le client sur WhatsApp » avec un message adapté au statut |
+| **Centre d'aide** : FAQ, guide des tailles, livraison et retours, CGV (modèle), contact | **Application installable** sur le téléphone (PWA) |
 | **Collection Sénégal** (15 designs) : Touba, Tivaouane, Renaissance africaine, laamb, mbalax, ceebu jën, attaya, car rapide, Ndar, Lac Rose, Casamance, devise nationale… |
 | **Studio IA Gemini** dans l'admin : génère un design, retire le fond, publie sur la marketplace |
 | Gestes tactiles (pincer pour zoomer/tourner), guides d'alignement, annuler / rétablir, miroir |
@@ -48,13 +52,12 @@ Le site fonctionne sur **toutes les offres d'hébergement Hostinger** (Premium, 
 
 ### Autres options
 
-- **Node.js** (offres Business ou Cloud, « Web App » dans hPanel, ou un VPS) : `ADMIN_TOKEN=motdepasse node server.js`. Le serveur Node propose exactement la même API que la version PHP.
-- **En local** : `ADMIN_TOKEN=admin node server.js`, puis ouvre http://localhost:3000.
+- **En local** : crée `api/config.php` (à partir de l'exemple), lance `php -S localhost:8000` à la racine, puis ouvre http://localhost:8000. Il faut PHP 8.1 ou plus.
 
 ### Sécurité intégrée
 
 - Les **prix sont recalculés par le serveur** à partir du catalogue (`js/*.js`). Un client qui modifierait le prix dans son navigateur est corrigé, et l'admin affiche une alerte.
-- L'admin est protégé par mot de passe. Les identifiants de commande sont contrôlés, et les fichiers sensibles (`config.php`, données, `.git`, `server.js`) sont bloqués.
+- L'admin est protégé par mot de passe. Les identifiants de commande sont contrôlés, et les fichiers sensibles (`config.php`, données, `.git`) sont bloqués.
 - Si le serveur ne répond pas au moment de commander, le client voit un message et **son panier est conservé**. Aucune commande n'est perdue en silence.
 
 ## Personnaliser
@@ -73,7 +76,7 @@ Produits et prix : **`js/products.js`**. Designs : **`js/designs.js`**. Les cré
 Dans **admin.html → ✨ Studio IA**, tu décris une idée (« Lion couronné, texte GAÏNDÉ ») et tu choisis un style (streetwear, wax, vintage, typographie…). Gemini génère le design. Le site retire ensuite le fond blanc, recadre le design, et te le montre sur un t-shirt blanc et sur un t-shirt noir. Il ne reste qu'à choisir le nom et le prix, puis à **publier** : le design apparaît aussitôt sur la marketplace avec un badge « Nouveau ». Son prix est vérifié par le serveur.
 
 1. Crée une clé API gratuite sur https://aistudio.google.com/apikey.
-2. Ajoute-la dans `api/config.php` : `'gemini_api_key' => 'ta-clé'`. Sur Node : variable `GEMINI_API_KEY`.
+2. Ajoute-la dans `api/config.php` : `'gemini_api_key' => 'ta-clé'`.
 3. Modèle par défaut : `gemini-3.1-flash-image` (Nano Banana 2), avec repli automatique sur d'autres modèles d'images Gemini.
 
 Tu peux aussi **importer** une image créée ailleurs (app Gemini, Canva…), ou publier en un clic un design proposé par un créateur.
@@ -93,7 +96,9 @@ admin.html        Espace administration
 api/index.php     API PHP (Hostinger et tout hébergement PHP 8.1+)
 api/config.example.php  Modèle de configuration (mot de passe admin…)
 .htaccess         Sécurité et cache (Apache / LiteSpeed)
-server.js         Alternative Node.js sans dépendance (même API)
+api/extras.php    Comptes clients, boutiques créateurs, codes promo, avis
+js/compte.js      Pages compte, fiche design, boutique créateur, centre d'aide
+sw.js, manifest.webmanifest, icons/  Application installable (PWA)
 css/style.css     Styles (responsive mobile)
 js/config.js      Réglages de la boutique
 js/products.js    Catalogue et dessins des produits

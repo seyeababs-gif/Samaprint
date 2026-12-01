@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612011127">
+  <link rel="stylesheet" href="css/style.css?v=202612011206">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -48,12 +48,12 @@
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js?v=202612011127"></script>
-  <script src="js/products.js?v=202612011127"></script>
-  <script src="js/designs.js?v=202612011127"></script>
-  <script src="js/designs-senegal.js?v=202612011127"></script>
-  <script src="js/store.js?v=202612011127"></script>
-  <script src="js/editor.js?v=202612011127"></script>
+  <script src="js/config.js?v=202612011206"></script>
+  <script src="js/products.js?v=202612011206"></script>
+  <script src="js/designs.js?v=202612011206"></script>
+  <script src="js/designs-senegal.js?v=202612011206"></script>
+  <script src="js/store.js?v=202612011206"></script>
+  <script src="js/editor.js?v=202612011206"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
@@ -62,6 +62,21 @@
     const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
     let token = ""; try { token = sessionStorage.getItem("sama_admin") || ""; } catch {}
     let onglet = "commandes", donnees = [];
+
+    // Message WhatsApp adapté au statut de la commande
+    function lienClient(x) {
+      const tel = String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)(\d{9})$/, "221$1");
+      const prenom = x.client.nom.split(" ")[0], nom = window.SAMA_CONFIG.nom;
+      const msg = {
+        "En attente de paiement": `Bonjour ${prenom} 👋 Merci pour ta commande ${x.id} sur ${nom} (${fcfa(x.totaux?.total || 0)}). Dès réception du paiement, on t'envoie l'aperçu final avant impression.`,
+        "Payée": `Bonjour ${prenom}, paiement bien reçu pour la commande ${x.id} ✅ Voici l'aperçu final avant impression, peux-tu le valider ?`,
+        "En production": `Bonjour ${prenom}, ta commande ${x.id} est en cours d'impression 🎨`,
+        "Expédiée": `Bonjour ${prenom}, ta commande ${x.id} est en route 🚚 Le livreur t'appellera avant de passer.`,
+        "Livrée": `Bonjour ${prenom}, ta commande ${x.id} a été livrée. Merci de ta confiance ! Ton avis nous aide beaucoup : ${location.href.split("admin")[0]}#/suivi/${x.id}`,
+        "Annulée": `Bonjour ${prenom}, ta commande ${x.id} a été annulée. N'hésite pas à nous écrire si tu as une question.`
+      }[x.statut] || `Bonjour ${prenom}, au sujet de ta commande ${x.id}…`;
+      return `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
+    }
 
     function connexion(msg) {
       el.innerHTML = `<form class="connexion" id="f"><h1>Espace admin</h1>${msg ? `<p class="danger">${esc(msg)}</p>` : ""}
@@ -72,8 +87,10 @@
 
     async function charger() {
       try {
-        const [cmds, devis, designs, publies] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token), window.Sama.Catalogue.charger()]);
-        donnees = { commandes: cmds, devis, designs, publies };
+        const api = (r, o = {}) => fetch("api/?r=" + r, { ...o, headers: { "Content-Type": "application/json", "x-admin-token": token, ...(o.headers || {}) } }).then(x => x.ok ? x.json() : []).catch(() => []);
+        window.apiAdmin = api;
+        const [cmds, devis, designs, publies, promos, avis] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token), window.Sama.Catalogue.charger(), api("promos"), api("avis")]);
+        donnees = { commandes: cmds, devis, designs, publies, promos: Array.isArray(promos) ? promos : [], avis: (avis && avis.avis) || [] };
         rendre();
       } catch (e) { connexion(e.status === 401 ? "Mot de passe incorrect" : e.message); }
     }
@@ -84,7 +101,7 @@
       el.innerHTML = `<h1>Tableau de bord</h1>
         <div class="stats"><div><b>${c.length}</b><span>Commandes</span></div><div><b>${fcfa(ca)}</b><span>Chiffre d'affaires</span></div>
         <div><b>${c.filter(x => x.statut === "En attente de paiement").length}</b><span>En attente de paiement</span></div><div><b>${donnees.devis.length}</b><span>Demandes de devis</span></div></div>
-        <div class="filtres">${["commandes", "studio", "devis", "designs"].map(o => `<button class="chip ${o === onglet ? "on" : ""}" data-o="${o}">${{ commandes: "Commandes", studio: "✨ Studio IA (Gemini)", devis: "Devis", designs: "Designs créateurs" }[o]}</button>`).join("")}
+        <div class="filtres">${["commandes", "studio", "designs", "promos", "avis", "devis"].map(o => `<button class="chip ${o === onglet ? "on" : ""}" data-o="${o}">${{ commandes: "Commandes", studio: "✨ Studio IA (Gemini)", devis: "Devis", designs: "Designs créateurs", promos: "Codes promo", avis: "Avis clients" }[o]}</button>`).join("")}
         <button class="chip" data-o="rafraichir">↻ Actualiser</button></div>
         <div id="liste"></div>`;
       const l = document.getElementById("liste");
@@ -94,6 +111,8 @@
           <p><b>${esc(x.client.nom)}</b> · <a href="https://wa.me/${esc(String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)/, "221"))}" target="_blank" rel="noopener">${esc(x.client.telephone)}</a> ${x.client.email ? "· " + esc(x.client.email) : ""}<br>
           <span class="meta">${esc(x.livraison.zone)} — ${esc(x.livraison.adresse)} ${x.livraison.note ? "· « " + esc(x.livraison.note) + " »" : ""}</span><br>
           <span class="meta">Paiement : ${esc(window.SAMA_CONFIG.paiement[x.paiement]?.label || x.paiement)} · Total <b>${fcfa(x.totaux?.total || 0)}</b></span></p>
+          ${x.totaux?.promo ? `<p class="meta">Code promo ${esc(x.totaux.promo.code)} : -${fcfa(x.totaux.promo.remise)}</p>` : ""}
+          <a class="btn btn-whatsapp" style="min-height:38px;padding:.4em 1em;font-size:.85rem" target="_blank" rel="noopener" href="${lienClient(x)}">Prévenir le client sur WhatsApp</a>
           ${x.alerte ? `<p class="alerte">⚠ ${esc(x.alerte)}. Vérifie le paiement reçu avant de lancer la production.</p>` : ""}
           <div class="cmd-lignes">${x.lignes.map((li, i) => `<div class="cmd-ligne">${Object.values(li.apercus || {}).map(s => `<img src="${s}" alt="">`).join("")}
             <div><b>${esc(li.nom)}</b><br>${esc(li.couleurNom)}<br>${Object.entries(li.tailles).map(([k, n]) => `${esc(k)}×${n}`).join(", ")}<br>
@@ -103,8 +122,29 @@
         <p><b>${esc(d.organisation)}</b> · ${esc(d.telephone)} · ${esc(d.type)} ${d.date ? "" : ""}</p><p class="meta">${esc(d.details)}</p>
         <p class="meta">Simulation : ${esc(d.simulation?.produit)} × ${esc(d.simulation?.quantite)} (${esc(d.simulation?.faces)} face·s)</p></article>`).join("") || `<p class="vide">Aucune demande.</p>`;
       if (onglet === "studio") rendreStudio(l);
+      if (onglet === "promos") {
+        l.innerHTML = `<form id="f-promo" class="cmd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;align-items:end">
+          <label>Code<input name="code" required placeholder="TABASKI" style="text-transform:uppercase"></label>
+          <label>Type<select name="type"><option value="pct">Pourcentage</option><option value="fixe">Montant fixe (FCFA)</option></select></label>
+          <label>Valeur<input name="valeur" type="number" min="1" required placeholder="15"></label>
+          <label>Minimum (FCFA)<input name="min" type="number" min="0" value="0"></label>
+          <label>Expire le<input name="expire" type="date"></label>
+          <label>Utilisations max<input name="max" type="number" min="0" value="0"></label>
+          <button class="btn btn-primaire">Créer le code</button></form>
+          ${donnees.promos.map(p => `<article class="cmd cmd-tete"><div><b class="code">${esc(p.code)}</b> ${p.type === "pct" ? `-${p.valeur} %` : `-${fcfa(p.valeur)}`}
+            <span class="meta">${p.min ? "· dès " + fcfa(p.min) : ""} ${p.expire ? "· jusqu'au " + esc(p.expire) : ""} · utilisé ${p.utilises || 0}${p.max ? "/" + p.max : ""} fois</span></div>
+            <button class="lien danger" data-suppr-promo="${esc(p.code)}">Supprimer</button></article>`).join("") || `<p class="vide">Aucun code promo. Crée-en un pour Tabaski, la Korité ou la rentrée !</p>`}`;
+        document.getElementById("f-promo").onsubmit = async e => {
+          e.preventDefault();
+          const r = await fetch("api/?r=promos", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-token": token }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+          const d = await r.json(); if (!r.ok) return alert(d.erreur);
+          donnees.promos = await window.apiAdmin("promos"); rendre(); toast(`Code ${d.code} créé`);
+        };
+      }
+      if (onglet === "avis") l.innerHTML = donnees.avis.map(a => `<article class="cmd cmd-tete"><div><b>${"★".repeat(a.note)}${"☆".repeat(5 - a.note)}</b> ${esc(a.nom)} <span class="meta">${new Date(a.date).toLocaleDateString("fr-FR")} · ${esc((a.produits || []).join(", "))}</span><p>${esc(a.texte)}</p></div>
+        <button class="lien danger" data-suppr-avis="${esc(a.id)}">Retirer</button></article>`).join("") || `<p class="vide">Aucun avis pour l'instant. Ils arrivent quand les commandes passent en « Livrée ».</p>`;
       if (onglet === "designs") l.innerHTML = donnees.designs.map(d => `<article class="cmd"><div class="cmd-tete"><b class="code">${esc(d.id)}</b><span class="meta">${esc(d.statut)}</span></div>
-        <div class="cmd-ligne">${d.image ? `<img src="${esc(d.image)}" alt="" style="width:120px;background:#eee">` : ""}<div><b>${esc(d.titre)}</b> par ${esc(d.artiste)}<br>${esc(d.telephone)} · ${fcfa(d.prix)}<br><span class="meta">${esc(d.tags)}</span><br>${d.image ? `<button class="lien" data-preparer-createur="${esc(d.id)}">Préparer la publication →</button>` : ""}</div></div></article>`).join("") || `<p class="vide">Aucun design proposé.</p>`;
+        <div class="cmd-ligne">${d.image ? `<img src="${esc(d.image)}" alt="" style="width:120px;background:#eee">` : ""}<div><b>${esc(d.titre)}</b> par ${esc(d.artiste)} ${d.statut ? `<span class="meta">· ${esc(d.statut)}</span>` : ""}<br>${esc(d.telephone)} · ${fcfa(d.prix)}<br><span class="meta">${esc(d.tags)}</span><br>${d.image ? `<button class="lien" data-preparer-createur="${esc(d.id)}">Préparer la publication →</button>` : ""}</div></div></article>`).join("") || `<p class="vide">Aucun design proposé.</p>`;
     }
 
     // ---------- Studio IA ----------
@@ -134,7 +174,7 @@
       f.onsubmit = async ev => {
         ev.preventDefault();
         const idee = f.idee.value.trim(); if (!idee) return;
-        studio.enCours = true; studio.createur = "SamaPrint"; studio.nom = idee.replace(/["«»]/g, "").split(/[,.]/)[0].slice(0, 40); studio.source = "Gemini";
+        studio.enCours = true; studio.createur = "SamaPrint"; studio.createurId = ""; studio.propositionId = ""; studio.nom = idee.replace(/["«»]/g, "").split(/[,.]/)[0].slice(0, 40); studio.source = "Gemini";
         rendreResultat();
         f.querySelector("button.btn").disabled = true;
         try {
@@ -199,7 +239,7 @@
         ev.preventDefault();
         const f = ev.target, b = f.querySelector(".btn-primaire"); b.disabled = true; b.textContent = "Publication…";
         try {
-          const p = await window.Sama.Catalogue.publier(token, { nom: f.nom.value, prix: +f.prix.value, createur: f.createur.value, tags: f.tags.value.split(",").map(t => t.trim()).filter(Boolean), image: studio.propre });
+          const p = await window.Sama.Catalogue.publier(token, { nom: f.nom.value, prix: +f.prix.value, createur: f.createur.value, tags: f.tags.value.split(",").map(t => t.trim()).filter(Boolean), image: studio.propre, createurId: studio.createurId || "", propositionId: studio.propositionId || "" });
           studio = { ...studio, brut: null, propre: null };
           donnees.publies = await window.Sama.Catalogue.charger();
           rendre(); toast(`« ${p.nom} » est en ligne sur la marketplace`);
@@ -209,6 +249,10 @@
     function toast(m) { const t = document.createElement("div"); t.className = "toast on"; t.textContent = m; document.getElementById("toasts").appendChild(t); setTimeout(() => t.remove(), 3000); }
 
     el.addEventListener("click", async e => {
+      const sp = e.target.closest("[data-suppr-promo]");
+      if (sp) { if (!confirm("Supprimer ce code ?")) return; await window.apiAdmin("promos/" + sp.dataset.supprPromo + "/supprimer", { method: "POST", body: "{}" }); donnees.promos = await window.apiAdmin("promos"); return rendre(); }
+      const sa = e.target.closest("[data-suppr-avis]");
+      if (sa) { if (!confirm("Retirer cet avis ?")) return; await window.apiAdmin("avis/" + sa.dataset.supprAvis + "/supprimer", { method: "POST", body: "{}" }); const r = await window.apiAdmin("avis"); donnees.avis = r.avis || []; return rendre(); }
       const st = e.target.closest("[data-style]");
       if (st) { studio.style = st.dataset.style; document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("on", b === st)); return; }
       const idee = e.target.closest("[data-idee]");
@@ -216,7 +260,7 @@
       const sup = e.target.closest("[data-supprimer-publie]");
       if (sup) { if (!confirm("Retirer ce design de la marketplace ?")) return; try { await window.Sama.Catalogue.supprimer(token, sup.dataset.supprimerPublie); donnees.publies = await window.Sama.Catalogue.charger(); rendre(); } catch (err) { alert(err.message); } return; }
       const pc = e.target.closest("[data-preparer-createur]");
-      if (pc) { const d = donnees.designs.find(x => x.id === pc.dataset.preparerCreateur); onglet = "studio"; rendre(); studio.nom = d.titre; studio.createur = d.artiste || "SamaPrint"; studio.sansFond = false; await preparer(d.image); return; }
+      if (pc) { const d = donnees.designs.find(x => x.id === pc.dataset.preparerCreateur); onglet = "studio"; rendre(); studio.nom = d.titre; studio.createur = d.artiste || "SamaPrint"; studio.createurId = d.compteId || ""; studio.propositionId = d.id; studio.sansFond = false; await preparer(d.image); return; }
       const o = e.target.closest("[data-o]");
       if (o) { if (o.dataset.o === "rafraichir") return charger(); onglet = o.dataset.o; return rendre(); }
       const f = e.target.closest("[data-fichiers]");

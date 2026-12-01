@@ -66,6 +66,15 @@
     m.onclick = e => { if (e.target === m || e.target.closest("[data-fermer]")) m.hidden = true; };
   }
 
+  // ---------- Favoris (cœurs sur toutes les cartes) ----------
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-fav]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const on = window.Sama.Favoris.basculer(b.dataset.fav);
+    $$(`[data-fav="${b.dataset.fav}"]`).forEach(x => x.classList.toggle("on", on));
+    toast(on ? "Ajouté à tes favoris" : "Retiré des favoris");
+  }, true);
+
   // ---------- Routage ----------
   const routes = {
     "": vueAccueil, produits: vueProduits, creer: vueCreer, designs: vueDesigns, volume: vueVolume,
@@ -87,6 +96,9 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", routeur);
+  // Outils partagés avec js/compte.js (pages compte, design, boutique, aide)
+  window.SamaUI = { $, $$, esc, ico, fcfa, toast, afficherModale: (...a) => afficherModale(...a), miniature, produit, PRODUITS, DESIGNS, CFG, routes,
+    remplirDesigns: (...a) => remplirDesigns(...a), lienWhatsApp, VITRINE, somme };
 
   // ---------- Accueil ----------
   function vueAccueil() {
@@ -166,7 +178,7 @@
 
   function remplirProduits(el, liste) {
     el.innerHTML = "";
-    const couleurs = { tshirt: "#ffffff", polo: "#1f2a44", hoodie: "#00853F", casquette: "#141414", tote: "#efe4cc", mug: "#ffffff" };
+    const couleurs = { tshirt: "#ffffff", polo: "#1f2a44", hoodie: "#00853F", "tshirt-femme": "#7a1f2b", "manches-longues": "#e6d5b3", debardeur: "#141414", casquette: "#141414", tote: "#efe4cc", coussin: "#efe4cc", mug: "#ffffff" };
     liste.forEach(p => {
       const a = document.createElement("a"); a.className = "carte-produit"; a.href = "#/creer/" + p.id;
       const fond = document.createElement("div"); fond.className = "fond-produit";
@@ -179,11 +191,12 @@
   }
   function remplirDesigns(el, liste) {
     el.innerHTML = liste.map(d => `
-      <a class="carte-design" href="#/creer/tshirt?design=${d.id}&couleur=${encodeURIComponent(d.vitrine || VITRINE[d.id] || "#ffffff")}">
+      <a class="carte-design" href="#/design/${d.id}">
+        <button class="coeur ${window.Sama.Favoris.a(d.id) ? "on" : ""}" data-fav="${d.id}" aria-label="Ajouter aux favoris">${ico("coeur")}</button>
         <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
           ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : ""}
-          <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Personnaliser ${ico("fleche")}</span></div></div>
+          <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Voir ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
     // Rendu progressif des mockups (seulement quand la carte devient visible)
     const io = "IntersectionObserver" in window ? new IntersectionObserver(entrees => entrees.forEach(en => {
@@ -246,6 +259,7 @@
               <button class="ic" id="btn-annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">${ico("annuler")}</button>
               <button class="ic" id="btn-retablir" title="Rétablir" aria-label="Rétablir">${ico("retablir")}</button>
               <button class="ic" id="btn-apercu" title="Aperçu réaliste" aria-label="Aperçu réaliste" aria-pressed="false">${ico("oeil")}</button>
+              <button class="ic" id="btn-sauver" title="Sauvegarder ma création" aria-label="Sauvegarder ma création">${ico("signet")}</button>
             </div>
           </div>
           <div class="toile"><canvas id="toile" aria-label="Aperçu du produit personnalisé"></canvas>
@@ -525,6 +539,19 @@
         if (ed.apercuPur) ed.selection = null;
         ed.rendre(); majUI();
       } else if (t.id === "ajouter-panier" || t.id === "ajouter-panier-mobile") ajouterAuPanier();
+      else if (t.id === "btn-sauver") {
+        if (!ed.facesPersonnalisees().length) { toast("Ajoute d'abord un texte ou un design", "erreur"); return; }
+        const creation = { nom: `${ed.produit.nom} · ${new Date().toLocaleDateString("fr-FR")}`, produitId: ed.produit.id, couleur: ed.couleur, design: ed.exporter(), apercu: ed.apercu(ed.facesPersonnalisees()[0], 260) };
+        if (window.Sama.Compte.connecte()) {
+          try { await window.Sama.Compte.sauverCreation(creation); toast("Création sauvegardée dans ton compte"); }
+          catch (err) { toast(err.message, "erreur"); }
+        } else {
+          const l = local.get("sama_creations", []); l.unshift({ ...creation, id: "LC" + Date.now() });
+          if (!local.set("sama_creations", l.slice(0, 10))) local.set("sama_creations", l.slice(0, 3));
+          afficherModale(`<div class="modale-ok">${ico("signet")}</div><h2>Création sauvegardée</h2><p>Elle est gardée sur ce téléphone. Crée un compte gratuit pour la retrouver partout et suivre tes commandes.</p>
+            <div class="cta colonne"><a class="btn btn-primaire" href="#/compte" data-fermer>Créer mon compte</a><button class="btn btn-secondaire" data-fermer>Continuer</button></div>`);
+        }
+      }
       else if (d.action) {
         const a = d.action, o = ed.selectionne;
         if (a === "fermer-feuille") { if (panneau.dataset.outil === "props") { ed.selection = null; ed.rendre(); majUI(); } else outil(""); }
@@ -602,6 +629,10 @@
       const d = DESIGNS.find(x => x.id === q.design);
       if (d) await ed.ajouterImage(d.src, { designId: d.id, prix: d.prix, nom: d.nom });
     }
+    if (q.creation) {
+      const cr = (window.SamaUI.creationsCache || []).find(x => x.id === q.creation) || local.get("sama_creations", []).find(x => x.id === q.creation);
+      if (cr && cr.design) { if (cr.produitId !== ed.produit.id) { ed.changerProduit(produit(cr.produitId) || ed.produit); initTailles(ed.produit); majProduit(); majTailles(); } await ed.importer(cr.design); majProduit(); }
+    }
     if (q.modele) appliquerModele(q.modele);
     if (q.texte) ed.ajouterTexte(q.texte);
     POLICES.forEach(f => window.SamaEditeur.chargerPolice(f));
@@ -665,7 +696,9 @@
   // ---------- Commande ----------
   function vueCommande() {
     if (!Panier.lignes().length) { location.hash = "#/panier"; return; }
-    const client = local.get("sama_client", {});
+    const profil = window.Sama.Compte.profil() || {};
+    const client = { nom: profil.nom, telephone: profil.telephone, email: profil.email, ...local.get("sama_client", {}) };
+    let promo = null;
     app.innerHTML = `<section class="bloc"><h1>Finaliser ma commande</h1>
       <form class="panier" id="form-commande" novalidate>
         <div class="lignes">
@@ -686,19 +719,31 @@
           </fieldset>
         </div>
         <aside class="resume"><div id="resume-commande"></div>
+          <div class="promo"><input id="code-promo" placeholder="Code promo" aria-label="Code promo" autocomplete="off"><button type="button" class="btn btn-secondaire" id="appliquer-promo">Appliquer</button></div>
+          <p class="aide" id="msg-promo"></p>
           <button class="btn btn-primaire plein" type="submit">${ico("bouclier")} Valider la commande</button>
           <p class="aide">Production en 48 à 72 h. Tu reçois l'aperçu final sur WhatsApp avant impression.</p></aside>
       </form></section>`;
     const form = $("#form-commande");
     const majResume = () => {
-      const t = Panier.totaux(form.zone.value);
+      const t = Panier.totaux(form.zone.value, promo);
       $("#resume-commande").innerHTML = `<h2>Ma commande</h2>
         ${Panier.lignes().map(l => `<div class="ligne-resume"><img src="${Object.values(l.apercus)[0]}" alt=""><span>${esc(l.nom)}<small>${esc(l.couleurNom)} · ${somme(l.tailles)} pièce(s)</small></span><b>${fcfa(l.prixUnitaire * somme(l.tailles))}</b></div>`).join("")}
         ${t.pct ? `<div class="ligne-prix remise"><span>Remise volume -${t.pct} %</span><b>-${fcfa(t.remise)}</b></div>` : ""}
+        ${t.promo ? `<div class="ligne-prix remise"><span>Code ${esc(t.promo.code)} (${esc(t.promo.libelle)})</span><b>-${fcfa(t.promo.remise)}</b></div>` : ""}
         <div class="ligne-prix"><span>Livraison</span><span>${t.livraison ? fcfa(t.livraison) : "Gratuit"}</span></div>
         <div class="ligne-prix total"><span>Total à payer</span><b>${fcfa(t.total)}</b></div>`;
     };
     form.addEventListener("change", majResume); majResume();
+    $("#appliquer-promo").onclick = async () => {
+      const code = $("#code-promo").value.trim(); if (!code) return;
+      const t = Panier.totaux(form.zone.value);
+      const r = await window.Sama.Promo.verifier(code, t.sousTotal - t.remise);
+      promo = r.ok ? r : null;
+      $("#msg-promo").textContent = r.ok ? `Code appliqué : ${r.libelle}` : r.erreur;
+      $("#msg-promo").className = "aide " + (r.ok ? "ok" : "danger");
+      majResume();
+    };
     form.addEventListener("submit", async e => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(form));
@@ -714,14 +759,14 @@
       }
       local.set("sama_client", { nom: f.nom, telephone: f.telephone, email: f.email, zone: f.zone, adresse: f.adresse });
       const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Envoi en cours…";
-      const t = Panier.totaux(f.zone);
+      const t = Panier.totaux(f.zone, promo);
       const zone = CFG.livraison.find(z => z.id === f.zone);
       let cmd;
       try {
         cmd = await Commandes.creer({
           client: { nom: f.nom.trim(), telephone: f.telephone.trim(), email: f.email },
           livraison: { zoneId: zone.id, zone: zone.label, adresse: f.adresse, note: f.note, prix: t.livraison },
-          paiement: f.paiement, lignes: Panier.lignes(), totaux: t
+          paiement: f.paiement, lignes: Panier.lignes(), totaux: t, ...(promo ? { promo: promo.code } : {})
         });
       } catch (err) {
         btn.disabled = false; btn.innerHTML = `${ico("bouclier")} Valider la commande`;
@@ -771,7 +816,23 @@
       $("#resultat").innerHTML = !c ? `<p class="vide">Aucune commande trouvée pour « ${esc(id)} ».</p>` :
         `<ol class="frise">${etapes.map((e, i) => `<li class="${i <= etapes.indexOf(c.statut) ? "fait" : ""}"><span>${ico("check")}</span>${e}</li>`).join("")}</ol>
          ${c.statut === "Annulée" ? `<p class="vide">Cette commande a été annulée.</p>` : ""}
-         <p class="doux">Commande du ${new Date(c.date).toLocaleDateString("fr-FR")} · Total ${fcfa(c.totaux.total)}</p>`;
+         <p class="doux">Commande du ${new Date(c.date).toLocaleDateString("fr-FR")} · Total ${fcfa(c.totaux.total)}</p>
+         ${c.statut === "Livrée" ? `<form class="form-avis" id="form-avis"><h2>Ton avis compte</h2>
+           <div class="etoiles" role="radiogroup" aria-label="Note">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-note="${n}" aria-label="${n} sur 5">${ico("etoile")}</button>`).join("")}</div>
+           <textarea name="texte" rows="3" placeholder="Qualité de l'impression, du tissu, de la livraison…"></textarea>
+           <input name="telephone" inputmode="tel" placeholder="Ton téléphone (celui de la commande)" required>
+           <button class="btn btn-primaire">Publier mon avis</button></form>` : ""}`;
+      const fa = $("#form-avis");
+      if (fa) {
+        let note = 0;
+        fa.onclick = e => { const b = e.target.closest("[data-note]"); if (!b) return; note = +b.dataset.note; $$("[data-note]", fa).forEach(x => x.classList.toggle("on", +x.dataset.note <= note)); };
+        fa.onsubmit = async e => {
+          e.preventDefault();
+          if (!note) { toast("Choisis une note", "erreur"); return; }
+          try { await window.Sama.Avis.envoyer({ commandeId: c.id, telephone: fa.telephone.value, note, texte: fa.texte.value }); fa.outerHTML = `<p class="encart">Merci pour ton avis !</p>`; }
+          catch (err) { toast(err.message, "erreur"); }
+        };
+      }
     };
     $("#form-suivi").addEventListener("submit", e => { e.preventDefault(); chercher(e.target.id.value.trim()); });
     if (params[0]) chercher(params[0]);
