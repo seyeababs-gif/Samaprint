@@ -119,7 +119,7 @@
       const w = ratio >= 1 ? base : base * ratio, h = ratio >= 1 ? base / ratio : base;
       const echelle = Math.min((z.w * 0.85) / w, (z.h * 0.85) / h);
       const o = { id: nouvelId(), type: "image", src, w, h, x: z.x + z.w / 2, y: z.y + z.h / 2, echelle, rot: 0,
-        natW: img.naturalWidth, vectoriel: /^data:image\/svg/.test(src),
+        natW: Math.max(img.naturalWidth, ((window.SAMA_DESIGNS || []).find(d => d.id === meta.designId) || {}).natW || 0), vectoriel: /^data:image\/svg/.test(src),
         designId: meta.designId || null, prixDesign: meta.prix || 0, nom: meta.nom || "Image" };
       if (this.liste.length) {
         // Déjà du contenu : le visuel se place en haut, sans recouvrir le texte

@@ -145,6 +145,13 @@
       </section>
 
       <section class="bloc">
+        <div class="titre-bloc"><h2>Collection Premium <span class="badge-premium">HD</span></h2><a class="lien-fleche" href="#/designs?tag=Premium">Voir les ${DESIGNS.filter(d => d.collection === "Premium").length} designs ${ico("fleche")}</a></div>
+        <p class="sous-titre">Illustrations haute définition pour chaque moment de vie : sport, musique, religion, famille, mariage, business, tech, voyage, enfants.</p>
+        <div class="filtres defile-x" id="premium-tags">${["Tout", "Sport", "Musique", "Religion", "Famille", "Mode", "Voyage", "Business", "Humour", "Enfants"].map((t, i) => `<button class="chip ${i ? "" : "on"}" data-ptag="${t}">${t}</button>`).join("")}</div>
+        <div class="grille-designs defile" id="accueil-premium"></div>
+      </section>
+
+      <section class="bloc">
         <div class="titre-bloc"><h2>Collection Sénégal</h2><a class="lien-fleche" href="#/designs">Toute la collection ${ico("fleche")}</a></div>
         <p class="sous-titre">Touba, Tivaouane, laamb, mbalax, ceebu jën, car rapide, Ndar, Casamance… la culture sénégalaise à porter fièrement.</p>
         <div class="grille-designs defile" id="accueil-designs"></div>
@@ -174,6 +181,13 @@
     }).join("");
     remplirProduits($("#accueil-produits"), PRODUITS);
     remplirDesigns($("#accueil-designs"), DESIGNS.filter(d => d.collection === "Sénégal").slice(0, 10));
+    const premium = DESIGNS.filter(d => d.collection === "Premium");
+    const montrerPremium = t => remplirDesigns($("#accueil-premium"), (t === "Tout" ? premium : premium.filter(d => d.tags.includes(t))).slice(0, 12));
+    montrerPremium("Tout");
+    $("#premium-tags").addEventListener("click", e => {
+      const b = e.target.closest("[data-ptag]"); if (!b) return;
+      $$("#premium-tags .chip").forEach(x => x.classList.toggle("on", x === b)); montrerPremium(b.dataset.ptag);
+    });
   }
 
   function remplirProduits(el, liste) {
@@ -195,7 +209,7 @@
         <button class="coeur ${window.Sama.Favoris.a(d.id) ? "on" : ""}" data-fav="${d.id}" aria-label="Ajouter aux favoris">${ico("coeur")}</button>
         <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
-          ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : ""}
+          ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : d.collection === "Premium" ? `<span class="badge-nouveau badge-hd">HD</span>` : ""}
           <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Voir ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
     // Rendu progressif des mockups (seulement quand la carte devient visible)
@@ -204,7 +218,7 @@
     }), { rootMargin: "200px" }) : null;
     const peindre = box => {
       const d = DESIGNS.find(x => x.id === box.dataset.vitrine);
-      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), d.vitrine || VITRINE[d.id] || "#ffffff", d.src, "front", 360));
+      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), d.vitrine || VITRINE[d.id] || "#ffffff", d.mini || d.src, "front", 360));
     };
     $$("[data-vitrine]", el).forEach(b => (io ? io.observe(b) : peindre(b)));
   }
@@ -495,7 +509,7 @@
     function majDesigns(f = "") {
       const s = f.toLowerCase();
       $("#mini-designs").innerHTML = DESIGNS.filter(d => (d.nom + d.tags.join(" ") + d.createur).toLowerCase().includes(s)).map(d =>
-        `<button data-design="${d.id}" title="${esc(d.nom)}"><span class="img-design"><img src="${d.src}" alt=""></span><small>${esc(d.nom)}</small><em>${d.prix ? "+" + fcfa(d.prix) : "Gratuit"}</em></button>`).join("");
+        `<button data-design="${d.id}" title="${esc(d.nom)}"><span class="img-design"><img src="${d.mini || d.src}" alt="" loading="lazy"></span><small>${esc(d.nom)}</small><em>${d.prix ? "+" + fcfa(d.prix) : "Gratuit"}</em></button>`).join("");
     }
     $("#modeles").innerHTML = MODELES.map(m => `<button data-modele="${m.id}"><span style="font-family:'${m.police}'">${esc(m.texte.split("\n")[0])}</span><small>${ico(m.icone)}${esc(m.nom)}</small></button>`).join("");
 

@@ -49,10 +49,24 @@ const sha256 = s => crypto.createHash("sha256").update(s).digest("hex");
 const egal = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const telNormalise = t => { t = String(t || "").replace(/\D/g, ""); return t.length === 9 ? "221" + t : t; };
 
+// ---------- Collection Premium : images HD mises en cache côté serveur ----------
+const { creerPremium } = require("./lib/images");
+let cachePremium = null;
+function listePremium() {
+  if (!cachePremium) {
+    const ctx = { window: { SAMA_DESIGNS: [], SAMA_CONFIG: {} } }; vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(RACINE, "js", "designs-premium.js"), "utf8"), ctx);
+    cachePremium = ctx.window.SAMA_PREMIUM || [];
+  }
+  return cachePremium;
+}
+const premium = creerPremium(D, listePremium);
+setTimeout(() => premium.prechauffer().then(() => console.log("🎨 Collection Premium prête")), 2000);
+
 // ---------- Catalogue lu dans les fichiers du site (source unique des prix) ----------
 function catalogue() {
   const ctx = { window: {}, encodeURIComponent }; vm.createContext(ctx);
-  for (const x of ["config.js", "products.js", "designs.js", "designs-senegal.js"]) vm.runInContext(fs.readFileSync(path.join(RACINE, "js", x), "utf8"), ctx);
+  for (const x of ["config.js", "products.js", "designs.js", "designs-senegal.js", "designs-premium.js"]) vm.runInContext(fs.readFileSync(path.join(RACINE, "js", x), "utf8"), ctx);
   const w = ctx.window;
   const designs = Object.fromEntries(w.SAMA_DESIGNS.map(d => [d.id, d.prix]));
   for (const p of liste("publies")) designs[p.id] = p.prix;
@@ -241,6 +255,12 @@ async function api(req, res, route, q) {
   if (ressource === "catalogue" && m === "GET") {
     const slugs = Object.fromEntries(liste("comptes", 100000).filter(c => c.boutique).map(c => [c.id, c.boutique.slug]));
     return json(res, 200, liste("publies").map(p => ({ id: p.id, nom: p.nom, createur: p.createur, prix: p.prix, tags: p.tags, boutique: slugs[p.createurId] || null, src: `api/?r=image/${p.id}&v=${sha256(p.date).slice(0, 6)}` })));
+  }
+  if (ressource === "premium" && id && m === "GET") {
+    const fichier = await premium.obtenir(id, q.get("t") === "m" ? "m" : "g").catch(e => { console.warn("Premium", id, e.message); return null; });
+    if (!fichier) erreur(404, "Image indisponible");
+    res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+    return fs.createReadStream(fichier).pipe(res);
   }
   if (ressource === "image" && id) {
     const p = idValide(id) && lire(f("publies", id + ".json"));

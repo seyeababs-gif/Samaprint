@@ -579,3 +579,7 @@ label.paie { border-left: 5px solid var(--c); }
   .vitrine-boutique { flex-wrap: wrap; }
 }
 @media (max-width: 900px) { #btn-compte { margin-left: auto; } #btn-compte + .panier-btn { margin-left: 0; } }
+.badge-hd { background: linear-gradient(135deg, #f2c94c, #b8862b); color: #1a1205; letter-spacing: .04em; }
+.badge-premium { display: inline-block; vertical-align: middle; margin-left: .35rem; padding: .15rem .5rem; border-radius: 6px; font-size: .7rem; font-weight: 800; background: linear-gradient(135deg, #f2c94c, #b8862b); color: #1a1205; }
+#premium-tags { margin: .2rem 0 .9rem; display: flex; gap: .5rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+#premium-tags .chip { flex: none; }

@@ -128,3 +128,13 @@ js/app.js         Pages et navigation
 2. **Base de données** : passer de `data/*.json` à PostgreSQL ou Supabase quand le volume augmente.
 3. **Comptes clients et créateurs** : historique, tableau des gains, versements.
 4. **Notifications** : SMS ou WhatsApp automatiques à chaque changement de statut.
+
+
+## Collection Premium (Higgsfield)
+
+`js/designs-premium.js` liste 28 illustrations HD générées avec Higgsfield. Au premier démarrage, le serveur
+(Node ou PHP) télécharge chaque image depuis le CDN Higgsfield, retire un éventuel fond blanc, recadre,
+crée deux tailles (1200 px pour l'atelier, 360 px pour les vignettes) et les garde dans `samaprint-data/premium/`.
+Elles sont ensuite servies par `api/?r=premium/ID` (et `&t=m` pour la vignette). Pour l'impression,
+l'original 2048 px est dans `samaprint-data/premium/ID-orig.png`.
+Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'identifiant de fichier Higgsfield.

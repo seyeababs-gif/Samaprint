@@ -79,7 +79,7 @@ function liste(string $dossier, int $max = 500): array {
 // ---------- Catalogue : lu directement dans les fichiers du site (source unique) ----------
 function catalogue(): ?array {
   $js = dirname(__DIR__) . '/js/';
-  $cfg = @file_get_contents($js . 'config.js'); $prd = @file_get_contents($js . 'products.js'); $dsg = @file_get_contents($js . 'designs.js') . @file_get_contents($js . 'designs-senegal.js');
+  $cfg = @file_get_contents($js . 'config.js'); $prd = @file_get_contents($js . 'products.js'); $dsg = @file_get_contents($js . 'designs.js') . @file_get_contents($js . 'designs-senegal.js') . @file_get_contents($js . 'designs-premium.js');
   if (!$cfg || !$prd || !$dsg) return null;
   $c = ['produits' => [], 'designs' => [], 'livraison' => [], 'remises' => [], 'impression' => null];
   preg_match_all('/id:\s*"([\w-]+)",\s*nom:\s*"[^"]*",\s*categorie:\s*"[^"]*",\s*prix:\s*(\d+)/u', $prd, $m, PREG_SET_ORDER);
@@ -256,6 +256,42 @@ if ($ressource === 'catalogue') {
   foreach (glob("$D/comptes/*.json") ?: [] as $f) { $cc = lire($f); if (!empty($cc['boutique']['slug'])) $slugs[$cc['id']] = $cc['boutique']['slug']; }
   repondre(200, array_map(fn($p) => ['id' => $p['id'], 'nom' => $p['nom'], 'createur' => $p['createur'], 'prix' => $p['prix'], 'tags' => $p['tags'], 'boutique' => $slugs[$p['createurId'] ?? ''] ?? null,
     'src' => 'api/?r=image/' . $p['id'] . '&v=' . substr(md5($p['date']), 0, 6)], $l));
+}
+if ($ressource === 'premium' && $id !== '') {
+  // Collection Premium : image téléchargée une fois depuis le CDN, réduite avec GD si disponible, puis mise en cache
+  $src = @file_get_contents(dirname(__DIR__) . '/js/designs-premium.js') ?: '';
+  if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '".*?fichier:\s*"([\w-]+)"/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
+    repondre(404, ['erreur' => 'Introuvable']);
+  $t = ($_GET['t'] ?? '') === 'm' ? 'm' : 'g';
+  @mkdir("$D/premium", 0755, true);
+  $sortie = "$D/premium/$id-$t.png";
+  if (!is_file($sortie)) {
+    $orig = "$D/premium/$id-orig.png";
+    if (!is_file($orig)) {
+      $url = $cdn[1] . $mm[1] . '.png'; $bin = false;
+      if (function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_FOLLOWLOCATION => true]); $bin = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $bin = false; curl_close($ch); }
+      else $bin = @file_get_contents($url);
+      if (!$bin || substr($bin, 0, 8) !== "\x89PNG\r\n\x1a\n") repondre(502, ['erreur' => 'Image indisponible']);
+      file_put_contents($orig, $bin);
+    }
+    $ok = false;
+    if (function_exists('imagecreatefrompng')) {
+      $im = @imagecreatefrompng($orig);
+      if ($im) {
+        $max = $t === 'm' ? 360 : 1200; $w = imagesx($im); $h = imagesy($im); $k = max($w, $h) / $max;
+        if ($k > 1) { $nw = (int)round($w / $k); $nh = (int)round($h / $k); $dst = imagecreatetruecolor($nw, $nh);
+          imagealphablending($dst, false); imagesavealpha($dst, true); imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+          imagecopyresampled($dst, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); $im = $dst; }
+        imagesavealpha($im, true); $ok = imagepng($im, $sortie, 9);
+      }
+    }
+    if (!$ok) copy($orig, $sortie);
+  }
+  header_remove('Cache-Control');
+  header('Content-Type: image/png');
+  header('Cache-Control: public, max-age=31536000, immutable');
+  readfile($sortie);
+  exit;
 }
 if ($ressource === 'image' && $id !== '') {
   if (!id_valide($id)) repondre(404, ['erreur' => 'Introuvable']);
