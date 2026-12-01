@@ -100,7 +100,7 @@
       couleurs: COULEURS_TEXTILE.filter(c => ["Blanc", "Noir", "Vert Sénégal", "Rouge", "Bleu nuit", "Sable"].includes(c.nom)),
       tailles: ["Unique"],
       vues: {
-        front: { label: "Devant", zone: { x: 176, y: 164, w: 148, h: 118 },
+        front: { label: "Devant", zone: { x: 168, y: 140, w: 164, h: 150 },
           dessiner(ctx, c) {
             corps(ctx, "M90 330 Q86 112 250 104 Q414 112 410 330 Z", c, false);
             trait(ctx, "M250 104 L250 330 M170 120 Q150 220 160 330 M330 120 Q350 220 340 330", c);
@@ -115,9 +115,9 @@
       couleurs: [{ nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Blanc", hex: "#ffffff" }, { nom: "Vert Sénégal", hex: "#00853F" }],
       tailles: ["Unique"],
       vues: {
-        front: { label: "Face A", zone: { x: 130, y: 230, w: 240, h: 260 },
+        front: { label: "Face A", zone: { x: 125, y: 270, w: 250, h: 240 },
           dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } },
-        back: { label: "Face B", zone: { x: 130, y: 230, w: 240, h: 260 },
+        back: { label: "Face B", zone: { x: 125, y: 270, w: 250, h: 240 },
           dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } }
       }
     },
@@ -126,7 +126,7 @@
       description: "45 × 45 cm, housse en toile de coton avec garnissage. Un cadeau qui marque.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Gris chiné", hex: "#a3a7ad" }, { nom: "Bleu ciel", hex: "#8ec5ee" }],
       tailles: ["45 × 45 cm"],
-      vues: { front: { label: "Face", zone: { x: 110, y: 150, w: 280, h: 300 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
+      vues: { front: { label: "Face", zone: { x: 95, y: 125, w: 310, h: 310 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
     },
     {
       id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 3000,
@@ -134,7 +134,7 @@
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }],
       tailles: ["330 ml"],
       vues: {
-        front: { label: "Face", zone: { x: 136, y: 190, w: 228, h: 236 }, cylindre: { cx: 250, r: 130 },
+        front: { label: "Face", zone: { x: 66, y: 150, w: 240, h: 266 }, cylindre: { cx: 186, r: 149 },
           dessiner(ctx, c) {
             ctx.save(); ctx.lineWidth = 34; ctx.strokeStyle = c;
             ctx.beginPath(); ctx.ellipse(392, 320, 62, 90, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();

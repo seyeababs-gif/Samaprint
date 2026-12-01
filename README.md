@@ -86,7 +86,8 @@ Tu peux aussi **importer** une image créée ailleurs (app Gemini, Canva…), ou
 Les visuels produits (`mockups/*.webp`) sont générés par `tools/mockups.py`. Ce sont des rendus 3D procéduraux, libres de droits : la lumière, les plis, la maille et les coutures sont codés dans une image en niveaux de gris, et le site recolore le produit et applique la même lumière sur le design.
 
 - Regénérer : `pip install numpy scipy pillow` puis `python3 tools/mockups.py`. Augmente ensuite `VERSION_MOCKUPS` dans `js/editor.js`.
-- **Utiliser tes propres photos** : remplace `mockups/tshirt-front.webp` (etc.) par une photo de ton produit **blanc** détouré (fond transparent, 1000 × 1120 px, même cadrage). Pour garder la recoloration, convertis la photo en niveaux de gris avec le gris moyen du tissu autour de 128.
+- **Photos réelles (vues de face)** : les vues de face des 10 produits viennent de photos de produits blancs (générées avec Higgsfield / GPT Image 2.6), rangées dans `photos-source/`. `python3 tools/importer_photos.py` les détoure, les centre et les convertit en mockups recolorables. Pour utiliser **tes propres photos**, dépose `photos-source/{produit}-{vue}.png` (produit blanc, fond transparent), relance l'outil et augmente `VERSION_MOCKUPS`.
+- Ordre conseillé : `tools/mockups.py` (vues de dos en 3D) **puis** `tools/importer_photos.py` (vues de face en photo), sinon les photos seraient écrasées.
 
 ## Structure
 
