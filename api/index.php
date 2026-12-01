@@ -258,24 +258,26 @@ if ($ressource === 'catalogue') {
     'src' => 'api/?r=image/' . $p['id'] . '&v=' . substr(md5($p['date']), 0, 6)], $l));
 }
 if ($ressource === 'premium' && $id !== '') {
-  // Collection Premium : image téléchargée une fois depuis le CDN, réduite avec GD si disponible, puis mise en cache
+  // Collection Premium et photos portées : image téléchargée une fois depuis le CDN, réduite avec GD si possible, puis mise en cache
   $src = @file_get_contents(dirname(__DIR__) . '/js/designs-premium.js') ?: '';
-  if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '".*?fichier:\s*"([\w-]+)"/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
+  if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '"[^\n]*?fichier:\s*"([\w-]+)"([^\n]*)/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
     repondre(404, ['erreur' => 'Introuvable']);
+  $ext = preg_match('/ext:\s*"(webp|jpg|jpeg|png)"/', $mm[2], $me) ? $me[1] : 'png';
+  $types = ['png' => 'image/png', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg'];
   $t = ($_GET['t'] ?? '') === 'm' ? 'm' : 'g';
   @mkdir("$D/premium", 0755, true);
-  $sortie = "$D/premium/$id-$t.png";
+  $sortie = "$D/premium/$id-$t.$ext";
   if (!is_file($sortie)) {
-    $orig = "$D/premium/$id-orig.png";
+    $orig = "$D/premium/$id-orig.$ext";
     if (!is_file($orig)) {
-      $url = $cdn[1] . $mm[1] . '.png'; $bin = false;
+      $url = $cdn[1] . $mm[1] . '.' . $ext; $bin = false;
       if (function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_FOLLOWLOCATION => true]); $bin = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $bin = false; curl_close($ch); }
       else $bin = @file_get_contents($url);
-      if (!$bin || substr($bin, 0, 8) !== "\x89PNG\r\n\x1a\n") repondre(502, ['erreur' => 'Image indisponible']);
+      if (!$bin || strlen($bin) < 100) repondre(502, ['erreur' => 'Image indisponible']);
       file_put_contents($orig, $bin);
     }
     $ok = false;
-    if (function_exists('imagecreatefrompng')) {
+    if ($ext === 'png' && function_exists('imagecreatefrompng')) {
       $im = @imagecreatefrompng($orig);
       if ($im) {
         $max = $t === 'm' ? 360 : 1200; $w = imagesx($im); $h = imagesy($im); $k = max($w, $h) / $max;
@@ -288,7 +290,7 @@ if ($ressource === 'premium' && $id !== '') {
     if (!$ok) copy($orig, $sortie);
   }
   header_remove('Cache-Control');
-  header('Content-Type: image/png');
+  header('Content-Type: ' . $types[$ext]);
   header('Cache-Control: public, max-age=31536000, immutable');
   readfile($sortie);
   exit;

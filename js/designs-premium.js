@@ -95,6 +95,23 @@
     d.src = CFG.sansServeur ? d.distant : "api/?r=premium/" + d.id;
     d.mini = CFG.sansServeur ? d.distant : "api/?r=premium/" + d.id + "&t=m";
   });
+
+  // ----- Lookbook : photos « portées à Dakar » (mannequins fictifs générés avec Higgsfield) -----
+  const lookbook = [
+    { id: "lb-gainde-corniche", design: "pr-gainde", produit: "tshirt", titre: "Gaïndé couronné", lieu: "Corniche, Dakar", fichier: "171355_6b4219fa-1e1a-4834-9db3-7ee0e22493d2", ext: "webp" },
+    { id: "lb-wax-medina", design: "pr-senegal-wax", produit: "tshirt-femme", titre: "SÉNÉGAL en wax", lieu: "Médina, Dakar", fichier: "171356_a2d202f5-e831-4599-8cb8-6fbf04a41970", ext: "webp" },
+    { id: "lb-hiphop-graffiti", design: "pr-galsen-hiphop", produit: "hoodie", titre: "Galsen Hip Hop", lieu: "Grand Yoff, Dakar", fichier: "171356_376cdca8-34c3-44e7-bb1e-e62b83e14350", ext: "webp" },
+    { id: "lb-lions-supporters", design: "pr-lions-221", produit: "tshirt", titre: "Lions 221", lieu: "Jour de match", fichier: "171353_e8cc2d00-af04-425f-8eac-1bdd2148d773", ext: "webp" },
+    { id: "lb-afro-futur", design: "pr-afro-futur", produit: "tshirt-femme", titre: "Afro Futur 221", lieu: "Plateau by night", fichier: "171357_f7ab663a-99bd-4548-ad7a-23128f51e6b9", ext: "webp" },
+    { id: "lb-dakar221-ngor", design: "pr-dakar-221", produit: "tshirt", titre: "Dakar 221 rétro", lieu: "Plage de Ngor", fichier: "171354_5a63c3c9-6ad9-4312-819a-72a32bd9a5f8", ext: "webp" },
+    { id: "lb-yaay-boy", design: "pr-yaay-boy", produit: "tshirt-femme", titre: "Yaay Boy, ma reine", lieu: "En famille", fichier: "171353_2494da26-f5e0-41b0-8424-aa14cdcb6aa0", ext: "webp" },
+    { id: "lb-just-married", design: "pr-just-married", produit: "tshirt", titre: "Just Married", lieu: "Mariage à Saly", fichier: "171356_a22206d9-7cca-437c-8b46-bc79451d4ec0", ext: "webp" },
+  ];
+  lookbook.forEach(l => {
+    l.distant = CDN + l.fichier + "." + l.ext;
+    l.src = CFG.sansServeur ? l.distant : "api/?r=premium/" + l.id;
+  });
+  window.SAMA_LOOKBOOK = lookbook;
   window.SAMA_PREMIUM = collection;
   // Les anciens designs vectoriels basiques sont archivés : invisibles, mais toujours valides pour les paniers et commandes existants
   window.SAMA_DESIGNS.forEach(d => { d.archive = true; });

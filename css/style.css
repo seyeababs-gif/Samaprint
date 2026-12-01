@@ -599,3 +599,19 @@ label.paie { border-left: 5px solid var(--c); }
 .maillot-champs input { padding: .65rem .7rem; border: 1px solid #d8d3c8; border-radius: 10px; font: inherit; font-size: 1rem; text-transform: uppercase; }
 .maillot-apercu img { display: block; width: 100%; max-width: 260px; margin: .7rem auto 0; border-radius: 12px; background: #f1eee8; }
 .aide-maillot { font-size: .8rem; color: #6b665c; margin: .6rem 0 0; }
+/* Lookbook « Portés à Dakar » */
+.lookbook { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .4rem; scrollbar-width: none; }
+.lookbook::-webkit-scrollbar { display: none; }
+.look { position: relative; flex: 0 0 min(72vw, 300px); aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; scroll-snap-align: start; background: #e9e4da; color: #fff; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+.look img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.look:hover img { transform: scale(1.04); }
+.look::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 55%); }
+.look-txt { position: absolute; left: 1rem; right: 1rem; bottom: 3.1rem; z-index: 1; display: grid; gap: .1rem; }
+.look-txt b { font-size: 1.15rem; }
+.look-txt small { opacity: .85; }
+.look-go { position: absolute; left: 1rem; bottom: 1rem; z-index: 1; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .8rem; border-radius: 999px; background: var(--jaune, #ffd23f); color: #141414; font-weight: 800; font-size: .85rem; }
+.look-go svg { width: 14px; height: 14px; }
+@media (min-width: 900px) { .look { flex-basis: 280px; } }
+.fiche-porte { margin: .8rem 0 0; border-radius: 18px; overflow: hidden; position: relative; }
+.fiche-porte img { width: 100%; display: block; aspect-ratio: 4 / 5; object-fit: cover; }
+.fiche-porte figcaption { position: absolute; left: .8rem; bottom: .8rem; padding: .35rem .7rem; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: .8rem; font-weight: 700; }

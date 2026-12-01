@@ -56,7 +56,7 @@ function listePremium() {
   if (!cachePremium) {
     const ctx = { window: { SAMA_DESIGNS: [], SAMA_CONFIG: {} } }; vm.createContext(ctx);
     vm.runInContext(fs.readFileSync(path.join(RACINE, "js", "designs-premium.js"), "utf8"), ctx);
-    cachePremium = (ctx.window.SAMA_PREMIUM || []).filter(d => d.fichier);
+    cachePremium = [...(ctx.window.SAMA_PREMIUM || []), ...(ctx.window.SAMA_LOOKBOOK || [])].filter(d => d.fichier);
   }
   return cachePremium;
 }
@@ -259,7 +259,8 @@ async function api(req, res, route, q) {
   if (ressource === "premium" && id && m === "GET") {
     const fichier = await premium.obtenir(id, q.get("t") === "m" ? "m" : "g").catch(e => { console.warn("Premium", id, e.message); return null; });
     if (!fichier) erreur(404, "Image indisponible");
-    res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+    const type = fichier.endsWith(".webp") ? "image/webp" : /\.jpe?g$/.test(fichier) ? "image/jpeg" : "image/png";
+    res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
     return fs.createReadStream(fichier).pipe(res);
   }
   if (ressource === "image" && id) {

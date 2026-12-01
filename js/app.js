@@ -146,6 +146,17 @@
         </ol>
       </section>
 
+      <section class="bloc lookbook-bloc">
+        <div class="titre-bloc"><h2>Portés à Dakar</h2><a class="lien-fleche" href="#/designs?tag=Premium">Tous les designs ${ico("fleche")}</a></div>
+        <p class="sous-titre">Nos designs dans la vraie vie : Corniche, Médina, Ngor, jour de match, mariage…</p>
+        <div class="lookbook defile-x">${(window.SAMA_LOOKBOOK || []).map(l => `
+          <a class="look" href="#/design/${l.design}?produit=${l.produit}">
+            <img src="${l.src}" alt="${esc(l.titre)} porté, ${esc(l.lieu)}" loading="lazy" width="400" height="500">
+            <span class="look-txt"><b>${esc(l.titre)}</b><small>${esc(l.lieu)}</small></span>
+            <span class="look-go">Je le veux ${ico("fleche")}</span>
+          </a>`).join("")}</div>
+      </section>
+
       <section class="bloc">
         <div class="titre-bloc"><h2>Collection Premium <span class="badge-premium">HD</span></h2><a class="lien-fleche" href="#/designs?tag=Premium">Voir les ${DESIGNS.filter(d => d.collection === "Premium").length} designs ${ico("fleche")}</a></div>
         <p class="sous-titre">Illustrations haute définition pour chaque moment de vie : sport, musique, religion, famille, mariage, business, tech, voyage, enfants.</p>

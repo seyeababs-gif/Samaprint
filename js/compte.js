@@ -7,10 +7,12 @@
   const urlPage = h => location.href.split("#")[0] + h;
 
   // ================================================================ FICHE DESIGN
-  routes.design = async params => {
+  routes.design = async (params, q) => {
     const d = DESIGNS.find(x => x.id === params[0]);
     if (!d) { app.innerHTML = `<section class="bloc centre"><h1>Design introuvable</h1><a class="btn btn-primaire" href="#/designs">Voir la marketplace</a></section>`; return; }
-    let p = produit("tshirt"), couleur = d.vitrine || U.VITRINE[d.id] || "#ffffff";
+    const look = (window.SAMA_LOOKBOOK || []).find(l => l.design === d.id);
+    let p = produit((q && q.produit && PRODUITS.some(x => x.id === q.produit)) ? q.produit : "tshirt"), couleur = d.vitrine || U.VITRINE[d.id] || "#ffffff";
+    if (!p.couleurs.some(c => c.hex === couleur)) couleur = p.couleurs[0].hex;
     const tailles = {};
     // Emplacement du design : mode, décalage vertical, taille, face
     const pl = { mode: "centre", decalage: 0, taille: 1, face: "front" };
@@ -23,6 +25,7 @@
 
     app.innerHTML = `<section class="fiche">
       <div class="fiche-visuel"><div class="fiche-scene" id="scene"></div>
+        ${look ? `<figure class="fiche-porte"><img src="${look.src}" alt="${esc(d.nom)} porté" loading="lazy"><figcaption>Porté à Dakar · ${esc(look.lieu)}</figcaption></figure>` : ""}
         <div class="fiche-autres" id="autres" aria-label="Disponible sur"></div></div>
       <div class="fiche-infos">
         <p class="fil"><a href="#/designs">Marketplace</a> › ${esc(d.tags?.[0] || "Design")}</p>
