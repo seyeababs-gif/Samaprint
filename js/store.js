@@ -128,7 +128,18 @@
     }
   };
 
+  // Designs publiés depuis l'admin (Studio IA ou import)
+  const Catalogue = {
+    async charger() {
+      try { const l = await api("/catalogue"); return Array.isArray(l) ? l : []; }
+      catch { return []; }
+    },
+    genererIA(token, idee, style) { return api("/ia", { method: "POST", headers: { "x-admin-token": token || "" }, body: JSON.stringify({ idee, style }) }); },
+    publier(token, d) { return api("/publies", { method: "POST", headers: { "x-admin-token": token || "" }, body: JSON.stringify(d) }); },
+    supprimer(token, id) { return api("/publies/" + encodeURIComponent(id) + "/supprimer", { method: "POST", headers: { "x-admin-token": token || "" }, body: "{}" }); }
+  };
+
   function lienWhatsApp(texte) { return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(texte)}`; }
 
-  window.Sama = { detecter, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
+  window.Sama = { detecter, Catalogue, local, Panier, Commandes, Devis, DesignsCreateurs, fcfa, remisePour, lienWhatsApp };
 })();

@@ -57,7 +57,7 @@
     return c;
   }
   // Couleur de t-shirt qui met le mieux en valeur chaque design de la marketplace
-  const VITRINE = { wax: "#141414", baobab: "#141414", lions: "#FDEF42", goree: "#e6d5b3", jamm: "#e6d5b3", pirogue: "#ffffff", drapeau: "#ffffff" };
+  const VITRINE = { wax: "#141414", baobab: "#141414", lions: "#FDEF42", goree: "#e6d5b3", jamm: "#e6d5b3", pirogue: "#ffffff", drapeau: "#ffffff", "jamm-neon": "#141414", "made-in-sn": "#ffffff", "teranga-sunset": "#e6d5b3", "lion-geo": "#ffffff", "varsity221": "#ffffff", sunugaal: "#ffffff", kora: "#e6d5b3", "afro-vagues": "#ffffff" };
 
   function afficherModale(html) {
     const m = $("#modale");
@@ -181,6 +181,7 @@
       <a class="carte-design" href="#/creer/tshirt?design=${d.id}&couleur=${encodeURIComponent(VITRINE[d.id] || "#ffffff")}">
         <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
+          ${d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : ""}
           <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Personnaliser ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
     // Rendu progressif des mockups (seulement quand la carte devient visible)
@@ -857,5 +858,9 @@
   $("#annee").textContent = new Date().getFullYear();
   $("#lien-wa").href = lienWhatsApp("Bonjour SamaPrint, j'ai une question.");
   majBadge();
-  routeur();
+  // Les designs publiés depuis l'admin rejoignent la marketplace (2 s max d'attente)
+  Promise.race([window.Sama.Catalogue.charger(), new Promise(ok => setTimeout(() => ok([]), 2000))]).then(liste => {
+    liste.forEach(d => { if (!DESIGNS.some(x => x.id === d.id)) DESIGNS.unshift({ ...d, tags: d.tags && d.tags.length ? d.tags : ["Nouveau"], nouveau: true }); });
+    routeur();
+  });
 })();

@@ -31,7 +31,7 @@ function dossier_donnees(array $config): string {
     $d = (is_dir($parent) && is_writable($parent)) ? $parent . '/samaprint-data' : __DIR__ . '/data';
   }
   if (!is_dir($d) && !@mkdir($d, 0750, true)) repondre(500, ['erreur' => 'Impossible de créer le dossier de données']);
-  foreach (['commandes', 'devis', 'designs'] as $s) if (!is_dir("$d/$s")) @mkdir("$d/$s", 0750, true);
+  foreach (['commandes', 'devis', 'designs', 'publies'] as $s) if (!is_dir("$d/$s")) @mkdir("$d/$s", 0750, true);
   if (str_starts_with($d, __DIR__) && !is_file("$d/.htaccess")) @file_put_contents("$d/.htaccess", "Require all denied\nDeny from all\n");
   return $d;
 }
@@ -93,7 +93,53 @@ function catalogue(): ?array {
   usort($c['remises'], fn($a, $b) => $b['min'] <=> $a['min']);
   if (preg_match('/prixImpressionFace:\s*(\d+)/', $cfg, $x)) $c['impression'] = (int)$x[1];
   if (!$c['produits'] || $c['impression'] === null || !$c['livraison']) return null;
+  global $D;
+  foreach (glob(($D ?? '') . '/publies/*.json') ?: [] as $f) { $p = lire($f); if ($p) $c['designs'][$p['id']] = (int)$p['prix']; }
   return $c;
+}
+
+// ---------- Gemini (génération de designs) ----------
+function gemini(array $config, string $prompt): array {
+  $cle = (string)($config['gemini_api_key'] ?? '');
+  if ($cle === '') repondre(400, ['erreur' => "Ajoute ta clé Gemini (gemini_api_key) dans api/config.php"]);
+  if (!function_exists('curl_init')) repondre(500, ['erreur' => "L'extension PHP cURL est requise"]);
+  @set_time_limit(150);
+  $modeles = array_values(array_unique(array_filter([$config['gemini_modele'] ?? '', 'gemini-3.1-flash-image', 'gemini-nano-banana-2.1', 'gemini-2.5-flash-image'])));
+  $corps = json_encode(['contents' => [['parts' => [['text' => $prompt]]]],
+    'generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => '1:1']]]);
+  $derniere = 'Aucune réponse';
+  foreach ($modeles as $m) foreach (['v1beta', 'v1'] as $v) {
+    $ch = curl_init("https://generativelanguage.googleapis.com/$v/models/$m:generateContent");
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 120,
+      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $cle], CURLOPT_POSTFIELDS => $corps]);
+    $rep = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
+    if ($rep === false) { $derniere = "Connexion à Gemini impossible : $err"; continue; }
+    $d = json_decode($rep, true);
+    if ($code === 404) { $derniere = "Modèle $m introuvable"; continue; }
+    if ($code >= 400) repondre(502, ['erreur' => 'Gemini : ' . ($d['error']['message'] ?? "erreur $code")]);
+    foreach (($d['candidates'][0]['content']['parts'] ?? []) as $part) {
+      $img = $part['inlineData'] ?? $part['inline_data'] ?? null;
+      if ($img && !empty($img['data'])) return ['image' => 'data:' . ($img['mimeType'] ?? $img['mime_type'] ?? 'image/png') . ';base64,' . $img['data'], 'modele' => $m];
+    }
+    repondre(502, ['erreur' => "Gemini n'a pas renvoyé d'image (contenu refusé ou demande trop vague). Reformule l'idée."]);
+  }
+  repondre(502, ['erreur' => $derniere]);
+}
+
+const STYLES_IA = [
+  'streetwear' => "streetwear graphic, bold, urban, high contrast, thick clean outlines",
+  'wax' => "inspired by West African wax print patterns, vibrant geometric shapes, bold flat colors",
+  'vintage' => "vintage retro badge, distressed-free clean look, 70s sunset palette, circular emblem",
+  'typo' => "bold typographic design, the text is the main subject, perfectly spelled, strong layout",
+  'ligne' => "minimal single-line art, elegant, one or two colors",
+  'manga' => "dynamic illustration style with bold ink lines and flat cel shading",
+];
+function prompt_design(string $idee, string $style): string {
+  $st = STYLES_IA[$style] ?? STYLES_IA['streetwear'];
+  return "Create a print-ready graphic design for a custom T-shirt. Subject: $idee. Style: $st. "
+    . "Vector-like illustration with flat solid colors and crisp edges, centered composition, the design fills the frame. "
+    . "Isolated on a pure plain solid white background (#FFFFFF) with nothing else: no T-shirt, no mockup, no person wearing it, no shadow, no frame, no watermark. "
+    . "Any text must be spelled exactly as written in the subject.";
 }
 
 // Recalcule les prix à partir du catalogue (on ne fait jamais confiance au navigateur)
@@ -138,6 +184,7 @@ $id = $parts[1] ?? '';
 
 if ($ressource === '') repondre(200, ['ok' => true, 'service' => 'SamaPrint API', 'php' => PHP_VERSION]);
 $D = dossier_donnees($config);
+$GLOBALS['D'] = $D;
 
 if ($ressource === 'commandes') {
   if ($methode === 'POST' && $id === '') {
@@ -190,6 +237,49 @@ if ($ressource === 'commandes') {
     $c['statut'] = $statut; $c['majLe'] = date('c');
     ecrire($f, $c);
     repondre(200, $c);
+  }
+}
+
+if ($ressource === 'catalogue') {
+  $l = liste("$D/publies", 300);
+  repondre(200, array_map(fn($p) => ['id' => $p['id'], 'nom' => $p['nom'], 'createur' => $p['createur'], 'prix' => $p['prix'], 'tags' => $p['tags'],
+    'src' => 'api/?r=image/' . $p['id'] . '&v=' . substr(md5($p['date']), 0, 6)], $l));
+}
+if ($ressource === 'image' && $id !== '') {
+  if (!id_valide($id)) repondre(404, ['erreur' => 'Introuvable']);
+  $p = lire("$D/publies/$id.json");
+  if (!$p || !preg_match('#^data:(image/(png|jpeg|webp|svg\+xml));base64,(.+)$#s', $p['image'], $m)) repondre(404, ['erreur' => 'Introuvable']);
+  header_remove('Cache-Control');
+  header('Content-Type: ' . $m[1]);
+  header('Cache-Control: public, max-age=31536000, immutable');
+  echo base64_decode($m[3]);
+  exit;
+}
+if ($ressource === 'ia') {
+  exiger_admin($TOKEN);
+  if ($methode !== 'POST') repondre(405, ['erreur' => 'POST attendu']);
+  $d = corps();
+  $idee = txt($d['idee'] ?? '', 400);
+  if (mb_strlen($idee) < 3) repondre(400, ['erreur' => "Décris l'idée du design"]);
+  repondre(200, gemini($config, prompt_design($idee, txt($d['style'] ?? '', 20))));
+}
+if ($ressource === 'publies') {
+  exiger_admin($TOKEN);
+  if ($methode === 'POST' && $id === '') {
+    $d = corps();
+    $img = (string)($d['image'] ?? '');
+    if (!preg_match('#^data:image/(png|jpeg|webp);base64,#', $img) || strlen($img) > 12 * 1024 * 1024) repondre(400, ['erreur' => 'Image invalide (PNG, JPG ou WEBP, 9 Mo max)']);
+    $p = ['id' => nouvel_id('DG'), 'date' => date('c'), 'nom' => txt($d['nom'] ?? 'Design', 60) ?: 'Design',
+      'createur' => txt($d['createur'] ?? 'SamaPrint', 60) ?: 'SamaPrint', 'prix' => max(0, min(20000, (int)($d['prix'] ?? 1000))),
+      'tags' => array_values(array_filter(array_map(fn($t) => txt($t, 24), array_slice((array)($d['tags'] ?? []), 0, 6)))), 'image' => $img];
+    ecrire("$D/publies/{$p['id']}.json", $p);
+    unset($p['image']);
+    repondre(201, $p);
+  }
+  if ($methode === 'POST' && $id !== '' && ($parts[2] ?? '') === 'supprimer') {
+    if (!id_valide($id) || !is_file("$D/publies/$id.json")) repondre(404, ['erreur' => 'Introuvable']);
+    @unlink("$D/publies/$id.json");
+    repondre(200, ['ok' => true]);
   }
 }
 

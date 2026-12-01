@@ -9,6 +9,7 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 | Atelier mobile-first : barre d'outils en bas, panneaux glissants, zoom automatique sur la zone d'impression | Tableau de bord `/admin` protégé par mot de passe |
 | Texte : 16 polices, **texte en arc**, espacement, contour, modèles prêts (mariage, baptême, équipe…) | Liste des commandes, changement de statut |
 | Photo ou logo : **retrait du fond blanc**, indicateur de qualité d'impression et taille en cm | Téléchargement des **fichiers d'impression PNG haute définition** par face |
+| **Studio IA Gemini** dans l'admin : génère un design, retire le fond, publie sur la marketplace |
 | Gestes tactiles (pincer pour zoomer/tourner), guides d'alignement, annuler / rétablir, miroir |
 | **Mockups réalistes** recolorables (volume, plis, maille, coutures) : le design s'imprime dans les plis du tissu, s'enroule autour du mug · 12 designs originaux | Demandes de devis et designs proposés par les créateurs |
 | 6 produits : t-shirt, polo, sweat, casquette, tote bag, mug | Lien WhatsApp direct vers chaque client |
@@ -65,6 +66,16 @@ Tout se règle dans **`js/config.js`** :
 - `prixImpressionFace`, `remisesVolume`, `commissionCreateur`
 
 Produits et prix : **`js/products.js`**. Designs : **`js/designs.js`**. Les créateurs indiqués sont des exemples, à remplacer par tes vrais créateurs.
+
+## Studio IA (Gemini) : créer des designs en quelques secondes
+
+Dans **admin.html → ✨ Studio IA**, tu décris une idée (« Lion couronné, texte GAÏNDÉ ») et tu choisis un style (streetwear, wax, vintage, typographie…). Gemini génère le design. Le site retire ensuite le fond blanc, recadre le design, et te le montre sur un t-shirt blanc et sur un t-shirt noir. Il ne reste qu'à choisir le nom et le prix, puis à **publier** : le design apparaît aussitôt sur la marketplace avec un badge « Nouveau ». Son prix est vérifié par le serveur.
+
+1. Crée une clé API gratuite sur https://aistudio.google.com/apikey.
+2. Ajoute-la dans `api/config.php` : `'gemini_api_key' => 'ta-clé'`. Sur Node : variable `GEMINI_API_KEY`.
+3. Modèle par défaut : `gemini-3.1-flash-image` (Nano Banana 2), avec repli automatique sur d'autres modèles d'images Gemini.
+
+Tu peux aussi **importer** une image créée ailleurs (app Gemini, Canva…), ou publier en un clic un design proposé par un créateur.
 
 ## Mockups réalistes
 

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612011111">
+  <link rel="stylesheet" href="css/style.css?v=202612011119">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -23,6 +23,22 @@
     .cmd-ligne img { width: 78px; border-radius: 8px; }
     .meta { color: var(--doux); font-size: .88rem; }
     .alerte { background: #fdecea; color: #a1261f; border-radius: 10px; padding: .6rem .8rem; font-weight: 600; font-size: .9rem; }
+    .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.2rem; align-items: start; }
+    .studio fieldset { gap: .7rem; }
+    .styles-ia { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .resultat-ia { background: #fff; border: 1px solid var(--ligne); border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 320px; }
+    .resultat-ia .vide { margin: auto; }
+    .apercus-ia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+    .apercus-ia > div { background: linear-gradient(180deg, #f4f2ee, #e9e6df); border-radius: 14px; padding: .4rem; }
+    .apercus-ia .brut { display: grid; place-items: center; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 18px 18px; }
+    .apercus-ia img, .apercus-ia canvas { width: 100%; height: auto; display: block; }
+    .chargement { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin: auto; color: var(--doux); font-weight: 600; }
+    .roue { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--ligne); border-top-color: var(--vert-vif); animation: tourne 1s linear infinite; }
+    @keyframes tourne { to { transform: rotate(360deg); } }
+    .publies { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .8rem; margin-top: 1rem; }
+    .publies article { background: #fff; border: 1px solid var(--ligne); border-radius: 14px; padding: .5rem; font-size: .82rem; }
+    .publies img { width: 100%; aspect-ratio: 1; object-fit: contain; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 14px 14px; border-radius: 10px; }
+    @media (max-width: 800px) { .studio { grid-template-columns: 1fr; } }
     .connexion { max-width: 380px; margin: 4rem auto; text-align: center; display: flex; flex-direction: column; gap: .8rem; }
     @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
   </style>
@@ -32,11 +48,11 @@
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js?v=202612011111"></script>
-  <script src="js/products.js?v=202612011111"></script>
-  <script src="js/designs.js?v=202612011111"></script>
-  <script src="js/store.js?v=202612011111"></script>
-  <script src="js/editor.js?v=202612011111"></script>
+  <script src="js/config.js?v=202612011119"></script>
+  <script src="js/products.js?v=202612011119"></script>
+  <script src="js/designs.js?v=202612011119"></script>
+  <script src="js/store.js?v=202612011119"></script>
+  <script src="js/editor.js?v=202612011119"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
@@ -55,8 +71,8 @@
 
     async function charger() {
       try {
-        const [cmds, devis, designs] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token)]);
-        donnees = { commandes: cmds, devis, designs };
+        const [cmds, devis, designs, publies] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token), window.Sama.Catalogue.charger()]);
+        donnees = { commandes: cmds, devis, designs, publies };
         rendre();
       } catch (e) { connexion(e.status === 401 ? "Mot de passe incorrect" : e.message); }
     }
@@ -67,7 +83,7 @@
       el.innerHTML = `<h1>Tableau de bord</h1>
         <div class="stats"><div><b>${c.length}</b><span>Commandes</span></div><div><b>${fcfa(ca)}</b><span>Chiffre d'affaires</span></div>
         <div><b>${c.filter(x => x.statut === "En attente de paiement").length}</b><span>En attente de paiement</span></div><div><b>${donnees.devis.length}</b><span>Demandes de devis</span></div></div>
-        <div class="filtres">${["commandes", "devis", "designs"].map(o => `<button class="chip ${o === onglet ? "on" : ""}" data-o="${o}">${{ commandes: "Commandes", devis: "Devis", designs: "Designs créateurs" }[o]}</button>`).join("")}
+        <div class="filtres">${["commandes", "studio", "devis", "designs"].map(o => `<button class="chip ${o === onglet ? "on" : ""}" data-o="${o}">${{ commandes: "Commandes", studio: "✨ Studio IA (Gemini)", devis: "Devis", designs: "Designs créateurs" }[o]}</button>`).join("")}
         <button class="chip" data-o="rafraichir">↻ Actualiser</button></div>
         <div id="liste"></div>`;
       const l = document.getElementById("liste");
@@ -85,11 +101,121 @@
       if (onglet === "devis") l.innerHTML = donnees.devis.map(d => `<article class="cmd"><div class="cmd-tete"><b class="code">${esc(d.id)}</b><span class="meta">${new Date(d.date).toLocaleString("fr-FR")}</span></div>
         <p><b>${esc(d.organisation)}</b> · ${esc(d.telephone)} · ${esc(d.type)} ${d.date ? "" : ""}</p><p class="meta">${esc(d.details)}</p>
         <p class="meta">Simulation : ${esc(d.simulation?.produit)} × ${esc(d.simulation?.quantite)} (${esc(d.simulation?.faces)} face·s)</p></article>`).join("") || `<p class="vide">Aucune demande.</p>`;
+      if (onglet === "studio") rendreStudio(l);
       if (onglet === "designs") l.innerHTML = donnees.designs.map(d => `<article class="cmd"><div class="cmd-tete"><b class="code">${esc(d.id)}</b><span class="meta">${esc(d.statut)}</span></div>
-        <div class="cmd-ligne">${d.image ? `<img src="${esc(d.image)}" alt="" style="width:120px;background:#eee">` : ""}<div><b>${esc(d.titre)}</b> par ${esc(d.artiste)}<br>${esc(d.telephone)} · ${fcfa(d.prix)}<br><span class="meta">${esc(d.tags)}</span></div></div></article>`).join("") || `<p class="vide">Aucun design proposé.</p>`;
+        <div class="cmd-ligne">${d.image ? `<img src="${esc(d.image)}" alt="" style="width:120px;background:#eee">` : ""}<div><b>${esc(d.titre)}</b> par ${esc(d.artiste)}<br>${esc(d.telephone)} · ${fcfa(d.prix)}<br><span class="meta">${esc(d.tags)}</span><br>${d.image ? `<button class="lien" data-preparer-createur="${esc(d.id)}">Préparer la publication →</button>` : ""}</div></div></article>`).join("") || `<p class="vide">Aucun design proposé.</p>`;
     }
 
+    // ---------- Studio IA ----------
+    const STYLES = { streetwear: "Streetwear", wax: "Wax africain", vintage: "Vintage", typo: "Typographie", ligne: "Ligne minimaliste", manga: "Illustration" };
+    const IDEES = ["Lion couronné avec le texte \"GAÏNDÉ\"", "Pirogue colorée au coucher du soleil, texte \"SUNU GAAL\"", "Texte \"TERANGA\" en lettrage graffiti",
+      "Baobab stylisé dans un cercle, texte \"DAKAR\"", "Masque africain géométrique moderne", "Texte \"NDANK NDANK\" façon calligraphie"];
+    let studio = { style: "streetwear", brut: null, propre: null, sansFond: true, enCours: false, nom: "", source: "", createur: "SamaPrint" };
+
+    function rendreStudio(l) {
+      l.innerHTML = `<div class="studio">
+        <form id="f-ia"><fieldset><legend>Générer avec Gemini</legend>
+          <label>Ton idée<textarea name="idee" rows="3" required placeholder="Ex. : Lion couronné, texte « GAÏNDÉ », couleurs du drapeau"></textarea></label>
+          <div class="styles-ia">${Object.entries(STYLES).map(([k, v]) => `<button type="button" class="chip ${k === studio.style ? "on" : ""}" data-style="${k}">${v}</button>`).join("")}</div>
+          <div class="styles-ia">${IDEES.map(i => `<button type="button" class="chip" data-idee="${esc(i)}" style="font-size:.78rem">${esc(i.split(",")[0])}</button>`).join("")}</div>
+          <button class="btn btn-primaire" ${studio.enCours ? "disabled" : ""}>✨ Générer le design</button>
+          <p class="aide">Environ 10 à 30 secondes. Chaque génération est facturée sur ton compte Google AI (clé dans api/config.php).</p>
+        </fieldset>
+        <fieldset style="margin-top:1rem"><legend>Ou importer une image</legend>
+          <label class="depot"><input type="file" id="f-import" accept="image/png,image/jpeg,image/webp" hidden><b>Choisir une image</b><small>Créée dans l'app Gemini, Canva, Illustrator… PNG transparent idéal</small></label>
+        </fieldset></form>
+        <div class="resultat-ia" id="resultat-ia"></div>
+      </div>
+      <h2 style="margin-top:2rem">Designs publiés (${donnees.publies.length})</h2>
+      <div class="publies">${donnees.publies.map(p => `<article><img src="${esc(p.src)}" alt=""><b>${esc(p.nom)}</b><br>${fcfa(p.prix)} · ${esc(p.createur)}<br><button class="lien danger" data-supprimer-publie="${esc(p.id)}">Retirer</button></article>`).join("") || `<p class="vide">Aucun design publié pour l'instant.</p>`}</div>`;
+      rendreResultat();
+      const f = document.getElementById("f-ia");
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const idee = f.idee.value.trim(); if (!idee) return;
+        studio.enCours = true; studio.createur = "SamaPrint"; studio.nom = idee.replace(/["«»]/g, "").split(/[,.]/)[0].slice(0, 40); studio.source = "Gemini";
+        rendreResultat();
+        f.querySelector("button.btn").disabled = true;
+        try {
+          const r = await window.Sama.Catalogue.genererIA(token, idee, studio.style);
+          await preparer(r.image);
+        } catch (err) { studio.enCours = false; rendreResultat(err.message); }
+        f.querySelector("button.btn").disabled = false;
+      };
+      document.getElementById("f-import").onchange = ev => {
+        const fi = ev.target.files[0]; if (!fi) return;
+        const rd = new FileReader();
+        rd.onload = async () => { studio.nom = fi.name.replace(/\.[^.]+$/, "").slice(0, 40); studio.source = "Import"; await preparer(rd.result); };
+        rd.readAsDataURL(fi);
+      };
+    }
+
+    // Retire le fond blanc, recadre au plus près et limite la taille
+    async function preparer(src) {
+      studio.enCours = true; rendreResultat();
+      studio.brut = src;
+      const img = await window.SamaEditeur.precharger(src);
+      const brut = document.createElement("canvas");
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      brut.width = Math.round(img.naturalWidth * k); brut.height = Math.round(img.naturalHeight * k);
+      brut.getContext("2d").drawImage(img, 0, 0, brut.width, brut.height);
+      const base = brut.toDataURL("image/png");
+      const detoure = studio.sansFond ? await window.SamaEditeur.retirerFond(base, 238) : base;
+      studio.propre = await recadrer(detoure);
+      studio.enCours = false; rendreResultat();
+    }
+    async function recadrer(src) {
+      const img = await window.SamaEditeur.precharger(src);
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+      for (let y = 0; y < c.height; y += 2) for (let i = 0; i < c.width; i += 2) if (d[(y * c.width + i) * 4 + 3] > 12) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 <= x0 || y1 <= y0) return src;
+      const m = 8, w = Math.min(c.width, x1 - x0 + 2 * m), h = Math.min(c.height, y1 - y0 + 2 * m);
+      const o = document.createElement("canvas"); o.width = w; o.height = h;
+      o.getContext("2d").drawImage(c, Math.max(0, x0 - m), Math.max(0, y0 - m), w, h, 0, 0, w, h);
+      return o.toDataURL("image/png");
+    }
+    function rendreResultat(erreur) {
+      const r = document.getElementById("resultat-ia"); if (!r) return;
+      if (studio.enCours) { r.innerHTML = `<div class="chargement"><div class="roue"></div>Création du design…</div>`; return; }
+      if (erreur) { r.innerHTML = `<p class="alerte">${esc(erreur)}</p>`; return; }
+      if (!studio.propre) { r.innerHTML = `<p class="vide">Le design généré apparaîtra ici, directement sur les produits.</p>`; return; }
+      const tee = window.SAMA_PRODUITS.find(p => p.id === "tshirt");
+      r.innerHTML = `<div class="apercus-ia"><div class="brut"><img src="${studio.propre}" alt="Design"></div><div id="ap-blanc"></div><div id="ap-noir"></div></div>
+        <label class="radio"><input type="checkbox" id="sans-fond" ${studio.sansFond ? "checked" : ""}><span>Retirer le fond blanc automatiquement</span></label>
+        <form id="f-pub" class="studio-pub">
+          <div class="rang"><label>Nom<input name="nom" required value="${esc(studio.nom)}"></label><label>Prix du design<select name="prix">${[0, 500, 1000, 1500, 2000, 3000].map(v => `<option value="${v}" ${v === 1000 ? "selected" : ""}>${v ? fcfa(v) : "Gratuit"}</option>`).join("")}</select></label></div>
+          <div class="rang"><label>Créateur<input name="createur" value="${esc(studio.createur)}"></label><label>Mots-clés<input name="tags" placeholder="lion, sport, Sénégal"></label></div>
+          <div class="cta"><button class="btn btn-primaire">Publier sur la marketplace</button><button type="button" class="btn btn-secondaire" id="telecharger-ia">Télécharger le PNG</button></div>
+        </form>`;
+      document.getElementById("ap-blanc").appendChild(window.SamaEditeur.vignette(tee, "#ffffff", { designSrc: studio.propre, taille: 260 }));
+      document.getElementById("ap-noir").appendChild(window.SamaEditeur.vignette(tee, "#141414", { designSrc: studio.propre, taille: 260 }));
+      document.getElementById("sans-fond").onchange = async ev => { studio.sansFond = ev.target.checked; await preparer(studio.brut); };
+      document.getElementById("telecharger-ia").onclick = () => { const a = document.createElement("a"); a.href = studio.propre; a.download = (studio.nom || "design") + ".png"; a.click(); };
+      document.getElementById("f-pub").onsubmit = async ev => {
+        ev.preventDefault();
+        const f = ev.target, b = f.querySelector(".btn-primaire"); b.disabled = true; b.textContent = "Publication…";
+        try {
+          const p = await window.Sama.Catalogue.publier(token, { nom: f.nom.value, prix: +f.prix.value, createur: f.createur.value, tags: f.tags.value.split(",").map(t => t.trim()).filter(Boolean), image: studio.propre });
+          studio = { ...studio, brut: null, propre: null };
+          donnees.publies = await window.Sama.Catalogue.charger();
+          rendre(); toast(`« ${p.nom} » est en ligne sur la marketplace`);
+        } catch (err) { b.disabled = false; b.textContent = "Publier sur la marketplace"; alert(err.message); }
+      };
+    }
+    function toast(m) { const t = document.createElement("div"); t.className = "toast on"; t.textContent = m; document.getElementById("toasts").appendChild(t); setTimeout(() => t.remove(), 3000); }
+
     el.addEventListener("click", async e => {
+      const st = e.target.closest("[data-style]");
+      if (st) { studio.style = st.dataset.style; document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("on", b === st)); return; }
+      const idee = e.target.closest("[data-idee]");
+      if (idee) { document.querySelector("#f-ia [name=idee]").value = idee.dataset.idee; return; }
+      const sup = e.target.closest("[data-supprimer-publie]");
+      if (sup) { if (!confirm("Retirer ce design de la marketplace ?")) return; try { await window.Sama.Catalogue.supprimer(token, sup.dataset.supprimerPublie); donnees.publies = await window.Sama.Catalogue.charger(); rendre(); } catch (err) { alert(err.message); } return; }
+      const pc = e.target.closest("[data-preparer-createur]");
+      if (pc) { const d = donnees.designs.find(x => x.id === pc.dataset.preparerCreateur); onglet = "studio"; rendre(); studio.nom = d.titre; studio.createur = d.artiste || "SamaPrint"; studio.sansFond = false; await preparer(d.image); return; }
       const o = e.target.closest("[data-o]");
       if (o) { if (o.dataset.o === "rafraichir") return charger(); onglet = o.dataset.o; return rendre(); }
       const f = e.target.closest("[data-fichiers]");

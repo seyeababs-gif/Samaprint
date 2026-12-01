@@ -6,3 +6,4 @@ data/*.tmp
 api/config.php
 api/data/
 samaprint-data/
+data/publies/
