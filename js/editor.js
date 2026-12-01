@@ -205,38 +205,15 @@
       ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
       ctx.clearRect(0, 0, W, H);
       const def = this.produit.vues[vue];
-      def.dessiner(ctx, this.couleur);
       const z = def.zone, sombre = lum(this.couleur) < 0.55;
-
-      if (edition) {
-        ctx.save(); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
-        ctx.strokeStyle = sombre ? "rgba(255,255,255,.45)" : "rgba(0,0,0,.28)";
-        ctx.strokeRect(z.x + .5, z.y + .5, z.w, z.h); ctx.restore();
-      }
-
-      // Impression : clip sur la zone, encre légèrement absorbée par le tissu
-      ctx.save();
-      ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();
-      ctx.globalAlpha = 0.97;
-      for (const o of this.objets[vue]) this._dessinerObjet(ctx, o);
-      ctx.globalAlpha = 1;
-      // Plis et volume du tissu par-dessus l'impression (rendu réaliste)
-      if (this.objets[vue].length && this.produit.id !== "mug") {
-        ctx.globalCompositeOperation = "multiply";
-        const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0);
-        g.addColorStop(0, "rgba(0,0,0,.10)"); g.addColorStop(.35, "rgba(0,0,0,0)"); g.addColorStop(.7, "rgba(0,0,0,.03)"); g.addColorStop(1, "rgba(0,0,0,.12)");
-        ctx.fillStyle = g; ctx.fillRect(z.x, z.y, z.w, z.h);
-        ctx.globalCompositeOperation = "source-over";
-      } else if (this.objets[vue].length) {
-        ctx.globalCompositeOperation = "multiply";
-        const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0);
-        g.addColorStop(0, "rgba(0,0,0,.22)"); g.addColorStop(.3, "rgba(0,0,0,0)"); g.addColorStop(.75, "rgba(0,0,0,.02)"); g.addColorStop(1, "rgba(0,0,0,.25)");
-        ctx.fillStyle = g; ctx.fillRect(z.x, z.y, z.w, z.h);
-        ctx.globalCompositeOperation = "source-over";
-      }
-      ctx.restore();
+      this._caches = this._caches || {};
+      const cache = this._caches[echelle] = this._caches[echelle] || {};
+      composer(ctx, { produit: this.produit, vue, couleur: this.couleur, objets: this.objets[vue], e: echelle, cache, onLoad: () => this.rendre() });
 
       if (edition && vue === this.vue) {
+        ctx.save(); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+        ctx.strokeStyle = sombre ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.3)";
+        ctx.strokeRect(z.x + .5, z.y + .5, z.w, z.h); ctx.restore();
         // Guides d'alignement
         ctx.save(); ctx.strokeStyle = "#ff2d87"; ctx.lineWidth = 1;
         if (this.guides.x) { ctx.beginPath(); ctx.moveTo(z.x + z.w / 2, z.y - 6); ctx.lineTo(z.x + z.w / 2, z.y + z.h + 6); ctx.stroke(); }
@@ -245,7 +222,7 @@
         const s = this.selectionne;
         if (s) this._dessinerSelection(ctx, s);
         if (!this.objets[vue].length) {
-          ctx.save(); ctx.fillStyle = sombre ? "rgba(255,255,255,.6)" : "rgba(0,0,0,.38)";
+          ctx.save(); ctx.fillStyle = sombre ? "rgba(255,255,255,.65)" : "rgba(0,0,0,.4)";
           ctx.font = "600 13px 'DM Sans', system-ui, sans-serif"; ctx.textAlign = "center";
           ctx.fillText("Zone d'impression", z.x + z.w / 2, z.y + z.h / 2 - 7);
           ctx.font = "400 12px 'DM Sans', system-ui, sans-serif";
@@ -255,67 +232,9 @@
       }
     }
 
-    _police(o) { return `${o.italique ? "italic " : ""}${o.gras ? "bold " : ""}${o.taille}px "${o.police}", sans-serif`; }
-
-    _ajuster(o) {
-      if (o.type !== "texte") return;
-      const c = this.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = this._police(o);
-      if ("letterSpacing" in c) c.letterSpacing = (o.espacement || 0) + "px";
-      const lignes = String(o.texte || " ").split("\n");
-      const larg = Math.max(10, ...lignes.map(l => c.measureText(l || " ").width));
-      if (o.courbe && lignes.length === 1) {
-        const theta = Math.abs(o.courbe) / 100 * Math.PI * 1.6, r = larg / theta;
-        const fleche = r * (1 - Math.cos(Math.min(theta, Math.PI * 1.6) / 2));
-        o.w = (theta >= Math.PI ? 2 * r : 2 * r * Math.sin(theta / 2)) + o.taille;
-        o.h = fleche + o.taille * 1.25;
-        o._r = r; o._fleche = fleche; o._theta = theta;
-      } else {
-        o.w = larg + 8; o.h = lignes.length * o.taille * 1.15 + 6; o._r = 0;
-      }
-      c.restore();
-    }
-
-    _dessinerObjet(ctx, o) {
-      ctx.save();
-      ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180); ctx.scale(o.echelle * (o.miroir ? -1 : 1), o.echelle);
-      if (o.type === "texte") {
-        if (o.w == null) this._ajuster(o);
-        ctx.font = this._police(o); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        if ("letterSpacing" in ctx) ctx.letterSpacing = (o.espacement || 0) + "px";
-        const ecrire = (t, x, y) => {
-          if (o.contour) { ctx.lineWidth = Math.max(2, o.taille / 9); ctx.strokeStyle = o.contour; ctx.lineJoin = "round"; ctx.strokeText(t, x, y); }
-          ctx.fillStyle = o.couleur; ctx.fillText(t, x, y);
-        };
-        const lignes = String(o.texte).split("\n");
-        if (o.courbe && lignes.length === 1 && o._r) {
-          // Texte en arc : chaque lettre posée sur un cercle
-          const r = o._r, haut = o.courbe > 0, sens = haut ? 1 : -1;
-          const lettres = [...lignes[0]];
-          const largeurs = lettres.map(l => ctx.measureText(l).width + (o.espacement || 0));
-          const total = largeurs.reduce((a, b) => a + b, 0);
-          let a = -total / r / 2;
-          const cy = haut ? r - o._fleche / 2 : -r + o._fleche / 2;
-          if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-          lettres.forEach((l, i) => {
-            const am = a + largeurs[i] / r / 2;
-            ctx.save();
-            ctx.translate(r * Math.sin(am), cy - sens * r * Math.cos(am));
-            ctx.rotate(sens * am);
-            ecrire(l, 0, 0);
-            ctx.restore();
-            a += largeurs[i] / r;
-          });
-        } else {
-          const lh = o.taille * 1.15;
-          lignes.forEach((l, i) => ecrire(l, 0, (i - (lignes.length - 1) / 2) * lh));
-        }
-      } else {
-        const img = imagesPretes[o.src];
-        if (img) ctx.drawImage(img, -o.w / 2, -o.h / 2, o.w, o.h);
-        else precharger(o.src).then(() => this.rendre()).catch(() => {});
-      }
-      ctx.restore();
-    }
+    _police(o) { return police(o); }
+    _ajuster(o) { ajuster(o); }
+    _dessinerObjet(ctx, o) { dessinerObjet(ctx, o, () => this.rendre()); }
 
     _coins(o) {
       const a = o.rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
@@ -483,6 +402,163 @@
     }
   }
 
+  // ---------- Objets (texte / image) ----------
+  function police(o) { return `${o.italique ? "italic " : ""}${o.gras ? "bold " : ""}${o.taille}px "${o.police}", sans-serif`; }
+
+  const mesure = document.createElement("canvas").getContext("2d");
+  function ajuster(o) {
+      if (o.type !== "texte") return;
+      const c = mesure; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = police(o);
+      if ("letterSpacing" in c) c.letterSpacing = (o.espacement || 0) + "px";
+      const lignes = String(o.texte || " ").split("\n");
+      const larg = Math.max(10, ...lignes.map(l => c.measureText(l || " ").width));
+      if (o.courbe && lignes.length === 1) {
+        const theta = Math.abs(o.courbe) / 100 * Math.PI * 1.6, r = larg / theta;
+        const fleche = r * (1 - Math.cos(Math.min(theta, Math.PI * 1.6) / 2));
+        o.w = (theta >= Math.PI ? 2 * r : 2 * r * Math.sin(theta / 2)) + o.taille;
+        o.h = fleche + o.taille * 1.25;
+        o._r = r; o._fleche = fleche; o._theta = theta;
+      } else {
+        o.w = larg + 8; o.h = lignes.length * o.taille * 1.15 + 6; o._r = 0;
+      }
+      c.restore();
+    }
+
+  function dessinerObjet(ctx, o, onLoad) {
+      ctx.save();
+      ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180); ctx.scale(o.echelle * (o.miroir ? -1 : 1), o.echelle);
+      if (o.type === "texte") {
+        if (o.w == null) ajuster(o);
+        ctx.font = police(o); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if ("letterSpacing" in ctx) ctx.letterSpacing = (o.espacement || 0) + "px";
+        const ecrire = (t, x, y) => {
+          if (o.contour) { ctx.lineWidth = Math.max(2, o.taille / 9); ctx.strokeStyle = o.contour; ctx.lineJoin = "round"; ctx.strokeText(t, x, y); }
+          ctx.fillStyle = o.couleur; ctx.fillText(t, x, y);
+        };
+        const lignes = String(o.texte).split("\n");
+        if (o.courbe && lignes.length === 1 && o._r) {
+          // Texte en arc : chaque lettre posée sur un cercle
+          const r = o._r, haut = o.courbe > 0, sens = haut ? 1 : -1;
+          const lettres = [...lignes[0]];
+          const largeurs = lettres.map(l => ctx.measureText(l).width + (o.espacement || 0));
+          const total = largeurs.reduce((a, b) => a + b, 0);
+          let a = -total / r / 2;
+          const cy = haut ? r - o._fleche / 2 : -r + o._fleche / 2;
+          if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+          lettres.forEach((l, i) => {
+            const am = a + largeurs[i] / r / 2;
+            ctx.save();
+            ctx.translate(r * Math.sin(am), cy - sens * r * Math.cos(am));
+            ctx.rotate(sens * am);
+            ecrire(l, 0, 0);
+            ctx.restore();
+            a += largeurs[i] / r;
+          });
+        } else {
+          const lh = o.taille * 1.15;
+          lignes.forEach((l, i) => ecrire(l, 0, (i - (lignes.length - 1) / 2) * lh));
+        }
+      } else {
+        const img = imagesPretes[o.src];
+        if (img) ctx.drawImage(img, -o.w / 2, -o.h / 2, o.w, o.h);
+        else precharger(o.src).then(() => onLoad && onLoad()).catch(() => {});
+      }
+      ctx.restore();
+    }
+
+
+  // ---------- Mockups réalistes ----------
+  // mockups/{produit}-{vue}.webp : niveaux de gris = lumière (128 neutre), alpha = silhouette.
+  const VERSION_MOCKUPS = "3";
+  const mockups = {}, mockupsPrets = {};
+  function chargerMockup(id, vue) {
+    const cle = id + "-" + vue;
+    if (!mockups[cle]) mockups[cle] = new Promise((ok, ko) => {
+      const img = new Image();
+      img.onload = () => { mockupsPrets[cle] = img; ok(img); };
+      img.onerror = () => { mockupsPrets[cle] = false; ko(new Error("mockup " + cle)); };
+      img.src = `mockups/${cle}.webp?v=${VERSION_MOCKUPS}`;
+    });
+    return mockups[cle];
+  }
+  function toileHorsEcran(c, w, h) {
+    if (!c) c = document.createElement("canvas");
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return c;
+  }
+  // Tissu recoloré : silhouette remplie de la couleur, puis lumière en "hard-light"
+  function base(img, couleur, w, h) {
+    const c = toileHorsEcran(null, w, h), x = c.getContext("2d");
+    x.drawImage(img, 0, 0, w, h);
+    x.globalCompositeOperation = "source-in"; x.fillStyle = couleur; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "hard-light"; x.drawImage(img, 0, 0, w, h);
+    return c;
+  }
+  /** Dessine produit + impression. ctx doit déjà avoir la transformation d'échelle e. */
+  function composer(ctx, { produit, vue, couleur, objets, e, cache = {}, onLoad }) {
+    const def = produit.vues[vue], z = def.zone, cle = produit.id + "-" + vue;
+    const img = mockupsPrets[cle];
+    if (!img) {
+      if (img === undefined) chargerMockup(produit.id, vue).then(() => onLoad && onLoad()).catch(() => {});
+      // Repli vectoriel (le temps du chargement, ou si l'image est absente)
+      def.dessiner(ctx, couleur);
+      ctx.save(); ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();
+      for (const o of objets) dessinerObjet(ctx, o, onLoad);
+      ctx.restore();
+      return;
+    }
+    const pw = Math.max(1, Math.round(W * e)), ph = Math.max(1, Math.round(H * e));
+    const cleBase = cle + couleur + pw;
+    if (!cache.base || cache.base.cle !== cleBase) cache.base = { cle: cleBase, c: base(img, couleur, pw, ph) };
+    ctx.save();
+    ctx.shadowColor = "rgba(30,22,10,.20)"; ctx.shadowBlur = 26 * e; ctx.shadowOffsetY = 14 * e;
+    ctx.drawImage(cache.base.c, 0, 0, W, H);
+    ctx.restore();
+    if (!objets.length) return;
+    // Impression : dessinée sur un calque, puis la lumière du tissu est appliquée dessus
+    const L = cache.L = toileHorsEcran(cache.L, pw, ph), M = cache.M = toileHorsEcran(cache.M, pw, ph);
+    const lx = L.getContext("2d"), mx = M.getContext("2d");
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = "source-over"; lx.globalAlpha = 1; lx.clearRect(0, 0, pw, ph);
+    lx.setTransform(e, 0, 0, e, 0, 0);
+    lx.save(); lx.beginPath(); lx.rect(z.x, z.y, z.w, z.h); lx.clip();
+    for (const o of objets) dessinerObjet(lx, o, onLoad);
+    lx.restore();
+    lx.setTransform(1, 0, 0, 1, 0, 0);
+    if (def.cylindre) {
+      // Objet cylindrique (mug) : l'impression s'enroule autour du corps
+      const { cx, r } = def.cylindre, pas = Math.max(1, Math.round(2 * e));
+      mx.globalCompositeOperation = "copy"; mx.drawImage(L, 0, 0);
+      lx.clearRect(0, 0, pw, ph);
+      for (let x = Math.floor((cx - r) * e); x < Math.ceil((cx + r) * e); x += pas) {
+        const t0 = Math.max(-1, Math.min(1, (x / e - cx) / r)), t1 = Math.max(-1, Math.min(1, ((x + pas) / e - cx) / r));
+        const u0 = (cx + r * Math.asin(t0)) * e, u1 = (cx + r * Math.asin(t1)) * e;
+        if (u1 - u0 > 0.01) lx.drawImage(M, u0, 0, u1 - u0, ph, x, 0, pas, ph);
+      }
+    }
+    mx.globalCompositeOperation = "copy"; mx.drawImage(L, 0, 0);
+    lx.globalCompositeOperation = "hard-light"; lx.globalAlpha = 0.95; lx.drawImage(img, 0, 0, pw, ph); lx.globalAlpha = 1;
+    lx.globalCompositeOperation = "destination-in"; lx.drawImage(M, 0, 0); lx.drawImage(img, 0, 0, pw, ph);
+    lx.globalCompositeOperation = "source-over";
+    ctx.save(); ctx.globalAlpha = 0.97; ctx.drawImage(L, 0, 0, W, H); ctx.restore();
+  }
+  /** Vignette autonome (catalogue, marketplace) : renvoie un canvas qui se complète au chargement. */
+  function vignette(produit, couleur, { vue = "front", designSrc = null, taille = 400 } = {}) {
+    const c = document.createElement("canvas"), e = taille / W;
+    c.width = Math.round(W * e); c.height = Math.round(H * e);
+    const ctx = c.getContext("2d"), cache = {};
+    let objets = [];
+    const dessiner = () => { ctx.setTransform(e, 0, 0, e, 0, 0); ctx.clearRect(0, 0, W, H); composer(ctx, { produit, vue, couleur, objets, e, cache, onLoad: dessiner }); };
+    if (designSrc) precharger(designSrc).then(img => {
+      const z = produit.vues[vue].zone, r = img.naturalWidth / img.naturalHeight || 1;
+      const w = r >= 1 ? 300 : 300 * r, h = r >= 1 ? 300 / r : 300;
+      const s = Math.min((z.w * 0.96) / w, (z.h * 0.8) / h);
+      objets = [{ type: "image", src: designSrc, w, h, x: z.x + z.w / 2, y: z.y + (h * s) / 2 + z.h * 0.03, echelle: s, rot: 0 }];
+      dessiner();
+    }).catch(() => {});
+    dessiner();
+    return c;
+  }
+
   // ---------- Outils ----------
   function lum(hex) {
     const n = parseInt(String(hex).slice(1), 16);
@@ -511,6 +587,8 @@
   }
 
   Editeur.precharger = precharger;
+  Editeur.vignette = vignette;
+  Editeur.chargerMockup = chargerMockup;
   Editeur.chargerPolice = chargerPolice;
   Editeur.retirerFond = retirerFond;
   Editeur.lum = lum;

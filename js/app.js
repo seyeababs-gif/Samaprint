@@ -50,22 +50,14 @@
   }
   document.addEventListener("panier", majBadge);
 
-  function miniature(p, couleur, designSrc, vue = "front") {
-    const c = document.createElement("canvas"); c.width = 500; c.height = 560;
-    const ctx = c.getContext("2d");
-    const v = p.vues[vue] || p.vues.front;
-    v.dessiner(ctx, couleur || p.couleurs[0].hex);
-    if (designSrc) {
-      window.SamaEditeur.precharger(designSrc).then(img => {
-        const z = v.zone, s = Math.min(z.w / img.naturalWidth, z.h / img.naturalHeight) * 0.88;
-        const w = img.naturalWidth * s, h = img.naturalHeight * s;
-        ctx.save(); ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();
-        ctx.drawImage(img, z.x + (z.w - w) / 2, z.y + (z.h - h) / 2.6, w, h); ctx.restore();
-      }).catch(() => {});
-    }
+  // Vignette réaliste (mockup recoloré + design imprimé dans les plis)
+  function miniature(p, couleur, designSrc, vue = "front", taille = 420) {
+    const c = window.SamaEditeur.vignette(p, couleur || p.couleurs[0].hex, { vue, designSrc, taille });
     c.className = "mini"; c.setAttribute("role", "img"); c.setAttribute("aria-label", p.nom);
     return c;
   }
+  // Couleur de t-shirt qui met le mieux en valeur chaque design de la marketplace
+  const VITRINE = { wax: "#141414", baobab: "#141414", lions: "#FDEF42", goree: "#e6d5b3", jamm: "#e6d5b3", pirogue: "#ffffff", drapeau: "#ffffff" };
 
   function afficherModale(html) {
     const m = $("#modale");
@@ -159,7 +151,7 @@
 
     const hv = $("#hero-visuel");
     [["tshirt", "#ffffff", "lions"], ["hoodie", "#141414", "wax"], ["tshirt", "#FDEF42", "baobab"]].forEach(([pid, c, did], i) => {
-      const m = miniature(produit(pid), c, DESIGNS.find(d => d.id === did).src);
+      const m = miniature(produit(pid), c, DESIGNS.find(d => d.id === did).src, "front", 520);
       m.style.setProperty("--i", i); hv.appendChild(m);
     });
     $("#occasions").innerHTML = OCCASIONS.map((o, i) => {
@@ -177,7 +169,7 @@
     liste.forEach(p => {
       const a = document.createElement("a"); a.className = "carte-produit"; a.href = "#/creer/" + p.id;
       const fond = document.createElement("div"); fond.className = "fond-produit";
-      fond.appendChild(miniature(p, p.couleurs.some(c => c.hex === couleurs[p.id]) ? couleurs[p.id] : p.couleurs[0].hex));
+      fond.appendChild(miniature(p, p.couleurs.some(c => c.hex === couleurs[p.id]) ? couleurs[p.id] : p.couleurs[0].hex, null, "front", 400));
       a.appendChild(fond);
       a.insertAdjacentHTML("beforeend", `<div class="infos"><h3>${esc(p.nom)}</h3><p>${esc(p.description)}</p>
         <div class="pied"><span class="prix">dès ${fcfa(p.prix)}</span><span class="pastilles">${p.couleurs.slice(0, 5).map(c => `<i style="background:${c.hex}"></i>`).join("")}${p.couleurs.length > 5 ? `<small>+${p.couleurs.length - 5}</small>` : ""}</span></div></div>`);
@@ -186,11 +178,20 @@
   }
   function remplirDesigns(el, liste) {
     el.innerHTML = liste.map(d => `
-      <a class="carte-design" href="#/creer/tshirt?design=${d.id}">
-        <div class="img-design"><img src="${d.src}" alt="${esc(d.nom)}" loading="lazy"></div>
+      <a class="carte-design" href="#/creer/tshirt?design=${d.id}&couleur=${encodeURIComponent(VITRINE[d.id] || "#ffffff")}">
+        <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
-          <div class="pied"><span class="prix">${d.prix ? "+" + fcfa(d.prix) : "Gratuit"}</span><span class="utiliser">Utiliser ${ico("fleche")}</span></div></div>
+          <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Personnaliser ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
+    // Rendu progressif des mockups (seulement quand la carte devient visible)
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(entrees => entrees.forEach(en => {
+      if (!en.isIntersecting) return; io.unobserve(en.target); peindre(en.target);
+    }), { rootMargin: "200px" }) : null;
+    const peindre = box => {
+      const d = DESIGNS.find(x => x.id === box.dataset.vitrine);
+      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), VITRINE[d.id] || "#ffffff", d.src, "front", 360));
+    };
+    $$("[data-vitrine]", el).forEach(b => (io ? io.observe(b) : peindre(b)));
   }
 
   // ---------- Catalogue ----------
@@ -367,7 +368,7 @@
       PRODUITS.forEach(x => {
         const b = document.createElement("button");
         b.className = x.id === ed.produit.id ? "on" : ""; b.dataset.produit = x.id;
-        b.appendChild(miniature(x, x.couleurs.some(c => c.hex === ed.couleur) ? ed.couleur : x.couleurs[0].hex));
+        b.appendChild(miniature(x, x.couleurs.some(c => c.hex === ed.couleur) ? ed.couleur : x.couleurs[0].hex, null, "front", 160));
         b.insertAdjacentHTML("beforeend", `<span>${esc(x.nom)}</span><small>${fcfa(x.prix)}</small>`);
         box.appendChild(b);
       });
@@ -851,6 +852,7 @@
   }
 
   // ---------- Démarrage ----------
+  PRODUITS.forEach(p => Object.keys(p.vues).forEach(v => window.SamaEditeur.chargerMockup(p.id, v).catch(() => {})));
   icones();
   $("#annee").textContent = new Date().getFullYear();
   $("#lien-wa").href = lienWhatsApp("Bonjour SamaPrint, j'ai une question.");

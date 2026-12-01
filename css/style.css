@@ -137,12 +137,15 @@ main { min-height: 70vh; }
 .grille-produits { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.1rem; }
 .carte-produit, .carte-design { background: #fff; border-radius: var(--r); overflow: hidden; border: 1px solid var(--ligne); color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; display: flex; flex-direction: column; }
 .carte-produit:hover, .carte-design:hover { transform: translateY(-3px); box-shadow: var(--ombre-f); border-color: transparent; }
-.fond-produit { background: radial-gradient(circle at 50% 45%, #fff 0%, var(--sable) 70%); padding: 1.2rem 1.6rem .4rem; }
+.fond-produit { background: linear-gradient(180deg, #f4f2ee 0%, #e9e6df 100%); padding: 1.4rem 1.6rem .6rem; }
+.fond-produit .mini { width: 100%; height: auto; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.carte-produit:hover .mini, .carte-design:hover .mini { transform: scale(1.04); }
+.vitrine { aspect-ratio: 500 / 560; padding: 1rem 1.2rem .4rem; box-sizing: content-box; }
 .infos { padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; flex: 1; }
 .infos h3 { font-size: .98rem; margin-bottom: .3rem; }
 .infos p { color: var(--doux); font-size: .88rem; margin: 0 0 .9rem; }
 .pied { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.prix { font-weight: 800; color: var(--encre); }
+.prix { font-weight: 800; color: var(--encre); white-space: nowrap; }
 .pastilles { display: flex; align-items: center; }
 .pastilles i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; box-shadow: 0 0 0 1px var(--ligne); }
 .pastilles small { margin-left: .3rem; color: var(--doux); font-size: .78rem; font-weight: 600; }
@@ -186,7 +189,7 @@ main { min-height: 70vh; }
 .ic:disabled { opacity: .35; cursor: default; }
 .ic.on { background: var(--encre); color: #fff; border-color: var(--encre); }
 .ic .ico { width: 20px; height: 20px; }
-.toile { position: relative; background: radial-gradient(circle at 50% 42%, #ffffff 0%, #efebe2 78%); border-radius: 28px; padding: clamp(.5rem, 2.5vw, 2rem); }
+.toile { position: relative; background: radial-gradient(ellipse at 50% 38%, #fbfaf8 0%, #ebe8e1 72%, #e2ded5 100%); border-radius: 28px; padding: clamp(.5rem, 2.5vw, 2rem); }
 .toile canvas { width: 100%; max-width: 540px; height: auto; margin: 0 auto; cursor: grab; touch-action: none; }
 .toile canvas:active { cursor: grabbing; }
 .info-selection { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: .4rem; font-size: .8rem; font-weight: 700; white-space: nowrap; }

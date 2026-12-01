@@ -10,7 +10,7 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 | Texte : 16 polices, **texte en arc**, espacement, contour, modèles prêts (mariage, baptême, équipe…) | Liste des commandes, changement de statut |
 | Photo ou logo : **retrait du fond blanc**, indicateur de qualité d'impression et taille en cm | Téléchargement des **fichiers d'impression PNG haute définition** par face |
 | Gestes tactiles (pincer pour zoomer/tourner), guides d'alignement, annuler / rétablir, miroir |
-| Rendu réaliste (volume et plis du tissu sur l'impression) · 12 designs originaux | Demandes de devis et designs proposés par les créateurs |
+| **Mockups réalistes** recolorables (volume, plis, maille, coutures) : le design s'imprime dans les plis du tissu, s'enroule autour du mug · 12 designs originaux | Demandes de devis et designs proposés par les créateurs |
 | 6 produits : t-shirt, polo, sweat, casquette, tote bag, mug | Lien WhatsApp direct vers chaque client |
 | Prix en FCFA, remises volume automatiques (-10 % à -25 %) | |
 | Livraison par zone (Dakar, banlieue, Thiès/Mbour, régions, retrait) | |
@@ -66,6 +66,13 @@ Tout se règle dans **`js/config.js`** :
 
 Produits et prix : **`js/products.js`**. Designs : **`js/designs.js`**. Les créateurs indiqués sont des exemples, à remplacer par tes vrais créateurs.
 
+## Mockups réalistes
+
+Les visuels produits (`mockups/*.webp`) sont générés par `tools/mockups.py`. Ce sont des rendus 3D procéduraux, libres de droits : la lumière, les plis, la maille et les coutures sont codés dans une image en niveaux de gris, et le site recolore le produit et applique la même lumière sur le design.
+
+- Regénérer : `pip install numpy scipy pillow` puis `python3 tools/mockups.py`. Augmente ensuite `VERSION_MOCKUPS` dans `js/editor.js`.
+- **Utiliser tes propres photos** : remplace `mockups/tshirt-front.webp` (etc.) par une photo de ton produit **blanc** détouré (fond transparent, 1000 × 1120 px, même cadrage). Pour garder la recoloration, convertis la photo en niveaux de gris avec le gris moyen du tissu autour de 128.
+
 ## Structure
 
 ```
@@ -79,7 +86,8 @@ css/style.css     Styles (responsive mobile)
 js/config.js      Réglages de la boutique
 js/products.js    Catalogue et dessins des produits
 js/designs.js     Galerie de designs (SVG)
-js/editor.js      Éditeur de personnalisation (canvas)
+js/editor.js      Éditeur de personnalisation (canvas, rendu sur mockups)
+mockups/          Visuels produits réalistes (générés par tools/mockups.py)
 js/store.js       Panier, commandes, devis (API ou stockage local)
 js/app.js         Pages et navigation
 ```

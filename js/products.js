@@ -50,13 +50,13 @@
       description: "Molleton 280 g/m², poche kangourou. Parfait pour les soirées fraîches de l'harmattan.",
       couleurs: COULEURS_TEXTILE.filter(c => c.nom !== "Jaune soleil"), tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 165, y: 150, w: 170, h: 200 },
+        front: { label: "Devant", zone: { x: 165, y: 168, w: 170, h: 200 },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 -20 340 58 Q310 128 250 134 Q190 128 160 58 Z", ombre(c, -0.15), c);
             trait(ctx, "M160 400 L340 400 L372 486 L128 486 Z M232 134 L226 210 M268 134 L274 210 M106 506 L394 506", c);
           } },
-        back: { label: "Dos", zone: { x: 150, y: 140, w: 200, h: 280 },
+        back: { label: "Dos", zone: { x: 155, y: 214, w: 190, h: 256 },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 10 340 58 L320 120 Q250 140 180 120 Z", ombre(c, -0.1), c);
@@ -70,7 +70,7 @@
       couleurs: COULEURS_TEXTILE.filter(c => ["Blanc", "Noir", "Vert Sénégal", "Rouge", "Bleu nuit", "Sable"].includes(c.nom)),
       tailles: ["Unique"],
       vues: {
-        front: { label: "Devant", zone: { x: 170, y: 170, w: 160, h: 110 },
+        front: { label: "Devant", zone: { x: 176, y: 164, w: 148, h: 118 },
           dessiner(ctx, c) {
             corps(ctx, "M90 330 Q86 112 250 104 Q414 112 410 330 Z", c, false);
             trait(ctx, "M250 104 L250 330 M170 120 Q150 220 160 330 M330 120 Q350 220 340 330", c);
@@ -97,7 +97,7 @@
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }],
       tailles: ["330 ml"],
       vues: {
-        front: { label: "Face", zone: { x: 150, y: 190, w: 200, h: 230 },
+        front: { label: "Face", zone: { x: 136, y: 190, w: 228, h: 236 }, cylindre: { cx: 250, r: 130 },
           dessiner(ctx, c) {
             ctx.save(); ctx.lineWidth = 34; ctx.strokeStyle = c;
             ctx.beginPath(); ctx.ellipse(392, 320, 62, 90, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
