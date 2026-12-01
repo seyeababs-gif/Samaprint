@@ -1,4 +1,4 @@
-// Collection « Premium » : 57 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : 70 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
@@ -25,6 +25,20 @@
     { id: "pr-soumbedioune", nom: "Soumbédioune", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Mer"], vitrine: "#ffffff", fichier: "132822_3690f3fc-ee90-44d0-800d-ba1c53f71eac" },
     { id: "pr-baobab-or", nom: "Baobab d'or, 221", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Nature", "Baobab"], vitrine: "#141414", fichier: "132828_32dc6ca4-008b-4ce6-9d4f-a46a6dde9484" },
     { id: "pr-sunu-gainde", nom: "Sunu Gaïndé", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Sénégal", "Lion", "Streetwear"], vitrine: "#141414", fichier: "132823_31ffcdc8-c69d-405c-b83b-6fda6bc84eac" },
+    // ----- Marabouts, monuments (série 5) -----
+    { id: "pr-ibra-fall-medaillon", nom: "Mame Cheikh Ibra Fall, médaillon", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Baye Fall"], vitrine: "#ffffff", fichier: "140524_3259fff1-f9f9-492f-97bb-fea316964a43" },
+    { id: "pr-ibra-fall-street", nom: "Mame Cheikh Ibra Fall streetwear", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Baye Fall", "Streetwear"], vitrine: "#ffffff", fichier: "140601_1325e1d1-c80e-4d29-8670-3139dbd5c9b7" },
+    { id: "pr-st-arche-hd", nom: "Serigne Touba, arche HD", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", fichier: "140518_a788c224-7a7f-4f57-b65a-7681b258a751" },
+    { id: "pr-st-soleil", nom: "Serigne Touba, soleil d'or", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", fichier: "140514_bd7662aa-b40a-406e-88dc-f4824fc50a56" },
+    { id: "pr-st-silhouette-or", nom: "Silhouette d'or, Touba", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", fichier: "140521_142b2fe1-0283-4466-8b88-d9fac3f6e8f2" },
+    { id: "pr-st-silhouette-wax", nom: "Khadimou Rassoul wax", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba", "Streetwear"], vitrine: "#ffffff", fichier: "140558_473487b3-7f4b-4677-9c9a-e2c03cb11f84" },
+    { id: "pr-ibra-fall-gravure", nom: "Mame Cheikh Ibra Fall, gravure", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Baye Fall"], vitrine: "#ffffff", fichier: "140516_6d3d4d82-1387-463c-a595-0bcb11e313ad" },
+    { id: "pr-st-royal", nom: "Serigne Touba, médaillon royal", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#ffffff", fichier: "140559_5fcb5af2-f9cb-4800-ac40-cf03c727c95f" },
+    { id: "pr-mamelles", nom: "Les Mamelles, Dakar", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Dakar", "Vintage"], vitrine: "#ffffff", fichier: "140845_5cb21183-731f-43e6-ac04-319060ee5b60" },
+    { id: "pr-renaissance-afrique", nom: "Renaissance africaine", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Afrique", "Wax"], vitrine: "#ffffff", fichier: "140848_ea8430ea-e793-4be0-8242-a32bd3e64872" },
+    { id: "sn-teranga-collage", nom: "Sénégal Teranga, collage", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-collage", natW: 1444 },
+    { id: "sn-teranga-dakar", nom: "Sénégal Teranga, Dakar", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-dakar", natW: 1519 },
+    { id: "sn-renaissance-dakar", nom: "Dakar, Renaissance africaine", createur: "SamaPrint Studio", prix: 2000, tags: ["Premium", "Culture", "Dakar", "Monument"], vitrine: "#ffffff", local: "designs/sn-renaissance-dakar", natW: 1180 },
     // ----- Série 4 -----
     { id: "pr-magal", nom: "Touba Magal", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Culture", "Religion"], vitrine: "#141414", fichier: "135632_8cf82abc-f3aa-42be-916f-1ecaca63ceaf" },
     { id: "pr-dakar-hoops", nom: "Dakar Hoops", createur: "SamaPrint Studio", prix: 1500, tags: ["Premium", "Sport", "Basket", "Streetwear"], vitrine: "#141414", fichier: "135631_254d4af5-5de1-435f-9c8f-5189a1bdb6b1" },
@@ -74,7 +88,7 @@
   ];
   collection.forEach(d => {
     d.collection = "Premium";
-    if (d.local) { d.src = d.local + ".webp?v=1"; d.mini = d.local + "-m.webp?v=1"; d.natW = 2000; return; }
+    if (d.local) { d.src = d.local + ".webp?v=1"; d.mini = d.local + "-m.webp?v=1"; d.natW = d.natW || 2000; return; }
     d.distant = CDN + d.fichier + ".png";
     d.natW = 2048; // résolution d'origine utilisée pour l'impression
     d.collection = "Premium";

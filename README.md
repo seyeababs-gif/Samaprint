@@ -132,7 +132,7 @@ js/app.js         Pages et navigation
 
 ## Collection Premium (Higgsfield)
 
-`js/designs-premium.js` liste 57 illustrations (dont 3 portraits de Serigne Touba dans designs/) HD générées avec Higgsfield. Au premier démarrage, le serveur
+`js/designs-premium.js` liste 70 illustrations (dont 3 portraits de Serigne Touba dans designs/) HD générées avec Higgsfield. Au premier démarrage, le serveur
 (Node ou PHP) télécharge chaque image depuis le CDN Higgsfield, retire un éventuel fond blanc, recadre,
 crée deux tailles (1200 px pour l'atelier, 360 px pour les vignettes) et les garde dans `samaprint-data/premium/`.
 Elles sont ensuite servies par `api/?r=premium/ID` (et `&t=m` pour la vignette). Pour l'impression,
