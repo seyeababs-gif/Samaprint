@@ -1,47 +1,80 @@
-// Éditeur de personnalisation sur canvas (texte, images, designs, devant/dos).
+// Éditeur de personnalisation SamaPrint (canvas)
+// Texte (dont texte en arc), images, designs, devant/dos, annuler/rétablir,
+// gestes tactiles (glisser, pincer pour zoomer/tourner), guides d'alignement,
+// rendu réaliste du tissu et contrôle de la qualité d'impression.
 (function () {
-  const W = 500, H = 560, POIGNEE = 16;
-  const cacheImages = {};
+  const W = 500, H = 560, POIGNEE = 16, CM_PAR_PX = 0.165; // ~30 cm pour 180 px
+  const cacheImages = {}, imagesPretes = {};
 
-  function chargerImage(src) {
-    if (cacheImages[src]) return cacheImages[src];
-    cacheImages[src] = new Promise((ok, ko) => {
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = ko;
-      img.src = src;
-    });
+  function precharger(src) {
+    if (imagesPretes[src]) return Promise.resolve(imagesPretes[src]);
+    if (!cacheImages[src]) {
+      cacheImages[src] = new Promise((ok, ko) => {
+        const img = new Image();
+        img.onload = () => { imagesPretes[src] = img; ok(img); };
+        img.onerror = ko;
+        img.src = src;
+      });
+    }
     return cacheImages[src];
   }
-  const imagesPretes = {};
-  function imageSync(src) { return imagesPretes[src]; }
-  async function precharger(src) { const img = await chargerImage(src); imagesPretes[src] = img; return img; }
 
   let compteur = 0;
   const nouvelId = () => "o" + Date.now().toString(36) + (compteur++);
+  const copie = objets => { const r = {}; Object.keys(objets).forEach(v => (r[v] = objets[v].map(o => ({ ...o })))); return r; };
 
   class Editeur {
     constructor(canvas, { produit, couleur, onChange }) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
-      canvas.width = W; canvas.height = H;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      this.dpr = dpr;
+      canvas.width = W * dpr; canvas.height = H * dpr;
       this.produit = produit;
-      this.couleur = couleur || produit.couleurs[0].hex;
+      this.couleur = couleur && produit.couleurs.some(c => c.hex === couleur) ? couleur : produit.couleurs[0].hex;
       this.vue = Object.keys(produit.vues)[0];
       this.objets = {};
       Object.keys(produit.vues).forEach(v => (this.objets[v] = []));
       this.selection = null;
+      this.apercuPur = false;
+      this.guides = { x: false, y: false };
       this.onChange = onChange || (() => {});
       this._drag = null;
+      this._pointeurs = new Map();
+      this._histo = []; this._pos = -1; this._dernierMemo = 0;
       this._bind();
+      this.memoriser(true);
       this.rendre();
     }
 
-    // ---------- Données ----------
+    // ---------- Accès ----------
     get zone() { return this.produit.vues[this.vue].zone; }
     get liste() { return this.objets[this.vue]; }
     get selectionne() { return this.liste.find(o => o.id === this.selection) || null; }
 
+    // ---------- Historique (annuler / rétablir) ----------
+    memoriser(force) {
+      const maintenant = Date.now();
+      const etat = { couleur: this.couleur, objets: copie(this.objets) };
+      // Les frappes rapprochées (saisie de texte, curseurs) fusionnent en une seule étape
+      if (!force && maintenant - this._dernierMemo < 450 && this._pos === this._histo.length - 1 && this._pos > 0) this._histo[this._pos] = etat;
+      else { this._histo = this._histo.slice(0, this._pos + 1); this._histo.push(etat); if (this._histo.length > 60) this._histo.shift(); this._pos = this._histo.length - 1; }
+      this._dernierMemo = maintenant;
+    }
+    peutAnnuler() { return this._pos > 0; }
+    peutRetablir() { return this._pos < this._histo.length - 1; }
+    annuler() { if (this.peutAnnuler()) this._restaurer(this._histo[--this._pos]); }
+    retablir() { if (this.peutRetablir()) this._restaurer(this._histo[++this._pos]); }
+    _restaurer(etat) {
+      this.couleur = etat.couleur;
+      this.objets = copie(etat.objets);
+      Object.keys(this.produit.vues).forEach(v => (this.objets[v] = this.objets[v] || []));
+      if (!this.selectionne) this.selection = null;
+      this._dernierMemo = 0;
+      this.rendre(); this.onChange(this);
+    }
+
+    // ---------- Produit ----------
     changerProduit(produit) {
       const anciens = this.objets;
       this.produit = produit;
@@ -51,30 +84,30 @@
       if (!produit.vues[this.vue]) this.vue = Object.keys(produit.vues)[0];
       this.selection = null;
       this._recadrerTout();
-      this.changer();
+      this.changer(true);
     }
-    changerVue(v) { this.vue = v; this.selection = null; this.changer(); }
+    changerVue(v) { this.vue = v; this.selection = null; this.rendre(); this.onChange(this); }
     changerCouleur(hex) {
       this.couleur = hex;
-      // Garde les textes lisibles : si le texte a presque la même teinte que le tissu, on l'inverse
-      const lt = this._lum(hex);
+      const lt = lum(hex);
       Object.values(this.objets).flat().forEach(o => {
-        if (o.type === "texte" && /^#[0-9a-f]{6}$/i.test(o.couleur) && Math.abs(this._lum(o.couleur) - lt) < 0.2 && !o.contour)
-          o.couleur = lt > 0.55 ? "#1b1b1b" : "#ffffff";
+        if (o.type === "texte" && /^#[0-9a-f]{6}$/i.test(o.couleur) && Math.abs(lum(o.couleur) - lt) < 0.2 && !o.contour)
+          o.couleur = lt > 0.55 ? "#141414" : "#ffffff";
       });
-      this.changer();
+      this.changer(true);
     }
 
-    ajouterTexte(texte = "Ton texte") {
+    // ---------- Ajouts ----------
+    ajouterTexte(texte = "Ton texte", style = {}) {
       const z = this.zone;
-      const contraste = this._lum(this.couleur) > 0.55 ? "#1b1b1b" : "#ffffff";
-      const o = { id: nouvelId(), type: "texte", texte, police: "Arial Black", couleur: contraste, taille: 40,
-        gras: false, italique: false, contour: "", x: z.x + z.w / 2, y: z.y + z.h / 2, echelle: 1, rot: 0 };
+      const o = { id: nouvelId(), type: "texte", texte, police: "Anton", couleur: lum(this.couleur) > 0.55 ? "#141414" : "#ffffff",
+        taille: 48, gras: false, italique: false, contour: "", courbe: 0, espacement: 0,
+        x: z.x + z.w / 2, y: z.y + z.h / 2, echelle: 1, rot: 0, ...style };
       this._ajuster(o);
-      o.echelle = Math.min(1, (z.w * 0.9) / o.w);
-      // S'il y a déjà des éléments, on place le texte sous eux plutôt que par-dessus
-      if (this.liste.length) o.y = Math.min(z.y + z.h - o.h * o.echelle / 2, z.y + z.h * 0.82);
-      this.liste.push(o); this.selection = o.id; this.changer();
+      o.echelle = Math.min(1, (z.w * 0.9) / o.w, (z.h * 0.6) / o.h);
+      if (this.liste.length && !style.y) o.y = Math.min(z.y + z.h - (o.h * o.echelle) / 2, z.y + z.h * 0.8);
+      this.liste.push(o); this.selection = o.id; this.changer(true);
+      chargerPolice(o.police).then(() => { this._ajuster(o); this.rendre(); });
       return o;
     }
 
@@ -86,58 +119,80 @@
       const w = ratio >= 1 ? base : base * ratio, h = ratio >= 1 ? base / ratio : base;
       const echelle = Math.min((z.w * 0.85) / w, (z.h * 0.85) / h);
       const o = { id: nouvelId(), type: "image", src, w, h, x: z.x + z.w / 2, y: z.y + z.h / 2, echelle, rot: 0,
+        natW: img.naturalWidth, vectoriel: /^data:image\/svg/.test(src),
         designId: meta.designId || null, prixDesign: meta.prix || 0, nom: meta.nom || "Image" };
-      this.liste.push(o); this.selection = o.id; this.changer();
+      if (this.liste.length) {
+        // Déjà du contenu : le visuel se place en haut, sans recouvrir le texte
+        o.echelle = Math.min(o.echelle, (z.h * 0.4) / h);
+        o.y = z.y + (h * o.echelle) / 2 + z.h * 0.03;
+      }
+      this.liste.push(o); this.selection = o.id; this.changer(true);
       return o;
     }
 
+    // ---------- Modifications ----------
     modifier(props) {
       const o = this.selectionne; if (!o) return;
       Object.assign(o, props);
-      this._ajuster(o); this.changer();
+      this._ajuster(o);
+      if (props.police) chargerPolice(props.police).then(() => { this._ajuster(o); this.rendre(); });
+      this.changer();
+    }
+    async remplacerImage(src) {
+      const o = this.selectionne; if (!o || o.type !== "image") return;
+      await precharger(src); o.src = src; this.changer(true);
     }
     supprimer() {
       const i = this.liste.findIndex(o => o.id === this.selection);
       if (i >= 0) this.liste.splice(i, 1);
-      this.selection = null; this.changer();
+      this.selection = null; this.changer(true);
     }
     dupliquer() {
       const o = this.selectionne; if (!o) return;
-      const c = { ...o, id: nouvelId(), x: o.x + 16, y: o.y + 16 };
-      this.liste.push(c); this.selection = c.id; this.changer();
+      const c = { ...o, id: nouvelId(), x: o.x + 14, y: o.y + 14 };
+      this.liste.push(c); this.selection = c.id; this.changer(true);
     }
     ordre(dir) {
       const l = this.liste, i = l.findIndex(o => o.id === this.selection);
       const j = dir > 0 ? Math.min(l.length - 1, i + 1) : Math.max(0, i - 1);
       if (i < 0 || i === j) return;
-      [l[i], l[j]] = [l[j], l[i]]; this.changer();
+      [l[i], l[j]] = [l[j], l[i]]; this.changer(true);
     }
-    centrer() {
+    centrer(axe = "x") {
       const o = this.selectionne; if (!o) return;
-      o.x = this.zone.x + this.zone.w / 2; this.changer();
+      if (axe === "x") o.x = this.zone.x + this.zone.w / 2; else o.y = this.zone.y + this.zone.h / 2;
+      this.changer(true);
     }
-    toutEffacer() { this.objets[this.vue] = []; this.selection = null; this.changer(); }
+    miroir() { const o = this.selectionne; if (o) { o.miroir = !o.miroir; this.changer(true); } }
+    toutEffacer() { this.objets[this.vue] = []; this.selection = null; this.changer(true); }
+    selectionner(id) { this.selection = id; this.rendre(); this.onChange(this); }
 
-    changer() { this.rendre(); this.onChange(this); }
+    changer(force) { this.memoriser(force); this.rendre(); this.onChange(this); }
+
+    // ---------- Qualité d'impression ----------
+    qualite(o) {
+      if (!o || o.type !== "image" || o.vectoriel) return { niveau: "parfaite", dpi: null, cm: this.tailleCm(o) };
+      const cm = this.tailleCm(o);
+      const dpi = Math.round(o.natW / (cm.l / 2.54));
+      return { niveau: dpi >= 150 ? "bonne" : dpi >= 90 ? "moyenne" : "faible", dpi, cm };
+    }
+    tailleCm(o) { return o ? { l: Math.round(o.w * o.echelle * CM_PAR_PX), h: Math.round(o.h * o.echelle * CM_PAR_PX) } : null; }
 
     // ---------- Sérialisation ----------
-    exporter() {
-      const objets = {};
-      Object.keys(this.objets).forEach(v => (objets[v] = this.objets[v].map(o => ({ ...o }))));
-      return { produitId: this.produit.id, couleur: this.couleur, objets };
-    }
+    exporter() { return { produitId: this.produit.id, couleur: this.couleur, objets: copie(this.objets) }; }
     async importer(data) {
       if (!data) return;
-      this.couleur = data.couleur || this.couleur;
-      const srcs = [];
+      if (data.couleur && this.produit.couleurs.some(c => c.hex === data.couleur)) this.couleur = data.couleur;
+      const srcs = [], polices = [];
       Object.keys(this.produit.vues).forEach(v => {
-        this.objets[v] = (data.objets && data.objets[v] || []).map(o => ({ ...o, id: nouvelId() }));
-        this.objets[v].forEach(o => o.type === "image" && srcs.push(o.src));
+        this.objets[v] = ((data.objets && data.objets[v]) || []).map(o => ({ ...o, id: nouvelId() }));
+        this.objets[v].forEach(o => (o.type === "image" ? srcs.push(o.src) : polices.push(o.police)));
       });
-      await Promise.all(srcs.map(s => precharger(s).catch(() => null)));
-      this.selection = null; this.changer();
+      await Promise.all([...srcs.map(s => precharger(s).catch(() => null)), ...polices.map(chargerPolice)]);
+      Object.values(this.objets).flat().forEach(o => this._ajuster(o));
+      this.selection = null; this._histo = []; this._pos = -1; this.memoriser(true);
+      this.rendre(); this.onChange(this);
     }
-
     facesPersonnalisees() { return Object.keys(this.objets).filter(v => this.objets[v].length > 0); }
     designsUtilises() {
       const m = new Map();
@@ -146,28 +201,55 @@
     }
 
     // ---------- Rendu ----------
-    rendre(ctx = this.ctx, vue = this.vue, edition = true) {
+    rendre(ctx = this.ctx, vue = this.vue, edition = !this.apercuPur, echelle = this.dpr) {
+      ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
       ctx.clearRect(0, 0, W, H);
       const def = this.produit.vues[vue];
       def.dessiner(ctx, this.couleur);
-      const z = def.zone;
+      const z = def.zone, sombre = lum(this.couleur) < 0.55;
+
       if (edition) {
-        ctx.save(); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
-        ctx.strokeStyle = this._lum(this.couleur) > 0.55 ? "rgba(0,133,63,.7)" : "rgba(253,239,66,.8)";
-        ctx.strokeRect(z.x, z.y, z.w, z.h); ctx.restore();
+        ctx.save(); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+        ctx.strokeStyle = sombre ? "rgba(255,255,255,.45)" : "rgba(0,0,0,.28)";
+        ctx.strokeRect(z.x + .5, z.y + .5, z.w, z.h); ctx.restore();
       }
+
+      // Impression : clip sur la zone, encre légèrement absorbée par le tissu
       ctx.save();
       ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();
+      ctx.globalAlpha = 0.97;
       for (const o of this.objets[vue]) this._dessinerObjet(ctx, o);
+      ctx.globalAlpha = 1;
+      // Plis et volume du tissu par-dessus l'impression (rendu réaliste)
+      if (this.objets[vue].length && this.produit.id !== "mug") {
+        ctx.globalCompositeOperation = "multiply";
+        const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0);
+        g.addColorStop(0, "rgba(0,0,0,.10)"); g.addColorStop(.35, "rgba(0,0,0,0)"); g.addColorStop(.7, "rgba(0,0,0,.03)"); g.addColorStop(1, "rgba(0,0,0,.12)");
+        ctx.fillStyle = g; ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.globalCompositeOperation = "source-over";
+      } else if (this.objets[vue].length) {
+        ctx.globalCompositeOperation = "multiply";
+        const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0);
+        g.addColorStop(0, "rgba(0,0,0,.22)"); g.addColorStop(.3, "rgba(0,0,0,0)"); g.addColorStop(.75, "rgba(0,0,0,.02)"); g.addColorStop(1, "rgba(0,0,0,.25)");
+        ctx.fillStyle = g; ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.globalCompositeOperation = "source-over";
+      }
       ctx.restore();
+
       if (edition && vue === this.vue) {
+        // Guides d'alignement
+        ctx.save(); ctx.strokeStyle = "#ff2d87"; ctx.lineWidth = 1;
+        if (this.guides.x) { ctx.beginPath(); ctx.moveTo(z.x + z.w / 2, z.y - 6); ctx.lineTo(z.x + z.w / 2, z.y + z.h + 6); ctx.stroke(); }
+        if (this.guides.y) { ctx.beginPath(); ctx.moveTo(z.x - 6, z.y + z.h / 2); ctx.lineTo(z.x + z.w + 6, z.y + z.h / 2); ctx.stroke(); }
+        ctx.restore();
         const s = this.selectionne;
         if (s) this._dessinerSelection(ctx, s);
         if (!this.objets[vue].length) {
-          ctx.save(); ctx.fillStyle = this._lum(this.couleur) > 0.55 ? "rgba(0,0,0,.35)" : "rgba(255,255,255,.55)";
-          ctx.font = "600 14px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Zone d'impression", z.x + z.w / 2, z.y + z.h / 2 - 8);
-          ctx.fillText("Ajoute un texte ou un design", z.x + z.w / 2, z.y + z.h / 2 + 12);
+          ctx.save(); ctx.fillStyle = sombre ? "rgba(255,255,255,.6)" : "rgba(0,0,0,.38)";
+          ctx.font = "600 13px 'DM Sans', system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("Zone d'impression", z.x + z.w / 2, z.y + z.h / 2 - 7);
+          ctx.font = "400 12px 'DM Sans', system-ui, sans-serif";
+          ctx.fillText(`${Math.round(z.w * CM_PAR_PX)} × ${Math.round(z.h * CM_PAR_PX)} cm`, z.x + z.w / 2, z.y + z.h / 2 + 12);
           ctx.restore();
         }
       }
@@ -177,27 +259,58 @@
 
     _ajuster(o) {
       if (o.type !== "texte") return;
-      const c = this.ctx; c.save(); c.font = this._police(o);
+      const c = this.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = this._police(o);
+      if ("letterSpacing" in c) c.letterSpacing = (o.espacement || 0) + "px";
       const lignes = String(o.texte || " ").split("\n");
-      o.w = Math.max(10, ...lignes.map(l => c.measureText(l || " ").width)) + 8;
-      o.h = lignes.length * o.taille * 1.15 + 6;
+      const larg = Math.max(10, ...lignes.map(l => c.measureText(l || " ").width));
+      if (o.courbe && lignes.length === 1) {
+        const theta = Math.abs(o.courbe) / 100 * Math.PI * 1.6, r = larg / theta;
+        const fleche = r * (1 - Math.cos(Math.min(theta, Math.PI * 1.6) / 2));
+        o.w = (theta >= Math.PI ? 2 * r : 2 * r * Math.sin(theta / 2)) + o.taille;
+        o.h = fleche + o.taille * 1.25;
+        o._r = r; o._fleche = fleche; o._theta = theta;
+      } else {
+        o.w = larg + 8; o.h = lignes.length * o.taille * 1.15 + 6; o._r = 0;
+      }
       c.restore();
     }
 
     _dessinerObjet(ctx, o) {
       ctx.save();
-      ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180); ctx.scale(o.echelle, o.echelle);
+      ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180); ctx.scale(o.echelle * (o.miroir ? -1 : 1), o.echelle);
       if (o.type === "texte") {
         if (o.w == null) this._ajuster(o);
         ctx.font = this._police(o); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const lignes = String(o.texte).split("\n"), lh = o.taille * 1.15;
-        lignes.forEach((l, i) => {
-          const y = (i - (lignes.length - 1) / 2) * lh;
-          if (o.contour) { ctx.lineWidth = Math.max(2, o.taille / 10); ctx.strokeStyle = o.contour; ctx.lineJoin = "round"; ctx.strokeText(l, 0, y); }
-          ctx.fillStyle = o.couleur; ctx.fillText(l, 0, y);
-        });
+        if ("letterSpacing" in ctx) ctx.letterSpacing = (o.espacement || 0) + "px";
+        const ecrire = (t, x, y) => {
+          if (o.contour) { ctx.lineWidth = Math.max(2, o.taille / 9); ctx.strokeStyle = o.contour; ctx.lineJoin = "round"; ctx.strokeText(t, x, y); }
+          ctx.fillStyle = o.couleur; ctx.fillText(t, x, y);
+        };
+        const lignes = String(o.texte).split("\n");
+        if (o.courbe && lignes.length === 1 && o._r) {
+          // Texte en arc : chaque lettre posée sur un cercle
+          const r = o._r, haut = o.courbe > 0, sens = haut ? 1 : -1;
+          const lettres = [...lignes[0]];
+          const largeurs = lettres.map(l => ctx.measureText(l).width + (o.espacement || 0));
+          const total = largeurs.reduce((a, b) => a + b, 0);
+          let a = -total / r / 2;
+          const cy = haut ? r - o._fleche / 2 : -r + o._fleche / 2;
+          if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+          lettres.forEach((l, i) => {
+            const am = a + largeurs[i] / r / 2;
+            ctx.save();
+            ctx.translate(r * Math.sin(am), cy - sens * r * Math.cos(am));
+            ctx.rotate(sens * am);
+            ecrire(l, 0, 0);
+            ctx.restore();
+            a += largeurs[i] / r;
+          });
+        } else {
+          const lh = o.taille * 1.15;
+          lignes.forEach((l, i) => ecrire(l, 0, (i - (lignes.length - 1) / 2) * lh));
+        }
       } else {
-        const img = imageSync(o.src);
+        const img = imagesPretes[o.src];
         if (img) ctx.drawImage(img, -o.w / 2, -o.h / 2, o.w, o.h);
         else precharger(o.src).then(() => this.rendre()).catch(() => {});
       }
@@ -206,28 +319,30 @@
 
     _coins(o) {
       const a = o.rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
-      const hw = o.w * o.echelle / 2, hh = o.h * o.echelle / 2;
+      const hw = o.w * o.echelle / 2 + 3, hh = o.h * o.echelle / 2 + 3;
       const p = (lx, ly) => ({ x: o.x + lx * cos - ly * sin, y: o.y + lx * sin + ly * cos });
-      return { tl: p(-hw, -hh), tr: p(hw, -hh), br: p(hw, hh), bl: p(-hw, hh), rot: p(0, -hh - 34), suppr: p(-hw, -hh) };
+      return { tl: p(-hw, -hh), tr: p(hw, -hh), br: p(hw, hh), bl: p(-hw, hh), rot: p(0, -hh - 30), suppr: p(-hw, -hh) };
     }
 
     _dessinerSelection(ctx, o) {
       const c = this._coins(o);
       ctx.save();
-      ctx.strokeStyle = "#00853F"; ctx.lineWidth = 2; ctx.setLineDash([]);
+      ctx.strokeStyle = "#0a7c45"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(c.tl.x, c.tl.y); ctx.lineTo(c.tr.x, c.tr.y); ctx.lineTo(c.br.x, c.br.y); ctx.lineTo(c.bl.x, c.bl.y); ctx.closePath(); ctx.stroke();
       const haut = { x: (c.tl.x + c.tr.x) / 2, y: (c.tl.y + c.tr.y) / 2 };
       ctx.beginPath(); ctx.moveTo(haut.x, haut.y); ctx.lineTo(c.rot.x, c.rot.y); ctx.stroke();
-      const rond = (p, fill, label) => {
-        ctx.beginPath(); ctx.arc(p.x, p.y, POIGNEE / 1.4, 0, Math.PI * 2);
-        ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#fff"; ctx.font = "bold 13px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, p.x, p.y + 1);
+      const rond = (p, fond, dessin) => {
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fillStyle = fond; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(p.x, p.y); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.lineCap = "round"; dessin(); ctx.restore();
       };
-      rond(c.br, "#00853F", "⤡"); rond(c.rot, "#1f2a44", "↻"); rond(c.suppr, "#E31B23", "✕");
+      rond(c.br, "#0a7c45", () => { ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(4, 0); ctx.lineTo(4, 4); ctx.lineTo(0, 4); ctx.moveTo(-4, 0); ctx.lineTo(-4, -4); ctx.lineTo(0, -4); ctx.stroke(); });
+      rond(c.rot, "#141414", () => { ctx.beginPath(); ctx.arc(0, 0, 5, -Math.PI * .1, Math.PI * 1.4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(5, -4); ctx.lineTo(5, 0); ctx.lineTo(1.5, -1); ctx.stroke(); });
+      rond(c.suppr, "#e4312b", () => { ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(4, -4); ctx.lineTo(-4, 4); ctx.stroke(); });
       ctx.restore();
     }
 
-    // ---------- Interactions (souris + tactile) ----------
+    // ---------- Interactions ----------
     _point(e) {
       const r = this.canvas.getBoundingClientRect();
       return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
@@ -235,59 +350,105 @@
     _dedans(o, p) {
       const a = -o.rot * Math.PI / 180, dx = p.x - o.x, dy = p.y - o.y;
       const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
-      return Math.abs(lx) <= o.w * o.echelle / 2 + 4 && Math.abs(ly) <= o.h * o.echelle / 2 + 4;
+      return Math.abs(lx) <= o.w * o.echelle / 2 + 6 && Math.abs(ly) <= o.h * o.echelle / 2 + 6;
     }
     _bind() {
       const cv = this.canvas;
       cv.style.touchAction = "none";
       cv.addEventListener("pointerdown", e => {
-        const p = this._point(e), s = this.selectionne;
-        const pres = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= POIGNEE * 1.3;
-        if (s) {
+        const p = this._point(e);
+        this._pointeurs.set(e.pointerId, p);
+        cv.setPointerCapture(e.pointerId);
+
+        // Deux doigts : pincer pour agrandir et tourner
+        if (this._pointeurs.size === 2) {
+          const s = this.selectionne; if (!s) return;
+          const [a, b] = [...this._pointeurs.values()];
+          this._drag = { mode: "pince", o: s, d0: Math.hypot(b.x - a.x, b.y - a.y), a0: Math.atan2(b.y - a.y, b.x - a.x), e0: s.echelle, r0: s.rot };
+          return;
+        }
+        const s = this.selectionne;
+        const pres = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= POIGNEE * (e.pointerType === "touch" ? 1.7 : 1.2);
+        if (s && !this.apercuPur) {
           const c = this._coins(s);
           if (pres(p, c.suppr)) { this.supprimer(); return; }
-          if (pres(p, c.br)) { this._drag = { mode: "echelle", o: s, d0: Math.hypot(p.x - s.x, p.y - s.y), e0: s.echelle }; }
-          else if (pres(p, c.rot)) { this._drag = { mode: "rot", o: s }; }
+          if (pres(p, c.br)) { this._drag = { mode: "echelle", o: s, d0: Math.hypot(p.x - s.x, p.y - s.y), e0: s.echelle }; return; }
+          if (pres(p, c.rot)) { this._drag = { mode: "rot", o: s }; return; }
         }
-        if (!this._drag) {
-          const cible = [...this.liste].reverse().find(o => this._dedans(o, p));
-          if (cible) { this.selection = cible.id; this._drag = { mode: "deplacer", o: cible, dx: p.x - cible.x, dy: p.y - cible.y }; }
-          else this.selection = null;
-          this.changer();
-        }
-        if (this._drag) cv.setPointerCapture(e.pointerId);
+        const cible = [...this.liste].reverse().find(o => this._dedans(o, p));
+        if (cible) { this.selection = cible.id; this._drag = { mode: "deplacer", o: cible, dx: p.x - cible.x, dy: p.y - cible.y, bouge: false }; }
+        else this.selection = null;
+        this.rendre(); this.onChange(this);
       });
       cv.addEventListener("pointermove", e => {
+        if (!this._pointeurs.has(e.pointerId)) return;
+        const p = this._point(e);
+        this._pointeurs.set(e.pointerId, p);
         const d = this._drag; if (!d) return;
-        const p = this._point(e), o = d.o;
-        if (d.mode === "deplacer") { o.x = p.x - d.dx; o.y = p.y - d.dy; this._recadrer(o); }
-        else if (d.mode === "echelle") { o.echelle = Math.max(0.1, Math.min(6, d.e0 * Math.hypot(p.x - o.x, p.y - o.y) / (d.d0 || 1))); }
-        else if (d.mode === "rot") {
+        const o = d.o, z = this.zone;
+        if (d.mode === "pince" && this._pointeurs.size >= 2) {
+          const [a, b] = [...this._pointeurs.values()];
+          o.echelle = Math.max(0.08, Math.min(8, d.e0 * Math.hypot(b.x - a.x, b.y - a.y) / (d.d0 || 1)));
+          let r = d.r0 + (Math.atan2(b.y - a.y, b.x - a.x) - d.a0) * 180 / Math.PI;
+          r = ((r + 540) % 360) - 180;
+          for (const snap of [0, 90, -90, 180, -180]) if (Math.abs(r - snap) < 5) r = snap;
+          o.rot = Math.round(r);
+        } else if (d.mode === "deplacer") {
+          d.bouge = true;
+          let x = p.x - d.dx, y = p.y - d.dy;
+          const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+          this.guides.x = Math.abs(x - cx) < 5; if (this.guides.x) x = cx;
+          this.guides.y = Math.abs(y - cy) < 5; if (this.guides.y) y = cy;
+          o.x = Math.max(z.x, Math.min(z.x + z.w, x)); o.y = Math.max(z.y, Math.min(z.y + z.h, y));
+        } else if (d.mode === "echelle") {
+          o.echelle = Math.max(0.08, Math.min(8, d.e0 * Math.hypot(p.x - o.x, p.y - o.y) / (d.d0 || 1)));
+        } else if (d.mode === "rot") {
           let ang = Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90;
-          for (const snap of [0, 90, 180, -90, 270, -180]) if (Math.abs(ang - snap) < 4) ang = snap;
-          o.rot = Math.round(((ang + 540) % 360) - 180);
+          ang = ((ang + 540) % 360) - 180;
+          for (const snap of [0, 90, 180, -90, -180]) if (Math.abs(ang - snap) < 5) ang = snap;
+          o.rot = Math.round(ang);
         }
         this.rendre();
+        this.onChange(this, true);
       });
-      const fin = () => { if (this._drag) { this._drag = null; this.changer(); } };
+      const fin = e => {
+        this._pointeurs.delete(e.pointerId);
+        if (this._drag && this._pointeurs.size === 0) {
+          const bouge = this._drag.mode !== "deplacer" || this._drag.bouge;
+          this._drag = null; this.guides = { x: false, y: false };
+          if (bouge) this.changer(true); else this.rendre();
+        } else if (this._drag && this._drag.mode === "pince") {
+          // Retour à un doigt : on reprend le déplacement
+          const [p] = [...this._pointeurs.values()], o = this._drag.o;
+          this._drag = { mode: "deplacer", o, dx: p.x - o.x, dy: p.y - o.y, bouge: true };
+        }
+      };
       cv.addEventListener("pointerup", fin);
       cv.addEventListener("pointercancel", fin);
-      window.addEventListener("keydown", e => {
-        if (!this.selectionne || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-        const o = this.selectionne, pas = e.shiftKey ? 10 : 2;
+      cv.addEventListener("wheel", e => {
+        const o = this.selectionne; if (!o) return;
+        e.preventDefault();
+        o.echelle = Math.max(0.08, Math.min(8, o.echelle * (e.deltaY < 0 ? 1.06 : 0.94)));
+        this.changer();
+      }, { passive: false });
+      this._clavier = e => {
+        if (!document.body.contains(cv)) return window.removeEventListener("keydown", this._clavier);
+        if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? this.retablir() : this.annuler(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); this.retablir(); return; }
+        const o = this.selectionne; if (!o) return;
+        const pas = e.shiftKey ? 10 : 2;
         if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); this.supprimer(); }
         else if (e.key.startsWith("Arrow")) {
           e.preventDefault();
-          if (e.key === "ArrowLeft") o.x -= pas; if (e.key === "ArrowRight") o.x += pas;
-          if (e.key === "ArrowUp") o.y -= pas; if (e.key === "ArrowDown") o.y += pas;
+          if (e.key === "ArrowLeft") o.x -= pas;
+          if (e.key === "ArrowRight") o.x += pas;
+          if (e.key === "ArrowUp") o.y -= pas;
+          if (e.key === "ArrowDown") o.y += pas;
           this.changer();
-        }
-      });
-    }
-    _recadrer(o) {
-      const z = this.produit.vues[this.vue].zone;
-      o.x = Math.max(z.x, Math.min(z.x + z.w, o.x));
-      o.y = Math.max(z.y, Math.min(z.y + z.h, o.y));
+        } else if (e.key === "Escape") { this.selection = null; this.rendre(); this.onChange(this); }
+      };
+      window.addEventListener("keydown", this._clavier);
     }
     _recadrerTout() {
       Object.keys(this.objets).forEach(v => {
@@ -299,23 +460,21 @@
         });
       });
     }
-    _lum(hex) {
-      const n = parseInt(hex.slice(1), 16);
-      return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-    }
 
-    // Aperçu image (sans les repères) pour le panier / la commande
+    // ---------- Exports ----------
     apercu(vue = this.vue, taille = 320, format = "image/jpeg") {
-      const off = document.createElement("canvas"); off.width = W; off.height = H;
-      const c = off.getContext("2d"); c.fillStyle = "#f4f1ea"; c.fillRect(0, 0, W, H);
-      this.rendre(c, vue, false);
+      const off = document.createElement("canvas"); off.width = W * 2; off.height = H * 2;
+      const c = off.getContext("2d");
+      this.rendre(c, vue, false, 2);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-over";
+      c.fillStyle = "#f2efe8"; c.fillRect(0, 0, off.width, off.height);
       const out = document.createElement("canvas");
       out.width = taille; out.height = Math.round(taille * H / W);
-      out.getContext("2d").drawImage(off, 0, 0, out.width, out.height);
-      return out.toDataURL(format, 0.82);
+      const oc = out.getContext("2d"); oc.imageSmoothingQuality = "high";
+      oc.drawImage(off, 0, 0, out.width, out.height);
+      return out.toDataURL(format, 0.85);
     }
-    // Fichier d'impression haute définition (fond transparent, zone seule)
-    fichierImpression(vue, facteur = 4) {
+    fichierImpression(vue, facteur = 6) {
       const z = this.produit.vues[vue].zone;
       const c = document.createElement("canvas"); c.width = z.w * facteur; c.height = z.h * facteur;
       const ctx = c.getContext("2d"); ctx.scale(facteur, facteur); ctx.translate(-z.x, -z.y);
@@ -324,6 +483,36 @@
     }
   }
 
+  // ---------- Outils ----------
+  function lum(hex) {
+    const n = parseInt(String(hex).slice(1), 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  }
+  const policesChargees = {};
+  function chargerPolice(nom) {
+    if (!nom || !document.fonts || !document.fonts.load) return Promise.resolve();
+    if (!policesChargees[nom]) policesChargees[nom] = document.fonts.load(`48px "${nom}"`).catch(() => {});
+    return policesChargees[nom];
+  }
+  // Rend transparent le fond clair d'une image (logos sur fond blanc)
+  function retirerFond(src, seuil = 236) {
+    return precharger(src).then(img => {
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const m = Math.min(px[i], px[i + 1], px[i + 2]);
+        if (m >= seuil) px[i + 3] = 0;
+        else if (m > seuil - 30) px[i + 3] = Math.round(px[i + 3] * (seuil - m) / 30); // bord adouci
+      }
+      ctx.putImageData(d, 0, 0);
+      return c.toDataURL("image/png");
+    });
+  }
+
   Editeur.precharger = precharger;
+  Editeur.chargerPolice = chargerPolice;
+  Editeur.retirerFond = retirerFond;
+  Editeur.lum = lum;
   window.SamaEditeur = Editeur;
 })();

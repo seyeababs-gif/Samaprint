@@ -1,0 +1,47 @@
+// Icônes SVG (trait 1.8, 24 x 24)
+(function () {
+  const p = {
+    tshirt: '<path d="M8 3 4 5.5 2.5 10l3 1.2L6 9.5V21h12V9.5l.5 1.7 3-1.2L20 5.5 16 3a4 4 0 0 1-8 0Z"/>',
+    texte: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    designs: '<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7Z"/>',
+    photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    tailles: '<path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/>',
+    annuler: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    retablir: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+    oeil: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    corbeille: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    centrerX: '<path d="M12 3v18M7 8h10v8H7z"/>',
+    centrerY: '<path d="M3 12h18M8 7h8v10H8z"/>',
+    avant: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    arriere: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    miroir: '<path d="M12 3v18M8 7 3 12l5 5V7ZM16 7l5 5-5 5V7Z"/>',
+    panier: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="17" cy="20.5" r="1"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    accueil: '<path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+    grille: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    pinceau: '<path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8 8.2 13Z"/><path d="M8 14c-2 0-4 1.5-4 4 0 1.5-1 2-2 2 1 1.5 3 2 5 2 3 0 5-2 5-4.5"/>',
+    fermer: '<path d="M6 6l12 12M18 6 6 18"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    camion: '<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    bouclier: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+    telephone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+    loupe: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    gomme: '<path d="m7 21-4-4L14 6l7 7-8 8Z"/><path d="M7 21h14M9 11l7 7"/>',
+    arc: '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M8 16V9M12 16V8M16 16V9" opacity=".5"/>',
+    usine: '<path d="M3 21V10l6 4V10l6 4V6h6v15Z"/><path d="M7 18h2M12 18h2M17 18h2"/>',
+    coeur: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z"/>',
+    bebe: '<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10.5 11.5a2 2 0 0 0 3 0M6 21a6 6 0 0 1 12 0"/>',
+    mallette: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+    ballon: '<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10Z"/>',
+    lune: '<path d="M20 15A8 8 0 1 1 10 4a7 7 0 0 0 10 11Z"/>',
+    groupe: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a4.5 4.5 0 0 1 7-3.7"/>',
+    whatsapp: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2Z"/>',
+    fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    moins: '<path d="M5 12h14"/>',
+    etoile: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>'
+  };
+  window.ico = (nom, cls = "") =>
+    `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[nom] || ""}</svg>`;
+})();

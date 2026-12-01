@@ -2,7 +2,7 @@
 (function () {
   const COULEURS_TEXTILE = [
     { nom: "Blanc", hex: "#ffffff" },
-    { nom: "Noir", hex: "#1b1b1b" },
+    { nom: "Noir", hex: "#141414" },
     { nom: "Vert Sénégal", hex: "#00853F" },
     { nom: "Jaune soleil", hex: "#FDEF42" },
     { nom: "Rouge", hex: "#E31B23" },
@@ -72,7 +72,7 @@
       vues: {
         front: { label: "Devant", zone: { x: 170, y: 170, w: 160, h: 110 },
           dessiner(ctx, c) {
-            corps(ctx, "M90 330 Q86 112 250 104 Q414 112 410 330 Z", c);
+            corps(ctx, "M90 330 Q86 112 250 104 Q414 112 410 330 Z", c, false);
             trait(ctx, "M250 104 L250 330 M170 120 Q150 220 160 330 M330 120 Q350 220 340 330", c);
             remplir(ctx, "M60 330 Q250 296 440 330 Q452 404 250 418 Q48 404 60 330 Z", ombre(c, -0.08), c);
             cercle(ctx, 250, 108, 9, ombre(c, -0.15));
@@ -82,19 +82,19 @@
     {
       id: "tote", nom: "Tote bag", categorie: "Accessoires", prix: 3500,
       description: "Toile de coton épaisse, anses longues. Le sac réutilisable pour le marché.",
-      couleurs: [{ nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#1b1b1b" }, { nom: "Blanc", hex: "#ffffff" }, { nom: "Vert Sénégal", hex: "#00853F" }],
+      couleurs: [{ nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Blanc", hex: "#ffffff" }, { nom: "Vert Sénégal", hex: "#00853F" }],
       tailles: ["Unique"],
       vues: {
         front: { label: "Face A", zone: { x: 130, y: 230, w: 240, h: 260 },
-          dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c); } },
+          dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } },
         back: { label: "Face B", zone: { x: 130, y: 230, w: 240, h: 260 },
-          dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c); } }
+          dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } }
       }
     },
     {
       id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 3000,
       description: "330 ml, compatible lave-vaisselle. Pour ton café Touba du matin.",
-      couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#1b1b1b" }],
+      couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }],
       tailles: ["330 ml"],
       vues: {
         front: { label: "Face", zone: { x: 150, y: 190, w: 200, h: 230 },
@@ -104,7 +104,7 @@
             ctx.lineWidth = 2; ctx.strokeStyle = "rgba(0,0,0,.25)";
             ctx.beginPath(); ctx.ellipse(392, 320, 79, 107, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
             ctx.restore();
-            corps(ctx, "M118 150 L382 150 L376 470 Q374 506 338 506 L162 506 Q126 506 124 470 Z", c);
+            corps(ctx, "M118 150 L382 150 L376 470 Q374 506 338 506 L162 506 Q126 506 124 470 Z", c, false);
             remplir(ctx, "M118 150 Q250 176 382 150 Q250 128 118 150 Z", ombre(c, -0.2), c);
           } }
       }
@@ -112,7 +112,7 @@
   ];
 
   // ---------- Helpers de dessin ----------
-  function corps(ctx, d, couleur) {
+  function corps(ctx, d, couleur, plis = true) {
     const p = new Path2D(d);
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
@@ -123,6 +123,22 @@
     g.addColorStop(0, "rgba(0,0,0,.10)"); g.addColorStop(0.25, "rgba(255,255,255,.06)");
     g.addColorStop(0.75, "rgba(255,255,255,.03)"); g.addColorStop(1, "rgba(0,0,0,.12)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, 500, 560);
+    // Volume : lumière douce sur la poitrine, ombre en bas
+    const r = ctx.createRadialGradient(230, 210, 10, 250, 260, 300);
+    r.addColorStop(0, "rgba(255,255,255,.10)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = r; ctx.fillRect(0, 0, 500, 560);
+    const b = ctx.createLinearGradient(0, 380, 0, 560);
+    b.addColorStop(0, "rgba(0,0,0,0)"); b.addColorStop(1, "rgba(0,0,0,.07)");
+    ctx.fillStyle = b; ctx.fillRect(0, 0, 500, 560);
+    // Plis légers du tissu
+    if (plis) {
+    ctx.globalCompositeOperation = "multiply";
+    ctx.strokeStyle = "rgba(0,0,0,.035)"; ctx.lineCap = "round";
+    [[112, 196, 150, 268, 18], [388, 196, 350, 268, 18], [140, 500, 200, 470, 22], [360, 500, 300, 470, 22]].forEach(([x1, y1, x2, y2, l]) => {
+      ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2 + 8, (y1 + y2) / 2, x2, y2); ctx.stroke();
+    });
+    ctx.globalCompositeOperation = "source-over";
+    }
     ctx.restore();
     ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = contour(couleur); ctx.stroke(p); ctx.restore();
   }

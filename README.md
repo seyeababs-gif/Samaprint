@@ -6,10 +6,11 @@ Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le mo
 
 | Côté client | Côté gestion |
 |---|---|
-| Éditeur visuel en direct (devant / dos), souris et tactile | Tableau de bord `/admin` protégé par mot de passe |
-| Texte : 10 polices, couleurs, contour, gras / italique | Liste des commandes, changement de statut |
-| Import de photo ou logo (redimensionné automatiquement) | Téléchargement des **fichiers d'impression PNG haute définition** par face |
-| 12 designs originaux (Lions, baobab, wax, Dakar 221, Tabaski…) | Demandes de devis et designs proposés par les créateurs |
+| Atelier mobile-first : barre d'outils en bas, panneaux glissants, zoom automatique sur la zone d'impression | Tableau de bord `/admin` protégé par mot de passe |
+| Texte : 16 polices, **texte en arc**, espacement, contour, modèles prêts (mariage, baptême, équipe…) | Liste des commandes, changement de statut |
+| Photo ou logo : **retrait du fond blanc**, indicateur de qualité d'impression et taille en cm | Téléchargement des **fichiers d'impression PNG haute définition** par face |
+| Gestes tactiles (pincer pour zoomer/tourner), guides d'alignement, annuler / rétablir, miroir |
+| Rendu réaliste (volume et plis du tissu sur l'impression) · 12 designs originaux | Demandes de devis et designs proposés par les créateurs |
 | 6 produits : t-shirt, polo, sweat, casquette, tote bag, mug | Lien WhatsApp direct vers chaque client |
 | Prix en FCFA, remises volume automatiques (-10 % à -25 %) | |
 | Livraison par zone (Dakar, banlieue, Thiès/Mbour, régions, retrait) | |
