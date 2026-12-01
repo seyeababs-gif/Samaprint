@@ -1,0 +1,12 @@
+{
+  "name": "samaprint",
+  "version": "1.0.0",
+  "description": "Plateforme de textiles personnalisés pour le Sénégal (print-on-demand)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "ADMIN_TOKEN=admin node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SamaPrint — Administration</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
+    .stats div { background: #fff; border-radius: 14px; padding: 1rem; box-shadow: var(--ombre); }
+    .stats b { display: block; font-size: 1.5rem; color: var(--vert); }
+    .stats span { font-size: .82rem; color: var(--doux); }
+    .cmd { background: #fff; border-radius: 16px; box-shadow: var(--ombre); padding: 1.1rem; margin-bottom: 1rem; }
+    .cmd-tete { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; }
+    .cmd-tete select { width: auto !important; }
+    .cmd-lignes { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .8rem; }
+    .cmd-ligne { display: flex; gap: .6rem; background: #faf8f3; border-radius: 12px; padding: .6rem; font-size: .86rem; }
+    .cmd-ligne img { width: 78px; border-radius: 8px; }
+    .meta { color: var(--doux); font-size: .88rem; }
+    .connexion { max-width: 380px; margin: 4rem auto; text-align: center; display: flex; flex-direction: column; gap: .8rem; }
+    @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="entete"><a class="logo" href="index.html"><span class="logo-s">S</span>Sama<b>Print</b></a><span class="meta" style="margin-left:auto">Administration</span></header>
+  <main class="admin" id="admin"></main>
+  <div id="toasts"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/designs.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/editor.js"></script>
+  <script>
+  (function () {
+    const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
+    const el = document.getElementById("admin");
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
+    let token = ""; try { token = sessionStorage.getItem("sama_admin") || ""; } catch {}
+    let onglet = "commandes", donnees = [];
+
+    function connexion(msg) {
+      el.innerHTML = `<form class="connexion" id="f"><h1>Espace admin</h1>${msg ? `<p class="danger">${esc(msg)}</p>` : ""}
+        <input type="password" name="t" placeholder="Mot de passe (ADMIN_TOKEN)" required><button class="btn btn-primaire">Entrer</button>
+        <p class="aide">Sans serveur, l'admin affiche les commandes enregistrées dans ce navigateur.</p></form>`;
+      document.getElementById("f").onsubmit = e => { e.preventDefault(); token = e.target.t.value; try { sessionStorage.setItem("sama_admin", token); } catch {} charger(); };
+    }
+
+    async function charger() {
+      try {
+        const [cmds, devis, designs] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token)]);
+        donnees = { commandes: cmds, devis, designs };
+        rendre();
+      } catch (e) { connexion(e.status === 401 ? "Mot de passe incorrect" : e.message); }
+    }
+
+    function rendre() {
+      const c = donnees.commandes;
+      const ca = c.filter(x => x.statut !== "Annulée").reduce((s, x) => s + (x.totaux?.total || 0), 0);
+      el.innerHTML = `<h1>Tableau de bord</h1>
+        <div class="stats"><div><b>${c.length}</b><span>Commandes</span></div><div><b>${fcfa(ca)}</b><span>Chiffre d'affaires</span></div>
+        <div><b>${c.filter(x => x.statut === "En attente de paiement").length}</b><span>En attente de paiement</span></div><div><b>${donnees.devis.length}</b><span>Demandes de devis</span></div></div>
+        <div class="filtres">${["commandes", "devis", "designs"].map(o => `<button class="chip ${o === onglet ? "on" : ""}" data-o="${o}">${{ commandes: "Commandes", devis: "Devis", designs: "Designs créateurs" }[o]}</button>`).join("")}
+        <button class="chip" data-o="rafraichir">↻ Actualiser</button></div>
+        <div id="liste"></div>`;
+      const l = document.getElementById("liste");
+      if (onglet === "commandes") l.innerHTML = c.map(x => `
+        <article class="cmd"><div class="cmd-tete"><div><b class="code">${esc(x.id)}</b> <span class="meta">${new Date(x.date).toLocaleString("fr-FR")}</span></div>
+          <select data-statut="${esc(x.id)}">${STATUTS.map(s => `<option ${s === x.statut ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+          <p><b>${esc(x.client.nom)}</b> · <a href="https://wa.me/${esc(String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)/, "221"))}" target="_blank" rel="noopener">${esc(x.client.telephone)}</a> ${x.client.email ? "· " + esc(x.client.email) : ""}<br>
+          <span class="meta">${esc(x.livraison.zone)} — ${esc(x.livraison.adresse)} ${x.livraison.note ? "· « " + esc(x.livraison.note) + " »" : ""}</span><br>
+          <span class="meta">Paiement : ${esc(window.SAMA_CONFIG.paiement[x.paiement]?.label || x.paiement)} · Total <b>${fcfa(x.totaux?.total || 0)}</b></span></p>
+          <div class="cmd-lignes">${x.lignes.map((li, i) => `<div class="cmd-ligne">${Object.values(li.apercus || {}).map(s => `<img src="${s}" alt="">`).join("")}
+            <div><b>${esc(li.nom)}</b><br>${esc(li.couleurNom)}<br>${Object.entries(li.tailles).map(([k, n]) => `${esc(k)}×${n}`).join(", ")}<br>
+            ${li.design ? `<button class="lien" data-fichiers="${esc(x.id)}|${i}">⬇ Fichiers d'impression</button>` : ""}</div></div>`).join("")}</div>
+        </article>`).join("") || `<p class="vide">Aucune commande pour le moment.</p>`;
+      if (onglet === "devis") l.innerHTML = donnees.devis.map(d => `<article class="cmd"><div class="cmd-tete"><b class="code">${esc(d.id)}</b><span class="meta">${new Date(d.date).toLocaleString("fr-FR")}</span></div>
+        <p><b>${esc(d.organisation)}</b> · ${esc(d.telephone)} · ${esc(d.type)} ${d.date ? "" : ""}</p><p class="meta">${esc(d.details)}</p>
+        <p class="meta">Simulation : ${esc(d.simulation?.produit)} × ${esc(d.simulation?.quantite)} (${esc(d.simulation?.faces)} face·s)</p></article>`).join("") || `<p class="vide">Aucune demande.</p>`;
+      if (onglet === "designs") l.innerHTML = donnees.designs.map(d => `<article class="cmd"><div class="cmd-tete"><b class="code">${esc(d.id)}</b><span class="meta">${esc(d.statut)}</span></div>
+        <div class="cmd-ligne">${d.image ? `<img src="${esc(d.image)}" alt="" style="width:120px;background:#eee">` : ""}<div><b>${esc(d.titre)}</b> par ${esc(d.artiste)}<br>${esc(d.telephone)} · ${fcfa(d.prix)}<br><span class="meta">${esc(d.tags)}</span></div></div></article>`).join("") || `<p class="vide">Aucun design proposé.</p>`;
+    }
+
+    el.addEventListener("click", async e => {
+      const o = e.target.closest("[data-o]");
+      if (o) { if (o.dataset.o === "rafraichir") return charger(); onglet = o.dataset.o; return rendre(); }
+      const f = e.target.closest("[data-fichiers]");
+      if (f) {
+        const [id, i] = f.dataset.fichiers.split("|");
+        const li = donnees.commandes.find(x => x.id === id).lignes[+i];
+        const p = window.SAMA_PRODUITS.find(x => x.id === li.produitId);
+        const ed = new window.SamaEditeur(document.createElement("canvas"), { produit: p, couleur: li.couleur });
+        await ed.importer(li.design);
+        ed.facesPersonnalisees().forEach(v => {
+          const a = document.createElement("a");
+          a.href = ed.fichierImpression(v, 6); a.download = `${id}-${li.produitId}-${v}.png`; a.click();
+        });
+      }
+    });
+    el.addEventListener("change", async e => {
+      const s = e.target.closest("[data-statut]"); if (!s) return;
+      try { await Commandes.statut(s.dataset.statut, s.value, token); const c = donnees.commandes.find(x => x.id === s.dataset.statut); c.statut = s.value; rendre(); }
+      catch (err) { alert(err.message); }
+    });
+
+    charger();
+  })();
+  </script>
+</body>
+</html>
