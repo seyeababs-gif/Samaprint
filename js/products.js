@@ -129,6 +129,18 @@
       vues: { front: { label: "Face", zone: { x: 95, y: 125, w: 310, h: 310 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
     },
     {
+      id: "coque", nom: "Coque de téléphone", categorie: "Accessoires", prix: 3000,
+      description: "Coque rigide brillante, impression haute définition. iPhone, Samsung, Tecno, Infinix, Redmi, Itel.",
+      couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }, { nom: "Vert Sénégal", hex: "#00853F" }, { nom: "Rouge", hex: "#E31B23" }, { nom: "Bleu nuit", hex: "#1f2a44" }, { nom: "Rose", hex: "#f4b6c8" }, { nom: "Sable", hex: "#e6d5b3" }],
+      libelleTaille: "Modèle",
+      tailles: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 14", "iPhone 15", "iPhone 16", "Samsung A05", "Samsung A15", "Samsung A25", "Samsung A35", "Samsung S24", "Tecno Spark 20", "Tecno Camon 30", "Infinix Hot 40", "Infinix Note 40", "Redmi Note 13", "Itel A70", "Autre modèle"],
+      vues: { front: { label: "Dos", zone: { x: 140, y: 162, w: 220, h: 356 },
+        dessiner(ctx, c) {
+          corps(ctx, "M 172 28 L 328 28 Q 372 28 372 72 L 372 488 Q 372 532 328 532 L 172 532 Q 128 532 128 488 L 128 72 Q 128 28 172 28 Z", c, false);
+          remplir(ctx, "M 174 46 L 224 46 Q 252 46 252 74 L 252 124 Q 252 152 224 152 L 174 152 Q 146 152 146 124 L 146 74 Q 146 46 174 46 Z", "#1b1b1b", "#1b1b1b");
+        } } }
+    },
+    {
       id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 2500,
       description: "330 ml, compatible lave-vaisselle. Pour ton café Touba du matin.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }],

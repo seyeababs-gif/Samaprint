@@ -379,7 +379,7 @@
             </div>
 
             <div class="volet recap" data-volet="tailles">
-              <h3 class="volet-titre">Tailles et quantités</h3>
+              <h3 class="volet-titre" id="titre-tailles">Tailles et quantités</h3>
               <div class="tailles" id="tailles"></div>
               <div class="detail-prix" id="detail-prix"></div>
               <div class="ligne-prix"><span>Prix unitaire</span><b id="prix-unitaire"></b></div>
@@ -459,6 +459,7 @@
       $("#nom-couleur").textContent = c ? c.nom : "";
     }
     function majTailles() {
+      if ($("#titre-tailles")) $("#titre-tailles").textContent = ed.produit.libelleTaille ? ed.produit.libelleTaille + " et quantité" : "Tailles et quantités";
       $("#tailles").innerHTML = ed.produit.tailles.map(t => `
         <div class="taille ${tailles[t] ? "on" : ""}"><span>${esc(t)}</span>
           <div class="compteur"><button data-moins="${esc(t)}" aria-label="Moins ${esc(t)}">${ico("moins")}</button>

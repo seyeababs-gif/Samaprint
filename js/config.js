@@ -42,5 +42,5 @@ window.SAMA_CONFIG = {
     designs: ["pr-fanal", "ev-joyeux-anniv", "ev-birthday-squad", "sg-neon-teranga", "pr-dakar-night", "ev-dirty-thirty", "ev-team-mariee", "pr-sama-noppie"]
   },
   // Badges sur les produits de l'accueil
-  badgesProduits: { tshirt: "Le plus vendu", hoodie: "Idéal en ce moment", polo: "Top entreprises", "tshirt-femme": "Coupe ajustée" }
+  badgesProduits: { tshirt: "Le plus vendu", hoodie: "Idéal en ce moment", polo: "Top entreprises", "tshirt-femme": "Coupe ajustée", coque: "Nouveau" }
 };

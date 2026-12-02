@@ -416,6 +416,34 @@ def coussin():
     l = eclairer(m, h, None, toile(), 0.03, bord=30)
     sauver("coussin-front", m, l)
 
+def rect_arrondi(x0, y0, x1, y1, r):
+    return (f"M {x0 + r} {y0} L {x1 - r} {y0} Q {x1} {y0} {x1} {y0 + r} L {x1} {y1 - r} Q {x1} {y1} {x1 - r} {y1} "
+            f"L {x0 + r} {y1} Q {x0} {y1} {x0} {y1 - r} L {x0} {y0 + r} Q {x0} {y0} {x0 + r} {y0} Z")
+
+def coque():
+    """Coque de téléphone vue de dos : coque recolorable, bloc photo sombre, reflet brillant."""
+    m = masque(rect_arrondi(128, 28, 372, 532, 44))
+    module = masque(rect_arrondi(146, 46, 252, 152, 28))
+    lentilles = masque(ellipses=[(176, 76, 19, 19), (222, 76, 19, 19), (176, 122, 19, 19)])
+    flash = masque(ellipses=[(222, 122, 8, 8)])
+    # Relief : rebord arrondi de la coque + bloc photo en saillie
+    dist = ndimage.distance_transform_edt(m > 0.5) / S
+    h = np.clip(dist / 9, 0, 1) ** 0.6 * 14 + flou(module, 2) * 6
+    l = eclairer(m, h, None, None, 0, relief=1.2, bord=10)
+    # Bloc photo : noir laqué (indépendant de la couleur), lentilles avec reflets
+    l = np.where(module > 0.5, 0.16 + 0.10 * flou(module, 3), l)
+    yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32) / S
+    for (cx, cy) in [(176, 76), (222, 76), (176, 122)]:
+        r = np.hypot(xx - cx, yy - cy)
+        anneau = np.exp(-((r - 16) / 2.2) ** 2) * 0.55
+        reflet = np.exp(-(((xx - cx + 6) / 4) ** 2 + ((yy - cy + 6) / 4) ** 2)) * 0.9
+        l = np.where(r < 19, 0.05 + anneau + reflet, l)
+    l = l + flash * 0.9
+    # Reflet brillant en diagonale (vernis de la coque)
+    diag = (xx * 0.55 + yy) / 560
+    l = l + m * (1 - module) * (np.exp(-((diag - 0.42) / 0.05) ** 2) * 0.18 + np.exp(-((diag - 0.55) / 0.02) ** 2) * 0.10)
+    sauver("coque-front", m, l)
+
 if __name__ == "__main__":
     print("Génération des mockups…")
     taches = {"tshirt-front": lambda: tshirt("front"), "tshirt-back": lambda: tshirt("back"),
@@ -426,6 +454,6 @@ if __name__ == "__main__":
               "tshirt-femme-front": lambda: tshirt_femme("front"), "tshirt-femme-back": lambda: tshirt_femme("back"),
               "manches-longues-front": lambda: manches_longues("front"), "manches-longues-back": lambda: manches_longues("back"),
               "debardeur-front": lambda: debardeur("front"), "debardeur-back": lambda: debardeur("back"),
-              "coussin-front": coussin}
+              "coussin-front": coussin, "coque-front": coque}
     for nom in (sys.argv[1:] or taches): taches[nom]()
     print("Terminé.")

@@ -18,7 +18,8 @@
     const pl = { mode: "centre", decalage: 0, taille: 1, face: "front" };
     const maillot = { nom: "", numero: "" };
     const avecMaillot = () => !!(p.vues.back && (maillot.nom || maillot.numero));
-    const PLACEMENTS = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format"]];
+    const PLACEMENTS_TEXTILE = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format"]];
+    const PLACEMENTS_OBJET = [["centre", "Centré"], ["grand", "Pleine surface"]];
     const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0) + (avecMaillot() ? CFG.prixImpressionFace : 0);
     const createurLien = d.boutique ? `<a href="#/boutique/${esc(d.boutique)}">${esc(d.createur)}</a>` : esc(d.createur);
     const lien = urlPage("#/design/" + d.id);
@@ -53,7 +54,7 @@
           <div class="maillot-apercu" id="m-apercu"></div>
           <p class="aide-maillot">Une équipe entière avec un nom par personne ? <a href="#/volume">Demande un devis groupé</a>, c'est moins cher.</p>
         </details>
-        <h3 class="volet-titre">Taille <button class="lien" id="guide">Guide des tailles</button></h3>
+        <h3 class="volet-titre"><span id="libelle-taille">Taille</span> <button class="lien" id="guide">Guide des tailles</button></h3>
         <div class="fiche-tailles" id="tailles"></div>
         <div class="fiche-actions">
           <button class="btn btn-primaire btn-grand" id="ajouter">${ico("panier")} Ajouter au panier</button>
@@ -110,7 +111,11 @@
     function dessiner() {
       if (!p.vues[pl.face]) pl.face = "front";
       scene.innerHTML = ""; scene.appendChild(miniature(p, couleur, d.src, pl.face, 640, pl));
-      const options = [...PLACEMENTS, ...(p.vues.back ? [["dos", p.vues.back.label || "Dos"]] : [])];
+      const textile = p.categorie === "Vêtements";
+      if (!textile && !["centre", "grand"].includes(pl.mode)) Object.assign(pl, { mode: "centre", decalage: 0, taille: 1 });
+      $("#libelle-taille").textContent = p.libelleTaille || "Taille";
+      $("#guide").hidden = !textile;
+      const options = [...(textile ? PLACEMENTS_TEXTILE : PLACEMENTS_OBJET), ...(p.vues.back ? [["dos", p.vues.back.label || "Dos"]] : [])];
       const actif = pl.face === "back" ? "dos" : pl.mode;
       $("#placement").innerHTML = options.map(([k, l]) => `<button class="chip ${k === actif ? "on" : ""}" data-place="${k}">${esc(l)}</button>`).join("");
       $("#nom-placement").textContent = (options.find(o => o[0] === actif) || options[0])[1];
