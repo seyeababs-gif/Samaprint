@@ -1,4 +1,4 @@
-// Éditeur de personnalisation SamaPrint (canvas)
+// Éditeur de personnalisation Defnice (canvas)
 // Texte (dont texte en arc), images, designs, devant/dos, annuler/rétablir,
 // gestes tactiles (glisser, pincer pour zoomer/tourner), guides d'alignement,
 // rendu réaliste du tissu et contrôle de la qualité d'impression.

@@ -1,4 +1,4 @@
-// Serveur SamaPrint pour Node.js (Hostinger « Web App » Node, VPS, ou local).
+// Serveur Defnice pour Node.js (Hostinger « Web App » Node, VPS, ou local).
 // Aucune dépendance. Même API que api/index.php (version PHP).
 //
 // Variables d'environnement (hPanel → ton application → Variables d'environnement) :
@@ -205,7 +205,7 @@ const exigerAdmin = req => { if (!ADMIN_TOKEN) erreur(401, "Admin désactivé : 
 
 async function api(req, res, route, q) {
   const parts = route.split("/").filter(Boolean), [ressource = "", id = ""] = parts, m = req.method;
-  if (!ressource) return json(res, 200, { ok: true, service: "SamaPrint API", node: process.version });
+  if (!ressource) return json(res, 200, { ok: true, service: "Defnice API", node: process.version });
 
   // ----- Commandes -----
   if (ressource === "commandes") {
@@ -222,7 +222,7 @@ async function api(req, res, route, q) {
         totaux.promo = { code: pv.code, remise: pv.remise, libelle: pv.libelle }; totaux.total -= pv.remise;
       }
       const cmd = {
-        id: nouvelId("SP"), date: new Date().toISOString(), statut: STATUTS[0],
+        id: nouvelId("DN"), date: new Date().toISOString(), statut: STATUTS[0],
         client: { nom: txt(cli.nom, 120), telephone: txt(cli.telephone, 30), email: txt(cli.email, 120) },
         livraison: { zoneId, zone: txt(liv.zone, 120), adresse: txt(liv.adresse, 300), note: txt(liv.note, 500), prix: totaux.livraison },
         paiement: c.paiement, lignes, totaux
@@ -291,7 +291,7 @@ async function api(req, res, route, q) {
     if (m === "POST" && !id) {
       const d = await corps(req);
       if (!/^data:image\/(png|jpeg|webp);base64,/.test(d.image || "") || d.image.length > 12 * 1024 * 1024) erreur(400, "Image invalide (PNG, JPG ou WEBP, 9 Mo max)");
-      const p = { id: nouvelId("DG"), date: new Date().toISOString(), nom: txt(d.nom, 60) || "Design", createur: txt(d.createur, 60) || "SamaPrint",
+      const p = { id: nouvelId("DG"), date: new Date().toISOString(), nom: txt(d.nom, 60) || "Design", createur: txt(d.createur, 60) || "Defnice",
         prix: Math.max(0, Math.min(20000, parseInt(d.prix) || 0)), tags: (Array.isArray(d.tags) ? d.tags : []).slice(0, 6).map(t => txt(t, 24)).filter(Boolean),
         image: d.image, createurId: txt(d.createurId, 20) };
       ecrire(f("publies", p.id + ".json"), p);
@@ -465,7 +465,7 @@ function statique(req, res, chemin) {
       // Image de partage WhatsApp/Facebook : les robots exigent une adresse absolue
       const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
       const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0] === "http" ? "http" : "https";
-      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="${proto}://${hote}/">`));
+      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage-defnice"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="${proto}://${hote}/">`));
     }
     const ext = path.extname(fichier);
     res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
@@ -484,4 +484,4 @@ http.createServer(async (req, res) => {
     if (e instanceof ErreurHttp) return json(res, e.code, { erreur: e.message });
     console.error(e); json(res, 500, { erreur: "Erreur serveur" });
   }
-}).listen(PORT, () => console.log(`✅ SamaPrint en ligne sur le port ${PORT} (admin : /admin.html)`));
+}).listen(PORT, () => console.log(`✅ Defnice en ligne sur le port ${PORT} (admin : /admin.html)`));

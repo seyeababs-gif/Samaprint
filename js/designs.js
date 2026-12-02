@@ -16,7 +16,7 @@
   const designs = [
 
     // ---------- Pack « Streetwear Sénégal » ----------
-    { id: "sunugaal", nom: "Sunu Gaal", createur: "SamaPrint Studio", prix: 1500, tags: ["Sport", "Sénégal", "Streetwear"],
+    { id: "sunugaal", nom: "Sunu Gaal", createur: "Defnice Studio", prix: 1500, tags: ["Sport", "Sénégal", "Streetwear"],
       svg: svg(`<defs><clipPath id="c"><circle cx="200" cy="170" r="130"/></clipPath><path id="a" d="M70 170 A130 130 0 0 1 330 170"/></defs>
         <g clip-path="url(#c)"><rect x="60" y="30" width="280" height="300" fill="#ffd23f"/>
         ${[0,1,2,3,4].map(i => `<rect x="60" y="${170 + i * 22}" width="280" height="${10 + i * 2}" fill="#e4312b"/>`).join("")}
@@ -27,7 +27,7 @@
         <circle cx="200" cy="170" r="130" fill="none" stroke="#141414" stroke-width="8"/>
         <text font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="34" fill="#141414" letter-spacing="6"><textPath href="#a" startOffset="50%" text-anchor="middle">SUNU GAAL</textPath></text>
         <text x="200" y="352" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="44" fill="#141414">ALLEZ LES LIONS</text>`) },
-    { id: "varsity221", nom: "Dakar 221 Varsity", createur: "SamaPrint Studio", prix: 1500, tags: ["Ville", "Typo", "Streetwear"],
+    { id: "varsity221", nom: "Dakar 221 Varsity", createur: "Defnice Studio", prix: 1500, tags: ["Ville", "Typo", "Streetwear"],
       svg: svg(`<defs><path id="a" d="M60 170 Q200 70 340 170"/></defs>
         <text font-family="Georgia, serif" font-weight="900" font-size="64" fill="#0a5c36" stroke="#ffd23f" stroke-width="3" paint-order="stroke" letter-spacing="4"><textPath href="#a" startOffset="50%" text-anchor="middle">DAKAR</textPath></text>
         <text x="200" y="300" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="150" fill="#ffd23f" stroke="#0a5c36" stroke-width="10" paint-order="stroke">221</text>
@@ -41,7 +41,7 @@
         <path d="M150 290 L156 214 Q132 186 98 178 L100 170 Q140 178 160 204 L162 160 Q148 132 126 118 L132 112 Q156 130 170 152 Q184 124 210 112 L214 120 Q190 136 180 164 L184 204 Q204 178 246 170 L248 178 Q212 190 192 222 L196 290 Z" fill="#141414"/></g>
         <text x="200" y="340" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="56" fill="#141414" letter-spacing="3">TERANGA</text>
         <text x="200" y="372" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="20" fill="#e4312b">pays de l'hospitalité</text>`) },
-    { id: "made-in-sn", nom: "Made in Sénégal", createur: "SamaPrint Studio", prix: 1000, tags: ["Sénégal", "Badge"],
+    { id: "made-in-sn", nom: "Made in Sénégal", createur: "Defnice Studio", prix: 1000, tags: ["Sénégal", "Badge"],
       svg: svg(`<defs><path id="h" d="M80 200 A120 120 0 0 1 320 200"/><path id="b" d="M70 200 A130 130 0 0 0 330 200"/></defs>
         <circle cx="200" cy="200" r="168" fill="#141414"/><circle cx="200" cy="200" r="156" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="2 8"/>
         <circle cx="200" cy="200" r="96" fill="#fff"/>
@@ -85,9 +85,9 @@
           <polygon points="186,232 214,232 200,252" fill="#141414"/><path d="M200 252 L200 270 M200 270 L184 280 M200 270 L216 280" stroke="#141414" stroke-width="4" fill="none" stroke-linecap="round"/>`;
         return g + `<text x="200" y="388" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="40" fill="#141414" letter-spacing="10">GAÏNDÉ</text>`;
       })()) },
-    { id: "drapeau", nom: "Drapeau du Sénégal", createur: "SamaPrint", prix: 0, tags: ["Sénégal", "Sport"],
+    { id: "drapeau", nom: "Drapeau du Sénégal", createur: "Defnice", prix: 0, tags: ["Sénégal", "Sport"],
       svg: svg(`<rect x="20" y="80" width="120" height="240" fill="#00853F"/><rect x="140" y="80" width="120" height="240" fill="#FDEF42"/><rect x="260" y="80" width="120" height="240" fill="#E31B23"/><polygon points="${etoile(200, 200, 46, 18)}" fill="#00853F"/>`) },
-    { id: "lions", nom: "Allez les Lions", createur: "SamaPrint", prix: 0, tags: ["Sport", "Sénégal"],
+    { id: "lions", nom: "Allez les Lions", createur: "Defnice", prix: 0, tags: ["Sport", "Sénégal"],
       svg: svg(`<polygon points="${etoile(200, 175, 140, 105, 14)}" fill="#c97a1e"/><circle cx="200" cy="175" r="92" fill="#f2b234"/><circle cx="168" cy="160" r="10" fill="#222"/><circle cx="232" cy="160" r="10" fill="#222"/><polygon points="184,190 216,190 200,212" fill="#5a2d0c"/><path d="M200 212 Q186 232 170 226 M200 212 Q214 232 230 226" stroke="#5a2d0c" stroke-width="5" fill="none" stroke-linecap="round"/><text x="200" y="372" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="48" fill="#00853F">GAÏNDÉ</text>`) },
     { id: "baobab", nom: "Baobab au coucher du soleil", createur: "Awa D.", prix: 1000, tags: ["Nature"],
       svg: svg(`<circle cx="200" cy="200" r="170" fill="#f7a21b"/><circle cx="200" cy="200" r="120" fill="#fbc531"/><rect x="30" y="300" width="340" height="12" rx="6" fill="#3b2412"/><path d="M178 304 L186 236 Q152 196 104 184 L108 172 Q160 184 188 220 L192 166 Q172 128 142 110 L150 101 Q182 124 202 158 Q222 118 258 102 L264 111 Q228 132 214 168 L218 222 Q248 186 300 176 L304 188 Q256 202 226 244 L230 304 Z" fill="#3b2412"/><g fill="#3b2412"><circle cx="100" cy="178" r="22"/><circle cx="140" cy="104" r="22"/><circle cx="266" cy="104" r="24"/><circle cx="306" cy="180" r="22"/><circle cx="200" cy="140" r="18"/></g>`) },

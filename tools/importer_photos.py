@@ -1,5 +1,5 @@
 """
-Convertit des photos de produits BLANCS détourés (PNG transparent) en mockups SamaPrint.
+Convertit des photos de produits BLANCS détourés (PNG transparent) en mockups Defnice.
 
   python3 tools/importer_photos.py            # tous les fichiers de photos-source/
   python3 tools/importer_photos.py tshirt-front

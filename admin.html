@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SamaPrint — Administration</title>
+  <title>Defnice — Administration</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612020935">
+  <link rel="stylesheet" href="css/style.css?v=202612021215">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -44,17 +44,17 @@
   </style>
 </head>
 <body>
-  <header class="entete"><a class="logo" href="index.html"><span class="logo-s">S</span><span>Sama<b>Print</b></span></a><span class="meta" style="margin-left:auto">Administration</span></header>
+  <header class="entete"><a class="logo" href="index.html"><span class="logo-s">D</span><span>Def<b>nice</b></span></a><span class="meta" style="margin-left:auto">Administration</span></header>
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js?v=202612020935"></script>
-  <script src="js/products.js?v=202612020935"></script>
-  <script src="js/designs.js?v=202612020935"></script>
-  <script src="js/designs-senegal.js?v=202612020935"></script>
-  <script src="js/designs-premium.js?v=202612020935"></script>
-  <script src="js/store.js?v=202612020935"></script>
-  <script src="js/editor.js?v=202612020935"></script>
+  <script src="js/config.js?v=202612021215"></script>
+  <script src="js/products.js?v=202612021215"></script>
+  <script src="js/designs.js?v=202612021215"></script>
+  <script src="js/designs-senegal.js?v=202612021215"></script>
+  <script src="js/designs-premium.js?v=202612021215"></script>
+  <script src="js/store.js?v=202612021215"></script>
+  <script src="js/editor.js?v=202612021215"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
@@ -152,7 +152,7 @@
     const STYLES = { streetwear: "Streetwear", wax: "Wax africain", vintage: "Vintage", typo: "Typographie", ligne: "Ligne minimaliste", manga: "Illustration" };
     const IDEES = ["Lion couronné avec le texte \"GAÏNDÉ\"", "Pirogue colorée au coucher du soleil, texte \"SUNU GAAL\"", "Texte \"TERANGA\" en lettrage graffiti",
       "Baobab stylisé dans un cercle, texte \"DAKAR\"", "Masque africain géométrique moderne", "Texte \"NDANK NDANK\" façon calligraphie"];
-    let studio = { style: "streetwear", brut: null, propre: null, sansFond: true, enCours: false, nom: "", source: "", createur: "SamaPrint" };
+    let studio = { style: "streetwear", brut: null, propre: null, sansFond: true, enCours: false, nom: "", source: "", createur: "Defnice" };
 
     function rendreStudio(l) {
       l.innerHTML = `<div class="studio">
@@ -175,7 +175,7 @@
       f.onsubmit = async ev => {
         ev.preventDefault();
         const idee = f.idee.value.trim(); if (!idee) return;
-        studio.enCours = true; studio.createur = "SamaPrint"; studio.createurId = ""; studio.propositionId = ""; studio.nom = idee.replace(/["«»]/g, "").split(/[,.]/)[0].slice(0, 40); studio.source = "Gemini";
+        studio.enCours = true; studio.createur = "Defnice"; studio.createurId = ""; studio.propositionId = ""; studio.nom = idee.replace(/["«»]/g, "").split(/[,.]/)[0].slice(0, 40); studio.source = "Gemini";
         rendreResultat();
         f.querySelector("button.btn").disabled = true;
         try {
@@ -261,7 +261,7 @@
       const sup = e.target.closest("[data-supprimer-publie]");
       if (sup) { if (!confirm("Retirer ce design de la marketplace ?")) return; try { await window.Sama.Catalogue.supprimer(token, sup.dataset.supprimerPublie); donnees.publies = await window.Sama.Catalogue.charger(); rendre(); } catch (err) { alert(err.message); } return; }
       const pc = e.target.closest("[data-preparer-createur]");
-      if (pc) { const d = donnees.designs.find(x => x.id === pc.dataset.preparerCreateur); onglet = "studio"; rendre(); studio.nom = d.titre; studio.createur = d.artiste || "SamaPrint"; studio.createurId = d.compteId || ""; studio.propositionId = d.id; studio.sansFond = false; await preparer(d.image); return; }
+      if (pc) { const d = donnees.designs.find(x => x.id === pc.dataset.preparerCreateur); onglet = "studio"; rendre(); studio.nom = d.titre; studio.createur = d.artiste || "Defnice"; studio.createurId = d.compteId || ""; studio.propositionId = d.id; studio.sansFond = false; await preparer(d.image); return; }
       const o = e.target.closest("[data-o]");
       if (o) { if (o.dataset.o === "rafraichir") return charger(); onglet = o.dataset.o; return rendre(); }
       const f = e.target.closest("[data-fichiers]");

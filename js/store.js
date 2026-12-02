@@ -81,7 +81,7 @@
 
   const Commandes = {
     async creer(commande) {
-      commande.id = commande.id || "SP-" + Date.now().toString(36).toUpperCase().slice(-6);
+      commande.id = commande.id || "DN-" + Date.now().toString(36).toUpperCase().slice(-6);
       commande.date = new Date().toISOString();
       commande.statut = "En attente de paiement";
       return envoyer("/commandes", commande, () => {

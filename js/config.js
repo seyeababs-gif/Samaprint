@@ -1,6 +1,6 @@
 // Configuration de la boutique — modifie ces valeurs pour ton entreprise.
 window.SAMA_CONFIG = {
-  nom: "SamaPrint",
+  nom: "Defnice",
   slogan: "Ton style. Ton print. Made in Sénégal.",
   devise: "FCFA",
   // Numéro WhatsApp Business (format international sans +)

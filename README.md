@@ -1,4 +1,4 @@
-# SamaPrint 🇸🇳
+# Defnice 🇸🇳
 
 Plateforme de **textiles et objets personnalisés** pour le Sénégal, sur le modèle de l'impression à la demande : le client choisit un produit, le personnalise en direct (texte, photo, logo, design de créateur), paie par **Wave, Orange Money, Free Money ou à la livraison**, et reçoit sa commande partout au Sénégal.
 
@@ -143,4 +143,4 @@ Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'id
 
 - Vidéo d'accueil : `api/?r=premium/hero-video` (lue en fond du hero, coupée en mode économie de données).
 - Pub verticale pour statuts WhatsApp / TikTok : `https://ton-domaine/api/?r=premium/pub-verticale`.
-- Image de partage WhatsApp / Facebook : `api/?r=premium/partage` (adresse absolue injectée par server.js dans `og:image`).
+- Image de partage WhatsApp / Facebook : `api/?r=premium/partage-defnice` (adresse absolue injectée par server.js dans `og:image`).

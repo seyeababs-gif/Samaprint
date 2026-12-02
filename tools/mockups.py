@@ -1,5 +1,5 @@
 """
-Générateur de mockups réalistes SamaPrint.
+Générateur de mockups réalistes Defnice.
 
 Produit pour chaque produit/vue une image WebP 1000x1120 :
   - RVB : carte de lumière en niveaux de gris (128 = neutre) appliquée en "hard-light"

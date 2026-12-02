@@ -16,7 +16,7 @@
 
   const collection = [
     // ---------------- Religion ----------------
-    { id: "touba", nom: "Touba, la ville sainte", createur: "SamaPrint Studio", prix: 1500, tags: ["Religion", "Villes", "Sénégal"], vitrine: "#ffffff",
+    { id: "touba", nom: "Touba, la ville sainte", createur: "Defnice Studio", prix: 1500, tags: ["Religion", "Villes", "Sénégal"], vitrine: "#ffffff",
       svg: svg(`<defs><linearGradient id="nuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03261a"/><stop offset="1" stop-color="#0a5c36"/></linearGradient>
         <clipPath id="rond"><circle cx="200" cy="175" r="150"/></clipPath></defs>
         <g clip-path="url(#rond)"><rect x="40" y="20" width="320" height="320" fill="url(#nuit)"/>${ciel(22, 5)}
@@ -38,7 +38,7 @@
         <text x="200" y="368" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="42" fill="#0a5c36" letter-spacing="12">TOUBA</text>
         <text x="200" y="393" text-anchor="middle" font-family="${NOIR}" font-weight="900" font-size="15" fill="#b8860b" letter-spacing="9">MAGAL</text>`) },
 
-    { id: "tivaouane", nom: "Tivaouane, cité du Gamou", createur: "SamaPrint Studio", prix: 1500, tags: ["Religion", "Villes", "Sénégal"], vitrine: "#ffffff",
+    { id: "tivaouane", nom: "Tivaouane, cité du Gamou", createur: "Defnice Studio", prix: 1500, tags: ["Religion", "Villes", "Sénégal"], vitrine: "#ffffff",
       svg: svg(`<defs><linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3b5c"/><stop offset="1" stop-color="#1d6f8c"/></linearGradient>
         <clipPath id="arche"><path d="M60 330 L60 150 Q60 30 200 30 Q340 30 340 150 L340 330 Z"/></clipPath></defs>
         <g clip-path="url(#arche)"><rect x="50" y="20" width="300" height="320" fill="url(#cr)"/>${ciel(18, 9)}
@@ -57,7 +57,7 @@
         <text x="200" y="393" text-anchor="middle" font-family="${NOIR}" font-weight="900" font-size="15" fill="#c9a227" letter-spacing="9">GAMOU</text>`) },
 
     // ---------------- Renaissance / Dakar ----------------
-    { id: "renaissance", nom: "Renaissance africaine", createur: "SamaPrint Studio", prix: 1500, tags: ["Villes", "Vintage", "Dakar"], vitrine: "#e6d5b3",
+    { id: "renaissance", nom: "Renaissance africaine", createur: "Defnice Studio", prix: 1500, tags: ["Villes", "Vintage", "Dakar"], vitrine: "#e6d5b3",
       svg: svg(`<defs><linearGradient id="aube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".5" stop-color="#f28c28"/><stop offset="1" stop-color="#e4312b"/></linearGradient>
         <clipPath id="c"><circle cx="200" cy="170" r="140"/></clipPath></defs>
         <g clip-path="url(#c)"><rect x="60" y="30" width="280" height="280" fill="url(#aube)"/>
@@ -92,7 +92,7 @@
         <text x="200" y="372" text-anchor="middle" font-family="${NOIR}" font-weight="900" font-size="58" fill="#141414" letter-spacing="10">LAAMB</text>
         <text x="200" y="396" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="18" fill="#c96a14">bàkk · mbapatt · arène</text>`) },
 
-    { id: "roi-arenes", nom: "Roi des arènes", createur: "SamaPrint Studio", prix: 1500, tags: ["Sport", "Lutte", "Typo"], vitrine: "#141414",
+    { id: "roi-arenes", nom: "Roi des arènes", createur: "Defnice Studio", prix: 1500, tags: ["Sport", "Lutte", "Typo"], vitrine: "#141414",
       svg: svg(`<path d="M120 120 L150 60 L180 110 L200 46 L220 110 L250 60 L280 120 Z" fill="#ffd23f" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
         ${[150, 200, 250].map((x, i) => `<circle cx="${x}" cy="${[60, 46, 60][i]}" r="8" fill="#e4312b" stroke="#141414" stroke-width="3"/>`).join("")}
         <rect x="120" y="120" width="160" height="18" fill="#ffd23f" stroke="#141414" stroke-width="5"/>
@@ -203,7 +203,7 @@
         <text x="200" y="390" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="19" fill="#1d6f8c">Ziguinchor · Cap Skirring</text>`) },
 
     // ---------------- Citoyenneté ----------------
-    { id: "devise", nom: "Un Peuple, Un But, Une Foi", createur: "SamaPrint Studio", prix: 0, tags: ["Citoyenneté", "Sénégal", "Typo"], vitrine: "#ffffff",
+    { id: "devise", nom: "Un Peuple, Un But, Une Foi", createur: "Defnice Studio", prix: 0, tags: ["Citoyenneté", "Sénégal", "Typo"], vitrine: "#ffffff",
       svg: svg(`<polygon points="${etoile(200, 82, 54, 22)}" fill="#00853F" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
         <rect x="60" y="150" width="93" height="10" fill="#00853F"/><rect x="153" y="150" width="94" height="10" fill="#FDEF42"/><rect x="247" y="150" width="93" height="10" fill="#E31B23"/>
         <text x="200" y="218" text-anchor="middle" font-family="${NOIR}" font-weight="900" font-size="46" fill="#141414" letter-spacing="1">UN PEUPLE</text>
@@ -211,7 +211,7 @@
         <text x="200" y="334" text-anchor="middle" font-family="${NOIR}" font-weight="900" font-size="50" fill="#E31B23" letter-spacing="2">UNE FOI</text>
         <rect x="60" y="356" width="280" height="4" fill="#141414"/><text x="200" y="388" text-anchor="middle" font-family="${SERIF}" font-style="italic" font-size="18" fill="#141414">République du Sénégal · 1960</text>`) },
 
-    { id: "ma-voix", nom: "Ma voix compte", createur: "SamaPrint Studio", prix: 0, tags: ["Citoyenneté", "Typo"], vitrine: "#ffffff",
+    { id: "ma-voix", nom: "Ma voix compte", createur: "Defnice Studio", prix: 0, tags: ["Citoyenneté", "Typo"], vitrine: "#ffffff",
       svg: svg(`<rect x="110" y="150" width="180" height="150" rx="10" fill="#1d3557" stroke="#141414" stroke-width="6"/>
         <rect x="150" y="146" width="100" height="12" rx="4" fill="#141414"/>
         <g transform="rotate(-8 200 110)"><rect x="160" y="40" width="80" height="112" rx="4" fill="#fff" stroke="#141414" stroke-width="5"/>

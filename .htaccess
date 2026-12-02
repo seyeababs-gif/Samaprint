@@ -1,4 +1,4 @@
-# SamaPrint — configuration Apache / LiteSpeed (Hostinger)
+# Defnice — configuration Apache / LiteSpeed (Hostinger)
 Options -Indexes
 AddType application/manifest+json .webmanifest
 DirectoryIndex index.html

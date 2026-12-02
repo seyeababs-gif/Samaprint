@@ -1,6 +1,6 @@
 <?php
 /**
- * API SamaPrint — version PHP (compatible avec tous les hébergements Hostinger).
+ * API Defnice — version PHP (compatible avec tous les hébergements Hostinger).
  * Routes (paramètre ?r=) :
  *   POST commandes                  → créer une commande (public, prix recalculés ici)
  *   GET  commandes/{ID}             → suivi public (statut et total uniquement)
@@ -182,7 +182,7 @@ if ($methode === 'OPTIONS') repondre(204, null);
 $ressource = $parts[0] ?? '';
 $id = $parts[1] ?? '';
 
-if ($ressource === '') repondre(200, ['ok' => true, 'service' => 'SamaPrint API', 'php' => PHP_VERSION]);
+if ($ressource === '') repondre(200, ['ok' => true, 'service' => 'Defnice API', 'php' => PHP_VERSION]);
 $D = dossier_donnees($config);
 $GLOBALS['D'] = $D;
 require __DIR__ . '/extras.php';
@@ -217,7 +217,7 @@ if ($ressource === 'commandes') {
       $alerte = 'Catalogue illisible : total non vérifié';
     }
     $cmd = [
-      'id' => nouvel_id('SP'), 'date' => date('c'), 'statut' => STATUTS[0],
+      'id' => nouvel_id('DN'), 'date' => date('c'), 'statut' => STATUTS[0],
       'client' => ['nom' => txt($cli['nom'], 120), 'telephone' => txt($cli['telephone'], 30), 'email' => txt($cli['email'] ?? '', 120)],
       'livraison' => ['zoneId' => $zoneId, 'zone' => txt($liv['zone'] ?? '', 120), 'adresse' => txt($liv['adresse'] ?? '', 300), 'note' => txt($liv['note'] ?? '', 500), 'prix' => $totaux['livraison'] ?? 0],
       'paiement' => $paiement, 'lignes' => $lignes, 'totaux' => $totaux,
@@ -320,7 +320,7 @@ if ($ressource === 'publies') {
     $img = (string)($d['image'] ?? '');
     if (!preg_match('#^data:image/(png|jpeg|webp);base64,#', $img) || strlen($img) > 12 * 1024 * 1024) repondre(400, ['erreur' => 'Image invalide (PNG, JPG ou WEBP, 9 Mo max)']);
     $p = ['id' => nouvel_id('DG'), 'date' => date('c'), 'nom' => txt($d['nom'] ?? 'Design', 60) ?: 'Design',
-      'createur' => txt($d['createur'] ?? 'SamaPrint', 60) ?: 'SamaPrint', 'prix' => max(0, min(20000, (int)($d['prix'] ?? 1000))),
+      'createur' => txt($d['createur'] ?? 'Defnice', 60) ?: 'Defnice', 'prix' => max(0, min(20000, (int)($d['prix'] ?? 1000))),
       'tags' => array_values(array_filter(array_map(fn($t) => txt($t, 24), array_slice((array)($d['tags'] ?? []), 0, 6)))), 'image' => $img,
       'createurId' => txt($d['createurId'] ?? '', 20)];
     if (!empty($d['propositionId']) && id_valide((string)$d['propositionId'])) { $pf = "$D/designs/{$d['propositionId']}.json"; $pp = lire($pf); if ($pp) { $pp['statut'] = 'Publié'; $pp['publieId'] = $p['id']; ecrire($pf, $pp); } }

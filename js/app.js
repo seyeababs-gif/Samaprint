@@ -1,4 +1,4 @@
-// Application SamaPrint : routage et vues.
+// Application Defnice : routage et vues.
 (function () {
   const CFG = window.SAMA_CONFIG, PRODUITS = window.SAMA_PRODUITS, DESIGNS = window.SAMA_DESIGNS;
   // Les anciens designs basiques restent valides (paniers, commandes) mais ne sont plus affichés
@@ -873,7 +873,7 @@
 
   async function vueSuivi(params) {
     app.innerHTML = `<section class="bloc centre"><h1>Suivre ma commande</h1><p class="sous-titre centre">Entre le numéro reçu à la fin de ta commande.</p>
-      <form id="form-suivi" class="suivi"><input name="id" placeholder="Ex. : SP-K3X9QA" value="${esc(params[0] || "")}" required aria-label="Numéro de commande"><button class="btn btn-primaire">Rechercher</button></form>
+      <form id="form-suivi" class="suivi"><input name="id" placeholder="Ex. : DN-K3X9QA" value="${esc(params[0] || "")}" required aria-label="Numéro de commande"><button class="btn btn-primaire">Rechercher</button></form>
       <div id="resultat"></div></section>`;
     const chercher = async id => {
       let c;
@@ -948,7 +948,7 @@
 
   // ---------- Espace créateurs ----------
   function vueCreateurs() {
-    app.innerHTML = `<section class="bloc"><h1>Deviens créateur SamaPrint</h1>
+    app.innerHTML = `<section class="bloc"><h1>Deviens créateur Defnice</h1>
       <p class="sous-titre">Publie tes designs : les clients les impriment sur nos produits et tu touches ${Math.round(CFG.commissionCreateur * 100)} % du prix du design à chaque vente, versés par Wave ou Orange Money.</p>
       <ol class="etapes"><li><span class="num">1</span><h3>Envoie</h3><p>PNG transparent de 3000 px minimum, ou SVG.</p></li><li><span class="num">2</span><h3>Validation</h3><p>On vérifie la qualité et les droits sous 48 h.</p></li><li><span class="num">3</span><h3>Gagne</h3><p>Ton design est en vente, tu es payé chaque mois.</p></li></ol>
       <form id="form-createur" class="panier"><div class="lignes"><fieldset><legend>Proposer un design</legend>
@@ -984,7 +984,7 @@
   PRODUITS.forEach(p => Object.keys(p.vues).forEach(v => window.SamaEditeur.chargerMockup(p.id, v).catch(() => {})));
   icones();
   $("#annee").textContent = new Date().getFullYear();
-  $("#lien-wa").href = lienWhatsApp("Bonjour SamaPrint, j'ai une question.");
+  $("#lien-wa").href = lienWhatsApp("Bonjour Defnice, j'ai une question.");
   majBadge();
   // Les designs publiés depuis l'admin rejoignent la marketplace (2 s max d'attente)
   Promise.race([window.Sama.Catalogue.charger(), new Promise(ok => setTimeout(() => ok([]), 2000))]).then(liste => {
