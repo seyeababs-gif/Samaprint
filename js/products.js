@@ -23,7 +23,7 @@
 
   const produits = [
     {
-      id: "tshirt", nom: "T-shirt classique", categorie: "Vêtements", prix: 5000,
+      id: "tshirt", nom: "T-shirt classique", categorie: "Vêtements", prix: 3000,
       description: "100 % coton, 180 g/m². Coupe unisexe, confortable sous la chaleur de Dakar.",
       couleurs: COULEURS_TEXTILE, tailles: ["2-4 ans", "6-8 ans", "10-12 ans", ...TAILLES_ADULTE],
       vues: {
@@ -34,7 +34,7 @@
       }
     },
     {
-      id: "polo", nom: "Polo brodé", categorie: "Vêtements", prix: 7500,
+      id: "polo", nom: "Polo brodé", categorie: "Vêtements", prix: 5000,
       description: "Piqué coton 220 g/m², col et boutonnière. Idéal pour les tenues d'entreprise.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
@@ -49,7 +49,7 @@
       }
     },
     {
-      id: "hoodie", nom: "Sweat à capuche", categorie: "Vêtements", prix: 15000,
+      id: "hoodie", nom: "Sweat à capuche", categorie: "Vêtements", prix: 9000,
       description: "Molleton 280 g/m², poche kangourou. Parfait pour les soirées fraîches de l'harmattan.",
       couleurs: COULEURS_TEXTILE.filter(c => c.nom !== "Jaune soleil"), tailles: TAILLES_ADULTE,
       vues: {
@@ -68,7 +68,7 @@
       }
     },
     {
-      id: "tshirt-femme", nom: "T-shirt femme", categorie: "Vêtements", prix: 5500,
+      id: "tshirt-femme", nom: "T-shirt femme", categorie: "Vêtements", prix: 3500,
       description: "Coupe ajustée, col rond dégagé, coton doux 160 g/m².",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
@@ -77,7 +77,7 @@
       }
     },
     {
-      id: "manches-longues", nom: "T-shirt manches longues", categorie: "Vêtements", prix: 7000,
+      id: "manches-longues", nom: "T-shirt manches longues", categorie: "Vêtements", prix: 4000,
       description: "Jersey coton 180 g/m², poignets côtelés. Pour l'harmattan et la clim.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
@@ -86,7 +86,7 @@
       }
     },
     {
-      id: "debardeur", nom: "Débardeur", categorie: "Vêtements", prix: 4500,
+      id: "debardeur", nom: "Débardeur", categorie: "Vêtements", prix: 2500,
       description: "Léger et respirant, parfait pour le sport et la plage.",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
@@ -95,7 +95,7 @@
       }
     },
     {
-      id: "casquette", nom: "Casquette", categorie: "Accessoires", prix: 4000,
+      id: "casquette", nom: "Casquette", categorie: "Accessoires", prix: 2500,
       description: "Coton sergé, fermeture réglable. Taille unique.",
       couleurs: COULEURS_TEXTILE.filter(c => ["Blanc", "Noir", "Vert Sénégal", "Rouge", "Bleu nuit", "Sable"].includes(c.nom)),
       tailles: ["Unique"],
@@ -110,7 +110,7 @@
       }
     },
     {
-      id: "tote", nom: "Tote bag", categorie: "Accessoires", prix: 3500,
+      id: "tote", nom: "Tote bag", categorie: "Accessoires", prix: 2000,
       description: "Toile de coton épaisse, anses longues. Le sac réutilisable pour le marché.",
       couleurs: [{ nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Blanc", hex: "#ffffff" }, { nom: "Vert Sénégal", hex: "#00853F" }],
       tailles: ["Unique"],
@@ -122,14 +122,14 @@
       }
     },
     {
-      id: "coussin", nom: "Coussin", categorie: "Maison", prix: 6000,
+      id: "coussin", nom: "Coussin", categorie: "Maison", prix: 4000,
       description: "45 × 45 cm, housse en toile de coton avec garnissage. Un cadeau qui marque.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Gris chiné", hex: "#a3a7ad" }, { nom: "Bleu ciel", hex: "#8ec5ee" }],
       tailles: ["45 × 45 cm"],
       vues: { front: { label: "Face", zone: { x: 95, y: 125, w: 310, h: 310 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
     },
     {
-      id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 3000,
+      id: "mug", nom: "Mug céramique", categorie: "Maison", prix: 2500,
       description: "330 ml, compatible lave-vaisselle. Pour ton café Touba du matin.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }],
       tailles: ["330 ml"],

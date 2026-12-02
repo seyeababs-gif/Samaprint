@@ -21,7 +21,7 @@ window.SAMA_CONFIG = {
     { id: "retrait", label: "Retrait à l'atelier (Dakar)", prix: 0, delai: "Dès que prêt" }
   ],
   // Coût d'impression par face personnalisée
-  prixImpressionFace: 2000,
+  prixImpressionFace: 1500,
   // Remises en volume (quantité minimum → % de remise)
   remisesVolume: [
     { min: 100, remise: 25 },

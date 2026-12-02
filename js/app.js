@@ -250,7 +250,7 @@
       fond.appendChild(miniature(p, p.couleurs.some(c => c.hex === couleurs[p.id]) ? couleurs[p.id] : p.couleurs[0].hex, null, "front", 400));
       a.appendChild(fond);
       a.insertAdjacentHTML("beforeend", `<div class="infos"><h3>${esc(p.nom)}</h3><p>${esc(p.description)}</p>
-        <div class="pied"><span class="prix">dès ${fcfa(p.prix)}</span><span class="pastilles">${p.couleurs.slice(0, 5).map(c => `<i style="background:${c.hex}"></i>`).join("")}${p.couleurs.length > 5 ? `<small>+${p.couleurs.length - 5}</small>` : ""}</span></div></div>`);
+        <div class="pied"><span class="prix">dès ${fcfa(p.prix + CFG.prixImpressionFace)} <small>imprimé</small></span><span class="pastilles">${p.couleurs.slice(0, 5).map(c => `<i style="background:${c.hex}"></i>`).join("")}${p.couleurs.length > 5 ? `<small>+${p.couleurs.length - 5}</small>` : ""}</span></div></div>`);
       el.appendChild(a);
     });
   }
@@ -952,13 +952,13 @@
       <ol class="etapes"><li><span class="num">1</span><h3>Envoie</h3><p>PNG transparent de 3000 px minimum, ou SVG.</p></li><li><span class="num">2</span><h3>Validation</h3><p>On vérifie la qualité et les droits sous 48 h.</p></li><li><span class="num">3</span><h3>Gagne</h3><p>Ton design est en vente, tu es payé chaque mois.</p></li></ol>
       <form id="form-createur" class="panier"><div class="lignes"><fieldset><legend>Proposer un design</legend>
         <div class="rang"><label>Nom d'artiste<input name="artiste" required></label><label>Téléphone Wave / OM<input name="telephone" required inputmode="tel"></label></div>
-        <div class="rang"><label>Titre du design<input name="titre" required></label><label>Prix du design<select name="prix"><option value="500">500 FCFA</option><option value="1000" selected>1 000 FCFA</option><option value="1500">1 500 FCFA</option><option value="2000">2 000 FCFA</option><option value="3000">3 000 FCFA</option></select></label></div>
+        <div class="rang"><label>Titre du design<input name="titre" required></label><label>Prix du design<select name="prix"><option value="300">300 FCFA</option><option value="500" selected>500 FCFA</option><option value="1000">1 000 FCFA</option><option value="1500">1 500 FCFA</option><option value="2000">2 000 FCFA</option></select></label></div>
         <label>Mots-clés<input name="tags" placeholder="wax, lion, Dakar, mariage…"></label>
         <label class="depot"><input type="file" name="fichier" accept="image/png,image/svg+xml" required hidden>${ico("designs")}<b id="nom-fichier">Choisir le fichier</b><small>PNG ou SVG · 8 Mo max</small></label>
         <label class="radio"><input type="checkbox" name="droits" required><span>Je certifie être l'auteur de ce design et j'accepte les conditions créateurs.</span></label>
         <button class="btn btn-primaire">Envoyer pour validation</button>
       </fieldset></div>
-      <aside class="resume"><h2>Exemple de gains</h2><p>Un design à 1 500 FCFA vendu 200 fois :</p><p class="gros">${fcfa(1500 * 200 * CFG.commissionCreateur)}</p><p class="aide">pour toi, sans rien produire ni livrer.</p></aside></form>
+      <aside class="resume"><h2>Exemple de gains</h2><p>Un design à 1 000 FCFA vendu 200 fois :</p><p class="gros">${fcfa(1000 * 200 * CFG.commissionCreateur)}</p><p class="aide">pour toi, sans rien produire ni livrer.</p></aside></form>
       </section>`;
     const form = $("#form-createur");
     form.fichier.addEventListener("change", e => { $("#nom-fichier").textContent = e.target.files[0] ? e.target.files[0].name : "Choisir le fichier"; });
