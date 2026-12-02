@@ -134,10 +134,10 @@
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }, { nom: "Vert Sénégal", hex: "#00853F" }, { nom: "Rouge", hex: "#E31B23" }, { nom: "Bleu nuit", hex: "#1f2a44" }, { nom: "Rose", hex: "#f4b6c8" }, { nom: "Sable", hex: "#e6d5b3" }],
       libelleTaille: "Modèle",
       tailles: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 13 Pro", "iPhone 14", "iPhone 14 Pro", "iPhone 14 Pro Max", "iPhone 15", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 17", "iPhone 17 Pro", "iPhone 17 Pro Max", "Samsung A15", "Samsung A25", "Samsung A35", "Samsung S24", "Tecno Spark 20", "Tecno Camon 30", "Infinix Hot 40", "Redmi Note 13", "Autre modèle"],
-      vues: { front: { label: "Dos", zone: { x: 140, y: 162, w: 220, h: 356 },
+      vues: { front: { label: "Dos", zone: { x: 132, y: 162, w: 236, h: 360 },
         dessiner(ctx, c) {
-          corps(ctx, "M 172 28 L 328 28 Q 372 28 372 72 L 372 488 Q 372 532 328 532 L 172 532 Q 128 532 128 488 L 128 72 Q 128 28 172 28 Z", c, false);
-          remplir(ctx, "M 174 46 L 224 46 Q 252 46 252 74 L 252 124 Q 252 152 224 152 L 174 152 Q 146 152 146 124 L 146 74 Q 146 46 174 46 Z", "#1b1b1b", "#1b1b1b");
+          corps(ctx, "M 158 17 L 341 17 Q 388 17 388 64 L 388 499 Q 388 546 341 546 L 158 546 Q 111 546 111 499 L 111 64 Q 111 17 158 17 Z", c, false);
+          remplir(ctx, "M 150 35 L 215 35 Q 237 35 237 57 L 237 129 Q 237 151 215 151 L 150 151 Q 128 151 128 129 L 128 57 Q 128 35 150 35 Z", "#1b1b1b", "#1b1b1b");
         } } }
     },
     {
