@@ -633,3 +633,5 @@ label.paie { border-left: 5px solid var(--c); }
 .tendance-tag { display: inline-block; padding: .25rem .65rem; border-radius: 999px; background: var(--jaune, #ffd23f); color: #141414; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
 .tendance .grille-designs { position: relative; z-index: 1; }
 .tendance .carte-design { background: #fff; color: #141414; }
+.btn-wave { background: #1dc8ff; color: #06263a; font-weight: 800; width: 100%; justify-content: center; margin-top: .6rem; }
+.btn-wave:hover { background: #12b5ea; }

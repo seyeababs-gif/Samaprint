@@ -144,3 +144,13 @@ Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'id
 - Vidéo d'accueil : `api/?r=premium/hero-video` (lue en fond du hero, coupée en mode économie de données).
 - Pub verticale pour statuts WhatsApp / TikTok : `https://ton-domaine/api/?r=premium/pub-verticale`.
 - Image de partage WhatsApp / Facebook : `api/?r=premium/partage-defnice` (adresse absolue injectée par server.js dans `og:image`).
+
+## Paiement Wave automatique (Wave Business API)
+
+1. Ouvre un compte **Wave Business** (NINEA + RCCM) sur business.wave.com.
+2. Dans le portail Wave Business → Développeurs : crée une **clé API** (droit « Checkout ») et un **webhook** vers
+   `https://ton-domaine/api/?r=wave/webhook` (événement `checkout.session.completed`). Copie le **secret de signature**.
+3. Hostinger (Node) → variables d'environnement : `WAVE_API_KEY` et `WAVE_WEBHOOK_SECRET`, puis redéploie.
+   Version PHP : `wave_api_key` et `wave_webhook_secret` dans `api/config.php`.
+4. Dès que la clé est présente, le choix « Wave » au paiement ouvre directement l'application Wave avec le bon montant ;
+   la commande passe en « Payée » toute seule (webhook signé + vérification au retour du client).

@@ -197,6 +197,61 @@ if ($ressource === 'promos') {
   if ($methode === 'POST' && ($parts[2] ?? '') === 'supprimer') { @unlink("$D/promos/" . preg_replace('/[^A-Z0-9]/', '', strtoupper($id)) . '.json'); repondre(200, ['ok' => true]); }
 }
 
+// ---------- Paiement Wave (Wave Business API) ----------
+function wave_api(array $config, string $chemin, ?array $corps = null): array {
+  $ch = curl_init('https://api.wave.com/v1/' . $chemin);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . ($config['wave_api_key'] ?? ''), 'Content-Type: application/json']]);
+  if ($corps !== null) { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($corps)); }
+  $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  $d = json_decode((string)$r, true) ?: [];
+  if ($code < 200 || $code >= 300) repondre(502, ['erreur' => 'Wave : ' . ($d['message'] ?? $d['code'] ?? $code)]);
+  return $d;
+}
+function wave_enregistrer(string $D, array $s): void {
+  $id = (string)($s['client_reference'] ?? '');
+  if (!id_valide($id)) return;
+  $fc = "$D/commandes/$id.json"; $c = lire($fc);
+  if (!$c || (($c['wave']['statut'] ?? '') === 'payé') || ($s['payment_status'] ?? '') !== 'succeeded') return;
+  if ((int)($s['amount'] ?? 0) < (int)$c['totaux']['total']) { $c['alerte'] = 'Paiement Wave incomplet : ' . ($s['amount'] ?? 0) . ' FCFA reçus'; ecrire($fc, $c); return; }
+  $c['wave'] = ['statut' => 'payé', 'session' => $s['id'] ?? '', 'transaction' => $s['transaction_id'] ?? '', 'montant' => (int)$s['amount'], 'date' => $s['when_completed'] ?? date('c')];
+  if ($c['statut'] === STATUTS[0]) $c['statut'] = STATUTS[1];
+  ecrire($fc, $c);
+}
+if ($ressource === 'paiement' && $id === '' && $methode === 'GET') repondre(200, ['wave' => !empty($config['wave_api_key'])]);
+if ($ressource === 'paiement' && $id === 'wave') {
+  if (empty($config['wave_api_key'])) repondre(503, ['erreur' => 'Paiement Wave pas encore activé']);
+  $cid = txt($methode === 'POST' ? (corps()['commandeId'] ?? '') : ($_GET['commande'] ?? ''), 30);
+  $fc = "$D/commandes/$cid.json"; $c = id_valide($cid) ? lire($fc) : null;
+  if (!$c) repondre(404, ['erreur' => 'Commande introuvable']);
+  if ($methode === 'GET') {
+    if (!empty($c['wave']['session']) && ($c['wave']['statut'] ?? '') !== 'payé') wave_enregistrer($D, wave_api($config, 'checkout/sessions/' . rawurlencode($c['wave']['session'])));
+    $c = lire($fc);
+    repondre(200, ['id' => $c['id'], 'statut' => $c['statut'], 'paye' => ($c['wave']['statut'] ?? '') === 'payé']);
+  }
+  if (($c['wave']['statut'] ?? '') === 'payé') repondre(409, ['erreur' => 'Cette commande est déjà payée']);
+  $base = 'https://' . preg_replace('/[^\w.:-]/', '', $_SERVER['HTTP_HOST'] ?? '');
+  $s = wave_api($config, 'checkout/sessions', ['amount' => (string)(int)$c['totaux']['total'], 'currency' => 'XOF', 'client_reference' => $c['id'],
+    'success_url' => "$base/?wave=ok&commande={$c['id']}", 'error_url' => "$base/?wave=erreur&commande={$c['id']}"]);
+  $c['wave'] = ['statut' => 'en attente', 'session' => $s['id'] ?? '', 'cree' => date('c')];
+  ecrire($fc, $c);
+  repondre(200, ['url' => $s['wave_launch_url'] ?? '']);
+}
+if ($ressource === 'wave' && $id === 'webhook' && $methode === 'POST') {
+  $secret = $config['wave_webhook_secret'] ?? '';
+  if ($secret === '') repondre(503, ['erreur' => 'Secret webhook Wave manquant']);
+  $brut = file_get_contents('php://input');
+  $t = ''; $sigs = [];
+  foreach (explode(',', $_SERVER['HTTP_WAVE_SIGNATURE'] ?? '') as $p) { $p = trim($p); if (str_starts_with($p, 't=')) $t = substr($p, 2); elseif (str_starts_with($p, 'v1=')) $sigs[] = substr($p, 3); }
+  $attendu = hash_hmac('sha256', $t . $brut, $secret);
+  $ok = $t !== '' && abs(time() - (int)$t) <= 300;
+  if ($ok) { $ok = false; foreach ($sigs as $v) if (hash_equals($attendu, $v)) $ok = true; }
+  if (!$ok) repondre(401, ['erreur' => 'Signature invalide']);
+  $ev = json_decode($brut, true) ?: [];
+  if (($ev['type'] ?? '') === 'checkout.session.completed' && !empty($ev['data'])) wave_enregistrer($D, $ev['data']);
+  repondre(200, ['ok' => true]);
+}
+
 // Designs les plus commandés (90 derniers jours) : uniquement des compteurs
 if ($ressource === 'populaires' && $methode === 'GET') {
   $limite = time() - 90 * 86400; $n = [];

@@ -82,6 +82,12 @@
     "": vueAccueil, produits: vueProduits, creer: vueCreer, designs: vueDesigns, volume: vueVolume,
     createurs: vueCreateurs, panier: vuePanier, commande: vueCommande, merci: vueMerci, suivi: vueSuivi
   };
+  // Retour de Wave (?wave=ok&commande=DN-…) : on bascule vers la page de remerciement
+  (() => {
+    const u = new URLSearchParams(location.search);
+    if (u.get("commande") && u.get("wave")) history.replaceState(null, "", location.pathname + "#/merci/" + encodeURIComponent(u.get("commande")) + "?wave=" + (u.get("wave") === "ok" ? "ok" : "erreur"));
+  })();
+  window.Sama.api("paiement").then(r => { CFG.waveActif = !!(r && r.wave); }).catch(() => { CFG.waveActif = false; });
   function routeur() {
     const [chemin, qs] = (location.hash.replace(/^#\/?/, "") || "").split("?");
     const [nom, ...params] = chemin.split("/");
@@ -842,6 +848,10 @@
       }
       sessionSet("sama_derniere", cmd);
       Panier.vider();
+      if (cmd.paiement === "wave" && CFG.waveActif) {
+        btn.innerHTML = "Ouverture de Wave…";
+        try { const r = await window.Sama.api("paiement/wave", { method: "POST", body: JSON.stringify({ commandeId: cmd.id }) }); if (r && r.url) { location.href = r.url; return; } } catch {}
+      }
       location.hash = "#/merci/" + cmd.id;
     });
   }
@@ -853,8 +863,34 @@
       `Livraison : ${c.livraison.zone} — ${c.livraison.adresse}`, `Paiement : ${CFG.paiement[c.paiement].label}`, `Total : ${fcfa(c.totaux.total)}`, `Nom : ${c.client.nom} · ${c.client.telephone}`].join("\n");
   }
 
-  function vueMerci(params) {
+  async function payerWave(id, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "Ouverture de Wave…"; }
+    try { const r = await window.Sama.api("paiement/wave", { method: "POST", body: JSON.stringify({ commandeId: id }) }); location.href = r.url; }
+    catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = "Payer avec Wave"; } }
+  }
+  function vueMerci(params, q = {}) {
     const id = params[0];
+    if (q.wave && CFG.waveActif !== false) {
+      // Retour depuis Wave : on vérifie le paiement auprès du serveur
+      app.innerHTML = `<section class="bloc centre merci"><div class="modale-ok grand">${ico("check")}</div><h1 id="wave-titre">Vérification du paiement…</h1><p id="wave-texte">Un instant, nous confirmons ton paiement Wave.</p><div class="cta" id="wave-cta"></div></section>`;
+      let essais = 0;
+      const verifier = async () => {
+        let r; try { r = await window.Sama.api("paiement/wave?commande=" + encodeURIComponent(id)); } catch { r = null; }
+        if (r && r.paye) {
+          $("#wave-titre").textContent = "Paiement reçu, merci !";
+          $("#wave-texte").innerHTML = `Ta commande <b class="code">${esc(id)}</b> est payée et part en production. Tu recevras des nouvelles sur WhatsApp.`;
+          $("#wave-cta").innerHTML = `<a class="btn btn-primaire" href="#/suivi/${esc(id)}">Suivre ma commande</a>`;
+        } else if (q.wave === "ok" && ++essais < 6) setTimeout(verifier, 2500);
+        else {
+          $("#wave-titre").textContent = q.wave === "ok" ? "Paiement en cours de confirmation" : "Le paiement n'a pas abouti";
+          $("#wave-texte").innerHTML = q.wave === "ok" ? `Wave n'a pas encore confirmé. Ta commande <b class="code">${esc(id)}</b> sera mise à jour automatiquement.` : `Aucun montant n'a été débité. Tu peux réessayer.`;
+          $("#wave-cta").innerHTML = `<button class="btn btn-wave" id="re-wave">Payer avec Wave</button><a class="btn btn-secondaire" href="#/suivi/${esc(id)}">Suivre ma commande</a>`;
+          $("#re-wave").onclick = e => payerWave(id, e.target);
+        }
+      };
+      verifier();
+      return;
+    }
     const c = sessionGet("sama_derniere") || Commandes.locale(id);
     if (!c || c.id !== id) { app.innerHTML = `<section class="bloc centre"><h1>Commande ${esc(id)}</h1><p>Merci ! Suis ta commande depuis la page <a href="#/suivi/${esc(id)}">Suivi</a>.</p></section>`; return; }
     const p = CFG.paiement[c.paiement];
@@ -864,11 +900,13 @@
       <p>Numéro de commande <b class="code">${esc(c.id)}</b></p>
       <div class="apercus-modale">${c.lignes.flatMap(l => Object.values(l.apercus || {})).slice(0, 4).map(s => `<img src="${s}" alt="">`).join("")}</div>
       ${c.paiement === "livraison" ? `<div class="encart"><h2>Paiement à la livraison</h2><p>Prépare <b>${fcfa(c.totaux.total)}</b> en espèces ou par mobile money pour le livreur.</p></div>`
+        : c.paiement === "wave" && CFG.waveActif ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2><p>Paie <b>${fcfa(c.totaux.total)}</b> en un clic, ta commande est confirmée automatiquement.</p><button class="btn btn-wave" id="btn-wave">Payer avec Wave</button></div>`
         : `<div class="encart" style="--c:${p.couleur}"><h2>Payer avec ${esc(p.label)}</h2>
           <ol><li>Ouvre ton application ${esc(p.label)}.</li><li>Envoie <b>${fcfa(c.totaux.total)}</b> au <b>${esc(p.numero)}</b>.</li><li>Indique la référence <b>${esc(c.id)}</b>.</li><li>Envoie-nous la capture sur WhatsApp.</li></ol></div>`}
       <div class="cta"><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp(messageWhatsApp(c))}">${ico("whatsapp")} Confirmer sur WhatsApp</a>
       <a class="btn btn-secondaire" href="#/suivi/${esc(c.id)}">Suivre ma commande</a></div>
     </section>`;
+    if ($("#btn-wave")) $("#btn-wave").onclick = e => payerWave(c.id, e.target);
   }
 
   async function vueSuivi(params) {

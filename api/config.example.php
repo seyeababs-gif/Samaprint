@@ -7,6 +7,9 @@ return [
   // À créer gratuitement sur https://aistudio.google.com/apikey
   'gemini_api_key' => '',
   'gemini_modele' => 'gemini-3.1-flash-image',
+  // Paiement Wave Business (laisser vide tant que le compte marchand n'est pas activé)
+  'wave_api_key' => '',
+  'wave_webhook_secret' => '',
   // Facultatif : e-mail qui reçoit une alerte à chaque commande.
   'email_notification' => '',
   // Facultatif : dossier de stockage. Par défaut : un dossier "samaprint-data"

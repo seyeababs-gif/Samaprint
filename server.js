@@ -12,6 +12,9 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 const RACINE = __dirname;
 const PORT = process.env.PORT || 3000;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+// Paiement Wave (Wave Business API) : actif dès que WAVE_API_KEY est défini dans hPanel
+const WAVE_API_KEY = process.env.WAVE_API_KEY || "";
+const WAVE_WEBHOOK_SECRET = process.env.WAVE_WEBHOOK_SECRET || "";
 const MAX_BODY = 25 * 1024 * 1024;
 const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
 
@@ -200,12 +203,92 @@ function corps(req) {
     req.on("error", ko);
   });
 }
+function corpsBrut(req) {
+  return new Promise((ok, ko) => {
+    let taille = 0; const morceaux = [];
+    req.on("data", c => { taille += c.length; if (taille > MAX_BODY) { ko(new ErreurHttp(413, "Requête trop volumineuse")); req.destroy(); } else morceaux.push(c); });
+    req.on("end", () => ok(Buffer.concat(morceaux).toString("utf8")));
+    req.on("error", ko);
+  });
+}
+
+// ---------- Wave ----------
+async function wave(chemin, options = {}) {
+  let r;
+  try {
+    r = await fetch("https://api.wave.com/v1/" + chemin, {
+      ...options, signal: AbortSignal.timeout(20000),
+      headers: { Authorization: "Bearer " + WAVE_API_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+  } catch (e) { console.warn("Wave injoignable :", e.message); throw new ErreurHttp(502, "Wave est momentanément injoignable, réessaie dans un instant"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ErreurHttp(502, "Wave : " + (d.message || d.code || r.status));
+  return d;
+}
+// Marque une commande payée si la session Wave est réussie et couvre le total (idempotent)
+function enregistrerPaiementWave(session) {
+  const id = String(session.client_reference || "");
+  if (!idValide(id)) return null;
+  const fc = f("commandes", id + ".json"), c = lire(fc);
+  if (!c) return null;
+  if (c.wave && c.wave.statut === "payé") return c;
+  if (session.payment_status !== "succeeded") return c;
+  if (parseInt(session.amount, 10) < c.totaux.total) { c.alerte = `Paiement Wave incomplet : ${session.amount} FCFA reçus pour ${c.totaux.total}`; ecrire(fc, c); return c; }
+  c.wave = { ...(c.wave || {}), statut: "payé", session: session.id, transaction: session.transaction_id || "", montant: parseInt(session.amount, 10), date: session.when_completed || new Date().toISOString() };
+  if (c.statut === STATUTS[0]) c.statut = STATUTS[1];
+  ecrire(fc, c);
+  console.log(`💸 Paiement Wave reçu : ${c.id} — ${session.amount} FCFA`);
+  return c;
+}
+function baseUrl(req) {
+  const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
+  return "https://" + hote;
+}
+
 const estAdmin = req => !!ADMIN_TOKEN && egal(req.headers["x-admin-token"] || "", ADMIN_TOKEN);
 const exigerAdmin = req => { if (!ADMIN_TOKEN) erreur(401, "Admin désactivé : définis la variable ADMIN_TOKEN"); if (!estAdmin(req)) erreur(401, "Accès refusé"); };
 
 async function api(req, res, route, q) {
   const parts = route.split("/").filter(Boolean), [ressource = "", id = ""] = parts, m = req.method;
   if (!ressource) return json(res, 200, { ok: true, service: "Defnice API", node: process.version });
+
+  // ----- Paiement Wave -----
+  if (ressource === "paiement" && !id && m === "GET") return json(res, 200, { wave: !!WAVE_API_KEY });
+  if (ressource === "paiement" && id === "wave") {
+    if (!WAVE_API_KEY) erreur(503, "Paiement Wave pas encore activé");
+    const cid = txt(m === "POST" ? (await corps(req)).commandeId : q.get("commande"), 30);
+    const fc = idValide(cid) && f("commandes", cid + ".json"), c = fc && lire(fc);
+    if (!c) erreur(404, "Commande introuvable");
+    if (m === "GET") {
+      // Vérification au retour du client (au cas où le webhook arrive en retard)
+      if (c.wave && c.wave.session && c.wave.statut !== "payé") { try { enregistrerPaiementWave(await wave("checkout/sessions/" + encodeURIComponent(c.wave.session))); } catch (e) { console.warn(e.message); } }
+      const maj = lire(fc);
+      return json(res, 200, { id: maj.id, statut: maj.statut, paye: !!(maj.wave && maj.wave.statut === "payé") });
+    }
+    if (m === "POST") {
+      if (c.wave && c.wave.statut === "payé") erreur(409, "Cette commande est déjà payée");
+      if (c.statut === "Annulée") erreur(409, "Commande annulée");
+      const base = baseUrl(req);
+      const session = await wave("checkout/sessions", { method: "POST", body: JSON.stringify({
+        amount: String(c.totaux.total), currency: "XOF", client_reference: c.id,
+        success_url: `${base}/?wave=ok&commande=${c.id}`, error_url: `${base}/?wave=erreur&commande=${c.id}`
+      }) });
+      c.wave = { statut: "en attente", session: session.id, cree: new Date().toISOString() };
+      ecrire(fc, c);
+      return json(res, 200, { url: session.wave_launch_url });
+    }
+  }
+  if (ressource === "wave" && id === "webhook" && m === "POST") {
+    const brut = await corpsBrut(req);
+    if (!WAVE_WEBHOOK_SECRET) erreur(503, "Secret webhook Wave manquant");
+    const entete = String(req.headers["wave-signature"] || ""), parts2 = entete.split(",").map(x => x.trim());
+    const t = (parts2.find(x => x.startsWith("t=")) || "").slice(2), sigs = parts2.filter(x => x.startsWith("v1=")).map(x => x.slice(3));
+    const attendu = crypto.createHmac("sha256", WAVE_WEBHOOK_SECRET).update(t + brut).digest("hex");
+    if (!t || Math.abs(Date.now() / 1000 - Number(t)) > 300 || !sigs.some(v => v.length === attendu.length && crypto.timingSafeEqual(Buffer.from(v), Buffer.from(attendu)))) erreur(401, "Signature invalide");
+    let ev; try { ev = JSON.parse(brut); } catch { erreur(400, "JSON invalide"); }
+    if (ev.type === "checkout.session.completed" && ev.data) enregistrerPaiementWave(ev.data);
+    return json(res, 200, { ok: true });
+  }
 
   // ----- Commandes -----
   if (ressource === "commandes") {
