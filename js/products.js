@@ -130,10 +130,10 @@
     },
     {
       id: "coque", nom: "Coque de téléphone", categorie: "Accessoires", prix: 3000,
-      description: "Coque rigide brillante, impression haute définition. iPhone, Samsung, Tecno, Infinix, Redmi, Itel.",
+      description: "Coque rigide brillante, impression haute définition. Tous les iPhone de 11 à 17 Pro Max, Samsung, Tecno, Infinix, Redmi.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }, { nom: "Vert Sénégal", hex: "#00853F" }, { nom: "Rouge", hex: "#E31B23" }, { nom: "Bleu nuit", hex: "#1f2a44" }, { nom: "Rose", hex: "#f4b6c8" }, { nom: "Sable", hex: "#e6d5b3" }],
       libelleTaille: "Modèle",
-      tailles: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 14", "iPhone 15", "iPhone 16", "Samsung A05", "Samsung A15", "Samsung A25", "Samsung A35", "Samsung S24", "Tecno Spark 20", "Tecno Camon 30", "Infinix Hot 40", "Infinix Note 40", "Redmi Note 13", "Itel A70", "Autre modèle"],
+      tailles: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 13 Pro", "iPhone 14", "iPhone 14 Pro", "iPhone 14 Pro Max", "iPhone 15", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 17", "iPhone 17 Pro", "iPhone 17 Pro Max", "Samsung A15", "Samsung A25", "Samsung A35", "Samsung S24", "Tecno Spark 20", "Tecno Camon 30", "Infinix Hot 40", "Redmi Note 13", "Autre modèle"],
       vues: { front: { label: "Dos", zone: { x: 140, y: 162, w: 220, h: 356 },
         dessiner(ctx, c) {
           corps(ctx, "M 172 28 L 328 28 Q 372 28 372 72 L 372 488 Q 372 532 328 532 L 172 532 Q 128 532 128 488 L 128 72 Q 128 28 172 28 Z", c, false);
