@@ -901,6 +901,10 @@
       <div class="apercus-modale">${c.lignes.flatMap(l => Object.values(l.apercus || {})).slice(0, 4).map(s => `<img src="${s}" alt="">`).join("")}</div>
       ${c.paiement === "livraison" ? `<div class="encart"><h2>Paiement à la livraison</h2><p>Prépare <b>${fcfa(c.totaux.total)}</b> en espèces ou par mobile money pour le livreur.</p></div>`
         : c.paiement === "wave" && CFG.waveActif ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2><p>Paie <b>${fcfa(c.totaux.total)}</b> en un clic, ta commande est confirmée automatiquement.</p><button class="btn btn-wave" id="btn-wave">Payer avec Wave</button></div>`
+        : c.paiement === "wave" && p.lien ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2>
+          <p>Montant à payer : <b>${fcfa(c.totaux.total)}</b></p>
+          <a class="btn btn-wave" target="_blank" rel="noopener" href="${esc(p.lien + (p.lien.includes("?") ? "&" : "?") + "amount=" + c.totaux.total)}">Payer ${fcfa(c.totaux.total)} avec Wave</a>
+          <p class="doux">Vérifie que le montant affiché dans Wave est bien <b>${fcfa(c.totaux.total)}</b>, puis envoie-nous la capture du paiement sur WhatsApp avec ta référence <b>${esc(c.id)}</b>.</p></div>`
         : `<div class="encart" style="--c:${p.couleur}"><h2>Payer avec ${esc(p.label)}</h2>
           <ol><li>Ouvre ton application ${esc(p.label)}.</li><li>Envoie <b>${fcfa(c.totaux.total)}</b> au <b>${esc(p.numero)}</b>.</li><li>Indique la référence <b>${esc(c.id)}</b>.</li><li>Envoie-nous la capture sur WhatsApp.</li></ol></div>`}
       <div class="cta"><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp(messageWhatsApp(c))}">${ico("whatsapp")} Confirmer sur WhatsApp</a>

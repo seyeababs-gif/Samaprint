@@ -7,7 +7,8 @@ window.SAMA_CONFIG = {
   whatsapp: "221770000000",
   // Numéros marchands affichés au paiement (à remplacer)
   paiement: {
-    wave: { label: "Wave", numero: "77 000 00 00", couleur: "#1dc8f2" },
+    // lien : lien marchand Wave Business (le montant de la commande est ajouté automatiquement)
+    wave: { label: "Wave", numero: "77 000 00 00", couleur: "#1dc8f2", lien: "https://pay.wave.com/m/M_sn_pxAbnehhxZIT/c/sn/" },
     orange: { label: "Orange Money", numero: "77 000 00 00", couleur: "#ff7900" },
     free: { label: "Free Money", numero: "76 000 00 00", couleur: "#cd0e2d" },
     livraison: { label: "Paiement à la livraison", numero: "", couleur: "#00853F" }
