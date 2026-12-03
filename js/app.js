@@ -859,7 +859,7 @@
   function sessionGet(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }
 
   function messageWhatsApp(c) {
-    return [`Bonjour ${CFG.nom} 👋`, `Commande *${c.id}*`, ...c.lignes.map(l => `• ${l.nom} (${l.couleurNom}) : ${Object.entries(l.tailles).map(([k, n]) => `${k}×${n}`).join(", ")}`),
+    return [`Bonjour ${CFG.nom},`, `Commande *${c.id}*`, ...c.lignes.map(l => `• ${l.nom} (${l.couleurNom}) : ${Object.entries(l.tailles).map(([k, n]) => `${k}×${n}`).join(", ")}`),
       `Livraison : ${c.livraison.zone} — ${c.livraison.adresse}`, `Paiement : ${CFG.paiement[c.paiement].label}`, `Total : ${fcfa(c.totaux.total)}`, `Nom : ${c.client.nom} · ${c.client.telephone}`].join("\n");
   }
 

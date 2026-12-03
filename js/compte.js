@@ -63,7 +63,7 @@
         <a class="btn btn-secondaire plein" id="perso" href="#">${ico("pinceau")} Personnaliser (ajouter un prénom, une date…)</a>
         <ul class="garanties"><li>${ico("camion")} Livré en 24 h à Dakar, 2 à 4 jours en régions</li><li>${ico("telephone")} Wave ou paiement à la livraison</li><li>${ico("bouclier")} Aperçu validé avec toi sur WhatsApp avant impression</li></ul>
         <div class="partage"><span>Partager :</span>
-          <a class="ic" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${d.nom} sur ${CFG.nom} 👉 ${lien}`)}" aria-label="Partager sur WhatsApp">${ico("whatsapp")}</a>
+          <a class="ic" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${d.nom} sur ${CFG.nom} : ${lien}`)}" aria-label="Partager sur WhatsApp">${ico("whatsapp")}</a>
           <a class="ic" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(lien)}" aria-label="Partager sur Facebook"><b>f</b></a>
           <button class="ic" id="copier" aria-label="Copier le lien">${ico("lien")}</button></div>
       </div></section>
@@ -294,7 +294,7 @@
     const designs = b.designs.map(x => DESIGNS.find(d => d.id === x.id) || { ...x, tags: x.tags || [] });
     app.innerHTML = `<section class="vitrine-boutique"><div class="avatar grand">${esc(b.nom.charAt(0).toUpperCase())}</div>
       <div><h1>${esc(b.nom)}</h1><p>${esc(b.bio || "Créateur sur " + CFG.nom)}</p><small>Membre depuis ${new Date(b.depuis).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })} · ${designs.length} design${designs.length > 1 ? "s" : ""}</small></div>
-      <a class="ic" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`La boutique de ${b.nom} sur ${CFG.nom} 👉 ${urlPage("#/boutique/" + b.slug)}`)}" aria-label="Partager">${ico("whatsapp")}</a></section>
+      <a class="ic" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`La boutique de ${b.nom} sur ${CFG.nom} : ${urlPage("#/boutique/" + b.slug)}`)}" aria-label="Partager">${ico("whatsapp")}</a></section>
       <section class="bloc"><div class="grille-designs" id="g-boutique"></div></section>`;
     U.remplirDesigns($("#g-boutique"), designs);
   };

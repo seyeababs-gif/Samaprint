@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612031955">
+  <link rel="stylesheet" href="css/style.css?v=202612032035">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -48,13 +48,13 @@
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js?v=202612031955"></script>
-  <script src="js/products.js?v=202612031955"></script>
-  <script src="js/designs.js?v=202612031955"></script>
-  <script src="js/designs-senegal.js?v=202612031955"></script>
-  <script src="js/designs-premium.js?v=202612031955"></script>
-  <script src="js/store.js?v=202612031955"></script>
-  <script src="js/editor.js?v=202612031955"></script>
+  <script src="js/config.js?v=202612032035"></script>
+  <script src="js/products.js?v=202612032035"></script>
+  <script src="js/designs.js?v=202612032035"></script>
+  <script src="js/designs-senegal.js?v=202612032035"></script>
+  <script src="js/designs-premium.js?v=202612032035"></script>
+  <script src="js/store.js?v=202612032035"></script>
+  <script src="js/editor.js?v=202612032035"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
@@ -69,10 +69,10 @@
       const tel = String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)(\d{9})$/, "221$1");
       const prenom = x.client.nom.split(" ")[0], nom = window.SAMA_CONFIG.nom;
       const msg = {
-        "En attente de paiement": `Bonjour ${prenom} 👋 Merci pour ta commande ${x.id} sur ${nom} (${fcfa(x.totaux?.total || 0)}). Dès réception du paiement, on t'envoie l'aperçu final avant impression.`,
+        "En attente de paiement": `Bonjour ${prenom}, merci pour ta commande ${x.id} sur ${nom} (${fcfa(x.totaux?.total || 0)}). Dès réception du paiement, on t'envoie l'aperçu final avant impression.`,
         "Payée": `Bonjour ${prenom}, paiement bien reçu pour la commande ${x.id} ✅ Voici l'aperçu final avant impression, peux-tu le valider ?`,
-        "En production": `Bonjour ${prenom}, ta commande ${x.id} est en cours d'impression 🎨`,
-        "Expédiée": `Bonjour ${prenom}, ta commande ${x.id} est en route 🚚 Le livreur t'appellera avant de passer.`,
+        "En production": `Bonjour ${prenom}, ta commande ${x.id} est en cours d'impression.`,
+        "Expédiée": `Bonjour ${prenom}, ta commande ${x.id} est en route ! Le livreur t'appellera avant de passer.`,
         "Livrée": `Bonjour ${prenom}, ta commande ${x.id} a été livrée. Merci de ta confiance ! Ton avis nous aide beaucoup : ${location.href.split("admin")[0]}#/suivi/${x.id}`,
         "Annulée": `Bonjour ${prenom}, ta commande ${x.id} a été annulée. N'hésite pas à nous écrire si tu as une question.`
       }[x.statut] || `Bonjour ${prenom}, au sujet de ta commande ${x.id}…`;
