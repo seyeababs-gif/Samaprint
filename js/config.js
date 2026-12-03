@@ -4,13 +4,14 @@ window.SAMA_CONFIG = {
   slogan: "Ton style. Ton print. Made in Sénégal.",
   devise: "FCFA",
   // Numéro WhatsApp Business (format international sans +)
-  whatsapp: "221770000000",
+  whatsapp: "221711113073",
   // Numéros marchands affichés au paiement (à remplacer)
   paiement: {
     // lien : lien marchand Wave Business (le montant de la commande est ajouté automatiquement)
-    wave: { label: "Wave", numero: "77 000 00 00", couleur: "#1dc8f2", lien: "https://pay.wave.com/m/M_sn_pxAbnehhxZIT/c/sn/" },
-    orange: { label: "Orange Money", numero: "77 000 00 00", couleur: "#ff7900" },
-    free: { label: "Free Money", numero: "76 000 00 00", couleur: "#cd0e2d" },
+    wave: { label: "Wave", numero: "71 111 30 73", couleur: "#1dc8f2", lien: "https://pay.wave.com/m/M_sn_pxAbnehhxZIT/c/sn/" },
+    // actif: false = caché au paiement (en attente du vrai numéro)
+    orange: { label: "Orange Money", numero: "", couleur: "#ff7900", actif: false },
+    free: { label: "Free Money", numero: "", couleur: "#cd0e2d", actif: false },
     livraison: { label: "Paiement à la livraison", numero: "", couleur: "#00853F" }
   },
   // Frais de livraison par zone (FCFA)

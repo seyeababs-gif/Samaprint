@@ -61,7 +61,7 @@
           <button class="ic grand coeur-fiche ${S.Favoris.a(d.id) ? "on" : ""}" data-fav="${d.id}" aria-label="Favori">${ico("coeur")}</button>
         </div>
         <a class="btn btn-secondaire plein" id="perso" href="#">${ico("pinceau")} Personnaliser (ajouter un prénom, une date…)</a>
-        <ul class="garanties"><li>${ico("camion")} Livré en 24 h à Dakar, 2 à 4 jours en régions</li><li>${ico("telephone")} Wave, Orange Money ou paiement à la livraison</li><li>${ico("bouclier")} Aperçu validé avec toi sur WhatsApp avant impression</li></ul>
+        <ul class="garanties"><li>${ico("camion")} Livré en 24 h à Dakar, 2 à 4 jours en régions</li><li>${ico("telephone")} Wave ou paiement à la livraison</li><li>${ico("bouclier")} Aperçu validé avec toi sur WhatsApp avant impression</li></ul>
         <div class="partage"><span>Partager :</span>
           <a class="ic" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${d.nom} sur ${CFG.nom} 👉 ${lien}`)}" aria-label="Partager sur WhatsApp">${ico("whatsapp")}</a>
           <a class="ic" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(lien)}" aria-label="Partager sur Facebook"><b>f</b></a>
@@ -302,7 +302,7 @@
   // ================================================================ AIDE
   const FAQ = [
     ["Combien de temps pour recevoir ma commande ?", "Production en 48 à 72 h après confirmation, puis livraison en 24 h à Dakar et 2 à 4 jours en régions. Les commandes en volume (plus de 50 pièces) peuvent demander quelques jours de plus."],
-    ["Comment payer ?", "Par Wave, Orange Money, Free Money, ou en espèces à la livraison. Pour Wave et Orange Money, tu envoies le montant avec ta référence de commande, puis la capture sur WhatsApp."],
+    ["Comment payer ?", "Par Wave (bouton « Payer avec Wave » à la fin de ta commande) ou en espèces à la livraison. Envoie-nous ensuite la capture du paiement sur WhatsApp avec ta référence de commande."],
     ["Puis-je voir le résultat avant l'impression ?", "Oui. Avant de lancer la production, on t'envoie l'aperçu final sur WhatsApp. On n'imprime qu'après ta validation."],
     ["Quelle qualité d'impression ?", "Impression textile durable (DTF ou sérigraphie selon la quantité) sur coton de qualité. Pour une photo, importe une image d'au moins 1500 px : l'atelier t'indique la qualité en direct."],
     ["Puis-je commander une seule pièce ?", "Oui, dès 1 pièce. Et des remises automatiques s'appliquent à partir de 10 pièces, jusqu'à -25 % dès 100 pièces."],
