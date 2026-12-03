@@ -154,3 +154,10 @@ Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'id
    Version PHP : `wave_api_key` et `wave_webhook_secret` dans `api/config.php`.
 4. Dès que la clé est présente, le choix « Wave » au paiement ouvre directement l'application Wave avec le bon montant ;
    la commande passe en « Payée » toute seule (webhook signé + vérification au retour du client).
+
+
+## Connexion admin (e-mail + mot de passe)
+
+Variables d'environnement Hostinger (Node) : `ADMIN_EMAIL` (e-mail de l'administrateur) et `ADMIN_TOKEN` (mot de passe).
+Version PHP : `admin_email` et `admin_token` dans `api/config.php`. Ne jamais écrire ces valeurs dans le code (dépôt public).
+Après 10 tentatives ratées, l'accès est bloqué 15 minutes pour cette adresse IP.

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612032035">
+  <link rel="stylesheet" href="css/style.css?v=202612032050">
   <style>
     .admin { max-width: 1100px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1rem 0 1.5rem; }
@@ -48,20 +48,26 @@
   <main class="admin" id="admin"></main>
   <div id="toasts"></div>
 
-  <script src="js/config.js?v=202612032035"></script>
-  <script src="js/products.js?v=202612032035"></script>
-  <script src="js/designs.js?v=202612032035"></script>
-  <script src="js/designs-senegal.js?v=202612032035"></script>
-  <script src="js/designs-premium.js?v=202612032035"></script>
-  <script src="js/store.js?v=202612032035"></script>
-  <script src="js/editor.js?v=202612032035"></script>
+  <script src="js/config.js?v=202612032050"></script>
+  <script src="js/products.js?v=202612032050"></script>
+  <script src="js/designs.js?v=202612032050"></script>
+  <script src="js/designs-senegal.js?v=202612032050"></script>
+  <script src="js/designs-premium.js?v=202612032050"></script>
+  <script src="js/store.js?v=202612032050"></script>
+  <script src="js/editor.js?v=202612032050"></script>
   <script>
   (function () {
     const { Commandes, Devis, DesignsCreateurs, fcfa } = window.Sama;
     const el = document.getElementById("admin");
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
-    let token = ""; try { token = sessionStorage.getItem("sama_admin") || ""; } catch {}
+    let token = "", emailAdmin = ""; try { token = sessionStorage.getItem("sama_admin") || ""; emailAdmin = sessionStorage.getItem("sama_admin_email") || ""; } catch {}
+    // Ajoute l'e-mail admin à toutes les requêtes vers l'API
+    const fetchOrigine = window.fetch.bind(window);
+    window.fetch = (url, o = {}) => {
+      if (String(url).startsWith("api/") && emailAdmin) o = { ...o, headers: { ...(o.headers || {}), "x-admin-email": emailAdmin } };
+      return fetchOrigine(url, o);
+    };
     let onglet = "commandes", donnees = [];
 
     // Message WhatsApp adapté au statut de la commande
@@ -81,9 +87,10 @@
 
     function connexion(msg) {
       el.innerHTML = `<form class="connexion" id="f"><h1>Espace admin</h1>${msg ? `<p class="danger">${esc(msg)}</p>` : ""}
-        <input type="password" name="t" placeholder="Mot de passe (ADMIN_TOKEN)" required><button class="btn btn-primaire">Entrer</button>
+        <input type="email" name="e" placeholder="E-mail admin" autocomplete="username" value="${esc(emailAdmin)}">
+        <input type="password" name="t" placeholder="Mot de passe" autocomplete="current-password" required><button class="btn btn-primaire">Entrer</button>
         <p class="aide">Sans serveur, l'admin affiche les commandes enregistrées dans ce navigateur.</p></form>`;
-      document.getElementById("f").onsubmit = e => { e.preventDefault(); token = e.target.t.value; try { sessionStorage.setItem("sama_admin", token); } catch {} charger(); };
+      document.getElementById("f").onsubmit = e => { e.preventDefault(); token = e.target.t.value; emailAdmin = e.target.e.value.trim(); try { sessionStorage.setItem("sama_admin", token); sessionStorage.setItem("sama_admin_email", emailAdmin); } catch {} charger(); };
     }
 
     async function charger() {
@@ -93,7 +100,7 @@
         const [cmds, devis, designs, publies, promos, avis] = await Promise.all([Commandes.liste(token), Devis.liste(token), DesignsCreateurs.liste(token), window.Sama.Catalogue.charger(), api("promos"), api("avis")]);
         donnees = { commandes: cmds, devis, designs, publies, promos: Array.isArray(promos) ? promos : [], avis: (avis && avis.avis) || [] };
         rendre();
-      } catch (e) { connexion(e.status === 401 ? "Mot de passe incorrect" : e.message); }
+      } catch (e) { connexion(e.status === 401 ? "E-mail ou mot de passe incorrect" : e.message); }
     }
 
     function rendre() {

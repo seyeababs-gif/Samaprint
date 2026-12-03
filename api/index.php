@@ -54,7 +54,13 @@ function est_admin(string $token): bool {
   if ($token === '' || $token === 'CHANGE-MOI') return false;
   $h = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '';
   if ($h === '' && function_exists('getallheaders')) foreach (getallheaders() as $k => $v) if (strtolower($k) === 'x-admin-token') $h = $v;
-  return hash_equals($token, (string)$h);
+  if (!hash_equals($token, (string)$h)) return false;
+  // E-mail admin optionnel (admin_email dans config.php)
+  $email = strtolower(trim((string)($GLOBALS['config']['admin_email'] ?? '')));
+  if ($email === '') return true;
+  $e = $_SERVER['HTTP_X_ADMIN_EMAIL'] ?? '';
+  if ($e === '' && function_exists('getallheaders')) foreach (getallheaders() as $k => $v) if (strtolower($k) === 'x-admin-email') $e = $v;
+  return hash_equals($email, strtolower(trim((string)$e)));
 }
 function exiger_admin(string $token): void {
   if ($token === '' || $token === 'CHANGE-MOI') repondre(401, ['erreur' => "Admin désactivé : définis admin_token dans api/config.php"]);

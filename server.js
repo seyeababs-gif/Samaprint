@@ -12,6 +12,8 @@ const http = require("http"), fs = require("fs"), path = require("path"), os = r
 const RACINE = __dirname;
 const PORT = process.env.PORT || 3000;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+// E-mail de l'administrateur (optionnel) : s'il est défini, il faut l'e-mail ET le mot de passe pour entrer dans l'admin
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 // Paiement Wave (Wave Business API) : actif dès que WAVE_API_KEY est défini dans hPanel
 const WAVE_API_KEY = process.env.WAVE_API_KEY || "";
 const WAVE_WEBHOOK_SECRET = process.env.WAVE_WEBHOOK_SECRET || "";
@@ -245,8 +247,20 @@ function baseUrl(req) {
   return "https://" + hote;
 }
 
-const estAdmin = req => !!ADMIN_TOKEN && egal(req.headers["x-admin-token"] || "", ADMIN_TOKEN);
-const exigerAdmin = req => { if (!ADMIN_TOKEN) erreur(401, "Admin désactivé : définis la variable ADMIN_TOKEN"); if (!estAdmin(req)) erreur(401, "Accès refusé"); };
+const estAdmin = req => !!ADMIN_TOKEN && egal(req.headers["x-admin-token"] || "", ADMIN_TOKEN)
+  && (!ADMIN_EMAIL || egal(String(req.headers["x-admin-email"] || "").trim().toLowerCase(), ADMIN_EMAIL));
+const echecsAdmin = new Map();
+const exigerAdmin = req => {
+  if (!ADMIN_TOKEN) erreur(401, "Admin désactivé : définis la variable ADMIN_TOKEN");
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const l = (echecsAdmin.get(ip) || []).filter(t => t > Date.now() - 900000);
+  if (l.length >= 10) erreur(429, "Trop de tentatives. Réessaie dans 15 minutes.");
+  if (!estAdmin(req)) {
+    // Une tentative de connexion déclenche plusieurs requêtes : on compte au plus un échec toutes les 3 secondes
+    if (!l.length || Date.now() - l[l.length - 1] > 3000) l.push(Date.now());
+    echecsAdmin.set(ip, l); erreur(401, "E-mail ou mot de passe incorrect");
+  }
+};
 
 async function api(req, res, route, q) {
   const parts = route.split("/").filter(Boolean), [ressource = "", id = ""] = parts, m = req.method;

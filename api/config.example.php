@@ -6,6 +6,8 @@ return [
   // Facultatif : clé API Gemini pour générer des designs depuis l'admin (Studio IA).
   // À créer gratuitement sur https://aistudio.google.com/apikey
   'gemini_api_key' => '',
+  // E-mail de l'administrateur (optionnel) : demandé en plus du mot de passe
+  'admin_email' => '',
   'gemini_modele' => 'gemini-3.1-flash-image',
   // Paiement Wave Business (laisser vide tant que le compte marchand n'est pas activé)
   'wave_api_key' => '',
