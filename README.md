@@ -161,3 +161,6 @@ Pour ajouter un design : ajoute une ligne dans `js/designs-premium.js` avec l'id
 Variables d'environnement Hostinger (Node) : `ADMIN_EMAIL` (e-mail de l'administrateur) et `ADMIN_TOKEN` (mot de passe).
 Version PHP : `admin_email` et `admin_token` dans `api/config.php`. Ne jamais écrire ces valeurs dans le code (dépôt public).
 Après 10 tentatives ratées, l'accès est bloqué 15 minutes pour cette adresse IP.
+
+## Domaine
+Le site principal est **https://defnice.com**. `www.defnice.com` et l'adresse provisoire `*.hostingersite.com` redirigent (301) vers lui ; `robots.txt` et `sitemap.xml` sont générés par le serveur. Pour changer de domaine : variable d'environnement `SITE_HOTE` (ex. `defnice.sn`).

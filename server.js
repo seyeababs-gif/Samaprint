@@ -562,7 +562,7 @@ function statique(req, res, chemin) {
       // Image de partage WhatsApp/Facebook : les robots exigent une adresse absolue
       const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
       const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0] === "http" ? "http" : "https";
-      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage-defnice"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="${proto}://${hote}/">`));
+      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage-defnice"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="https://${SITE_HOTE}/">`).replace('<link rel="canonical" href="">', `<link rel="canonical" href="https://${SITE_HOTE}/">`));
     }
     const ext = path.extname(fichier);
     res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
@@ -571,9 +571,25 @@ function statique(req, res, chemin) {
   });
 }
 
+// ---------- Domaine principal : www.defnice.com et l'adresse Hostinger provisoire redirigent vers https://defnice.com ----------
+const SITE_HOTE = (process.env.SITE_HOTE || "defnice.com").toLowerCase();
+function redirectionDomaine(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
+  const vers = hote === "www." + SITE_HOTE || hote.endsWith(".hostingersite.com");
+  if (!vers) return false;
+  res.writeHead(301, { Location: "https://" + SITE_HOTE + req.url, "Cache-Control": "public, max-age=86400" });
+  res.end(); return true;
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   try {
+    if (redirectionDomaine(req, res)) return;
+    if (url.pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\nSitemap: https://${SITE_HOTE}/sitemap.xml\n`); }
+    if (url.pathname === "/sitemap.xml") { res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
+      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${SITE_HOTE}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>\n`); }
     if (url.pathname === "/api/" || url.pathname === "/api" || url.pathname === "/api/index.php") return await api(req, res, url.searchParams.get("r") || "", url.searchParams);
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { erreur: "Méthode non autorisée" });
     statique(req, res, url.pathname);
