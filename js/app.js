@@ -184,7 +184,7 @@
         <ol class="etapes">
           <li><span class="num">1</span><h3>Choisis</h3><p>Le produit, la couleur et les tailles. Mélange les tailles librement.</p></li>
           <li><span class="num">2</span><h3>Personnalise</h3><p>Texte en arc, 16 polices, ta photo ou un design. Pince pour zoomer, comme sur Instagram.</p></li>
-          <li><span class="num">3</span><h3>Reçois</h3><p>On t'envoie l'aperçu sur WhatsApp, on imprime, on livre. Tu paies comme tu veux.</p></li>
+          <li><span class="num">3</span><h3>Reçois</h3><p>Tu paies en sécurité avec Wave, on imprime à Dakar et on te livre. Suivi de commande sur WhatsApp.</p></li>
         </ol>
       </section>
 
@@ -209,7 +209,8 @@
       </div></section>
 
       <section class="bloc paiements">
-        <h2>Paie comme tu veux</h2>
+        <h2>Paiement simple et sécurisé</h2>
+        <p class="sous-titre">Tu paies ta commande avec Wave en quelques secondes, depuis ton téléphone. La production démarre dès réception du paiement.</p>
         <div class="logos-paiement">${Object.values(CFG.paiement).filter(p => p.actif !== false).map(p => `<span style="--c:${p.couleur}">${esc(p.label)}</span>`).join("")}</div>
       </section>`;
 
@@ -240,7 +241,7 @@
     const parId = id => visibles().find(d => d.id === id);
     // Une vedette peut être un id, ou { id, produit, couleur } pour la montrer sur un autre article (ex. sweat blanc)
     const vedettes = (CFG.vedettes || []).map(v => typeof v === "string" ? { id: v } : v).map(v => {
-      const d = parId(v.id); return d && { ...d, badge: "★ Incontournable", vitrineProduit: v.produit, vitrineCouleur: v.couleur };
+      const d = parId(v.id); return d && { ...d, badge: "★ Top", vitrineProduit: v.produit, vitrineCouleur: v.couleur };
     }).filter(Boolean);
     remplirDesigns($("#accueil-vedettes"), vedettes);
     window.Sama.api("populaires").then(top => {
@@ -334,6 +335,7 @@
 
   // ---------- Atelier de personnalisation ----------
   async function vueCreer(params, q) {
+    window.SamaEditeur.chargerFeuillePolices();
     let p = produit(params[0]) || PRODUITS[0];
     const ligneEdit = q.ligne ? Panier.lignes().find(l => l.id === q.ligne) : null;
     if (ligneEdit) p = produit(ligneEdit.produitId) || p;
@@ -934,7 +936,8 @@
       return;
     }
     const c = sessionGet("sama_derniere") || Commandes.locale(id);
-    if (!c || c.id !== id) { app.innerHTML = `<section class="bloc centre"><h1>Commande ${esc(id)}</h1><p>Merci ! Suis ta commande depuis la page <a href="#/suivi/${esc(id)}">Suivi</a>.</p></section>`; return; }
+    // Commande passée sur un autre appareil (ou lien partagé) : la page de suivi affiche son état à jour
+    if (!c || c.id !== id) { location.replace("#/suivi/" + encodeURIComponent(id)); return; }
     const p = CFG.paiement[c.paiement];
     app.innerHTML = `<section class="bloc centre merci">
       <div class="modale-ok grand">${ico("check")}</div>
@@ -1033,10 +1036,10 @@
   // ---------- Espace créateurs ----------
   function vueCreateurs() {
     app.innerHTML = `<section class="bloc"><h1>Deviens créateur Defnice</h1>
-      <p class="sous-titre">Publie tes designs : les clients les impriment sur nos produits et tu touches ${Math.round(CFG.commissionCreateur * 100)} % du prix du design à chaque vente, versés par Wave ou Orange Money.</p>
+      <p class="sous-titre">Publie tes designs : les clients les impriment sur nos produits et tu touches ${Math.round(CFG.commissionCreateur * 100)} % du prix du design à chaque vente, versés par Wave.</p>
       <ol class="etapes"><li><span class="num">1</span><h3>Envoie</h3><p>PNG transparent de 3000 px minimum, ou SVG.</p></li><li><span class="num">2</span><h3>Validation</h3><p>On vérifie la qualité et les droits sous 48 h.</p></li><li><span class="num">3</span><h3>Gagne</h3><p>Ton design est en vente, tu es payé chaque mois.</p></li></ol>
       <form id="form-createur" class="panier"><div class="lignes"><fieldset><legend>Proposer un design</legend>
-        <div class="rang"><label>Nom d'artiste<input name="artiste" required></label><label>Téléphone Wave / OM<input name="telephone" required inputmode="tel"></label></div>
+        <div class="rang"><label>Nom d'artiste<input name="artiste" required></label><label>Numéro Wave<input name="telephone" required inputmode="tel"></label></div>
         <div class="rang"><label>Titre du design<input name="titre" required></label><label>Prix du design<select name="prix"><option value="300">300 FCFA</option><option value="500" selected>500 FCFA</option><option value="1000">1 000 FCFA</option><option value="1500">1 500 FCFA</option><option value="2000">2 000 FCFA</option></select></label></div>
         <label>Mots-clés<input name="tags" placeholder="wax, lion, Dakar, mariage…"></label>
         <label class="depot"><input type="file" name="fichier" accept="image/png,image/svg+xml" required hidden>${ico("designs")}<b id="nom-fichier">Choisir le fichier</b><small>PNG ou SVG · 8 Mo max</small></label>

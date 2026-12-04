@@ -562,6 +562,8 @@ function statique(req, res, chemin, pageSeo) {
     if (rel === "index.html") contenu = Buffer.from(seo.enrichir(contenu.toString("utf8"), pageSeo || null));
     const ext = path.extname(fichier);
     res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN", "Strict-Transport-Security": "max-age=31536000",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Cache-Control": [".html", ".js", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=2592000" });
     res.end(contenu);
   });

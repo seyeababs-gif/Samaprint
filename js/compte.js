@@ -321,9 +321,8 @@
         <p class="aide">Enfants : 2-4 ans (largeur 32 cm), 6-8 ans (36 cm), 10-12 ans (41 cm). Sweat : +2 cm. T-shirt femme : coupe ajustée.</p>`,
       livraison: `<h3>Livraison</h3><ul class="liste-check">${CFG.livraison.map(z => `<li>${ico("check")}<span><b>${esc(z.label)}</b> : ${z.prix ? fcfa(z.prix) : "gratuit"}, ${esc(z.delai)}</span></li>`).join("")}</ul>
         <h3>Retours et échanges</h3><p>Chaque article étant imprimé spécialement pour toi, il n'est ni repris ni échangé pour un changement d'avis ou de taille (vérifie le guide des tailles). En revanche, si ton article arrive abîmé, mal imprimé ou différent de l'aperçu validé, écris-nous sous 7 jours avec une photo : on le refait ou on te rembourse.</p>`,
-      cgv: `<p class="alerte">Modèle à faire relire et compléter (raison sociale, NINEA, RCCM, adresse) avant la mise en ligne.</p>
-        <h3>1. Objet</h3><p>Les présentes conditions régissent les ventes d'articles personnalisés réalisées sur le site ${esc(CFG.nom)}.</p>
-        <h3>2. Commande</h3><p>La commande est confirmée après validation de l'aperçu par le client et réception du paiement par Wave.</p>
+      cgv: `<h3>1. Objet</h3><p>Les présentes conditions régissent les ventes d'articles personnalisés réalisées sur le site ${esc(CFG.nom)}.</p>
+        <h3>2. Commande et paiement</h3><p>Le client valide l'aperçu de son article avant de commander. Le paiement se fait intégralement par Wave à la commande ; la production démarre dès réception du paiement. Le paiement à la livraison n'est pas proposé.</p>
         <h3>3. Prix</h3><p>Les prix sont indiqués en francs CFA (FCFA), toutes taxes comprises. Les frais de livraison sont précisés avant la validation.</p>
         <h3>4. Contenus fournis par le client</h3><p>Le client garantit détenir les droits sur les textes et images qu'il fournit. ${esc(CFG.nom)} peut refuser toute commande contraire à la loi, aux droits d'autrui ou aux bonnes mœurs.</p>
         <h3>5. Production et livraison</h3><p>Délais indicatifs : 48 à 72 h de production, puis livraison selon la zone choisie.</p>

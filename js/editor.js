@@ -583,9 +583,20 @@
     return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
   }
   const policesChargees = {};
+  // Les polices de l'éditeur (Anton, Bebas…) ne sont chargées qu'au besoin : l'accueil reste léger
+  let feuillePolices = null;
+  function chargerFeuillePolices() {
+    if (feuillePolices) return feuillePolices;
+    feuillePolices = new Promise(ok => {
+      const l = document.createElement("link"); l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Oswald:wght@600&family=Montserrat:wght@500;800&family=Playfair+Display:ital,wght@0,700;1,700&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Caveat:wght@700&family=Righteous&family=Bungee&family=Abril+Fatface&family=Dancing+Script:wght@700&family=Russo+One&display=swap";
+      l.onload = l.onerror = () => ok(); document.head.appendChild(l); setTimeout(ok, 4000);
+    });
+    return feuillePolices;
+  }
   function chargerPolice(nom) {
     if (!nom || !document.fonts || !document.fonts.load) return Promise.resolve();
-    if (!policesChargees[nom]) policesChargees[nom] = document.fonts.load(`48px "${nom}"`).catch(() => {});
+    if (!policesChargees[nom]) policesChargees[nom] = chargerFeuillePolices().then(() => document.fonts.load(`48px "${nom}"`)).catch(() => {});
     return policesChargees[nom];
   }
   // Retire le fond d'une image, quelle que soit sa couleur (blanc, noir, couleur unie, dégradé léger) :
@@ -631,6 +642,7 @@
   Editeur.placer = placer;
   Editeur.chargerMockup = chargerMockup;
   Editeur.chargerPolice = chargerPolice;
+  Editeur.chargerFeuillePolices = chargerFeuillePolices;
   Editeur.retirerFond = retirerFond;
   Editeur.lum = lum;
   window.SamaEditeur = Editeur;

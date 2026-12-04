@@ -644,3 +644,5 @@ label.paie { border-left: 5px solid var(--c); }
 .calcul-prix { margin: .15rem 0 .3rem; font-size: .82rem; color: var(--doux); }
 .fiche-prix + .calcul-prix { margin-top: -.4rem; }
 .barre-achat small.ba-calcul { display: block; font-size: .7rem; color: var(--doux); line-height: 1.25; max-width: 52vw; white-space: normal; overflow: visible; text-overflow: clip; }
+.pied .prix small { white-space: nowrap; }
+@media (max-width: 420px) { .grille-produits .pied .prix small { display: block; font-size: .72rem; } }
