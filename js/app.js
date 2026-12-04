@@ -10,6 +10,11 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const app = $("#app");
   const produit = id => PRODUITS.find(p => p.id === id);
+  // Détail lisible d'un prix unitaire : « T-shirt 3 000 + impression 1 face 1 500 + design 1 000 »
+  const nb = n => Number(n).toLocaleString("fr-FR");
+  const detailPrix = (nomProduit, prixProduit, faces, designs) => [`${nomProduit} ${nb(prixProduit)}`,
+    faces ? `impression ${faces} face${faces > 1 ? "s" : ""} ${nb(faces * CFG.prixImpressionFace)}` : "",
+    ...(designs || []).map(d => `design ${nb(d.prix)}`)].filter(Boolean).join(" + ") + " FCFA";
   const somme = t => Object.values(t).reduce((a, b) => a + b, 0);
   const estMobile = () => window.matchMedia("(max-width: 900px)").matches;
   const icones = (r = document) => $$("[data-ico]", r).forEach(e => { e.outerHTML = ico(e.dataset.ico); });
@@ -115,7 +120,7 @@
   window.addEventListener("hashchange", routeur);
   // Outils partagés avec js/compte.js (pages compte, design, boutique, aide)
   window.SamaUI = { $, $$, esc, ico, fcfa, toast, afficherModale: (...a) => afficherModale(...a), miniature, produit, PRODUITS, DESIGNS, visibles, CFG, routes,
-    remplirDesigns: (...a) => remplirDesigns(...a), lienWhatsApp, VITRINE, somme };
+    remplirDesigns: (...a) => remplirDesigns(...a), lienWhatsApp, VITRINE, somme, detailPrix };
 
   // ---------- Accueil ----------
   function vueAccueil() {
@@ -409,7 +414,7 @@
         </aside>
 
         <div class="barre-achat">
-          <div><small id="ba-detail">1 pièce</small><b id="ba-total"></b></div>
+          <div><small id="ba-detail">1 pièce</small><b id="ba-total"></b><small class="ba-calcul" id="ba-calcul"></small></div>
           <button class="btn btn-primaire" id="ajouter-panier-mobile">${ico("panier")} ${ligneEdit ? "Mettre à jour" : "Ajouter au panier"}</button>
         </div>
       </section>`;
@@ -506,6 +511,7 @@
       $("#aide-remise").textContent = pct ? `Remise volume de ${pct} % appliquée.` : prochain ? `Plus que ${prochain.min - qte - autres} pièce(s) pour profiter de -${prochain.remise} %.` : "";
       $("#ba-total").textContent = fcfa(total);
       $("#ba-detail").textContent = `${qte} pièce${qte > 1 ? "s" : ""} · ${Object.entries(tailles).filter(([, n]) => n).map(([k, n]) => `${k}×${n}`).join(" ") || "choisis une taille"}`;
+      $("#ba-calcul").textContent = (faces || designs.length) ? [nb(ed.produit.prix), faces ? `impr. ${nb(faces * CFG.prixImpressionFace)}` : "", ...designs.map(d => `design ${nb(d.prix)}`)].filter(Boolean).join(" + ") : `${ed.produit.nom} vierge · ajoute un texte, une photo ou un design`;
     }
 
     function infoSelection() {
@@ -779,6 +785,7 @@
           return `<article class="ligne">
             <div class="apercus">${Object.values(l.apercus).map(src => `<img src="${src}" alt="Aperçu ${esc(l.nom)}">`).join("")}</div>
             <div class="desc"><h3>${esc(l.nom)}</h3><p>${esc(l.couleurNom)} · ${l.faces} face${l.faces > 1 ? "s" : ""} imprimée${l.faces > 1 ? "s" : ""}</p>
+              <p class="calcul-prix">${esc(detailPrix(l.nom, (produit(l.produitId) || { prix: l.prixUnitaire }).prix, l.faces, l.designs))}</p>
               <p class="tailles-ligne">${Object.entries(l.tailles).map(([k, n]) => `<span>${esc(k)} × ${n}</span>`).join("")}</p>
               <div class="liens"><a href="#/creer/${l.produitId}?ligne=${l.id}">${ico("pinceau")} Modifier</a><button class="lien danger" data-retirer="${l.id}">${ico("corbeille")} Retirer</button></div></div>
             <div class="montant"><small>${fcfa(l.prixUnitaire)} × ${qte}</small><b>${fcfa(l.prixUnitaire * qte)}</b></div>

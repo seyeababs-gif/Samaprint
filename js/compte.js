@@ -33,6 +33,7 @@
         <h1>${esc(d.nom)}</h1>
         <p class="par">par ${createurLien} <span id="note-design"></span></p>
         <p class="fiche-prix"><b id="prix">${fcfa(prixUnit())}</b> <small>impression incluse</small></p>
+        <p class="calcul-prix" id="calcul-fiche"></p>
         <h3 class="volet-titre">Produit : <span id="nom-produit">${esc(p.nom)}</span></h3>
         <div class="fiche-produits" id="choix"></div>
         <h3 class="volet-titre">Couleur : <span id="nom-couleur"></span></h3>
@@ -122,6 +123,7 @@
       $("#bloc-maillot").hidden = !p.vues.back;
       apercuMaillot();
       $("#prix").textContent = fcfa(prixUnit());
+      $("#calcul-fiche").textContent = U.detailPrix(p.nom, p.prix, 1 + (avecMaillot() ? 1 : 0), d.prix ? [{ prix: d.prix }] : []);
       $("#nom-produit").textContent = p.nom;
       $("#choix").innerHTML = ""; $$("#choix button").forEach(b => b.remove());
       PRODUITS.forEach(x => {
