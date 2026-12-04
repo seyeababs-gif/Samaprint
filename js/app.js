@@ -125,7 +125,7 @@
           <div class="hero-texte">
             <p class="sur-titre">Imprimé à Dakar · Livré partout au Sénégal</p>
             <h1>Ton idée, sur ton t-shirt, <span class="surligne">demain</span>.</h1>
-            <p class="chapo">Texte, photo, logo ou design de créateur : tu vois le résultat en direct, on imprime et on livre. Dès une pièce, paiement Wave ou à la livraison.</p>
+            <p class="chapo">Texte, photo, logo ou design de créateur : tu vois le résultat en direct, on imprime et on livre. Dès une pièce, paiement sécurisé par Wave.</p>
             <div class="cta">
               <a class="btn btn-jaune btn-grand" href="#/creer/tshirt">${ico("pinceau")} Personnaliser maintenant</a>
               <a class="btn btn-contour-clair btn-grand" href="#/volume">Devis entreprise</a>
@@ -137,7 +137,7 @@
 
       <section class="confiance">
         <div>${ico("camion")}<span><b>24 h à Dakar</b>2 à 4 jours en régions</span></div>
-        <div>${ico("telephone")}<span><b>Paiement Wave</b>ou en espèces à la livraison</span></div>
+        <div>${ico("telephone")}<span><b>Paiement Wave</b>simple et sécurisé</span></div>
         <div>${ico("oeil")}<span><b>Aperçu avant impression</b>validé avec toi sur WhatsApp</span></div>
         <div>${ico("bouclier")}<span><b>Dès 1 pièce</b>jusqu'à -25 % en volume</span></div>
       </section>
@@ -796,7 +796,7 @@
           </fieldset>
           <fieldset><legend><span class="num">3</span> Paiement</legend>
             ${Object.entries(CFG.paiement).filter(([, p]) => p.actif !== false).map(([k, p], i) => `<label class="radio paie" style="--c:${p.couleur}"><input type="radio" name="paiement" value="${k}" ${i === 0 ? "checked" : ""}>
-              <span><b>${esc(p.label)}</b><small>${k === "livraison" ? "En espèces ou mobile money à la réception" : "Instructions après validation"}</small></span></label>`).join("")}
+              <span><b>${esc(p.label)}</b><small>${k === "wave" ? "Paiement sécurisé, juste après la validation" : "Instructions après validation"}</small></span></label>`).join("")}
           </fieldset>
         </div>
         <aside class="resume"><div id="resume-commande"></div>

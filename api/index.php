@@ -202,7 +202,7 @@ if ($ressource === 'commandes') {
     $lignes = (array)($c['lignes'] ?? []);
     if (!$lignes || count($lignes) > 50) repondre(400, ['erreur' => 'Panier vide ou trop grand']);
     $paiement = txt($c['paiement'] ?? '', 20);
-    if (!in_array($paiement, ['wave', 'orange', 'free', 'livraison'], true)) repondre(400, ['erreur' => 'Moyen de paiement invalide']);
+    if (!in_array($paiement, ['wave'], true)) repondre(400, ['erreur' => 'Moyen de paiement invalide']);
     $liv = (array)($c['livraison'] ?? []);
     $zoneId = txt($liv['zoneId'] ?? '', 30);
 

@@ -12,7 +12,7 @@ window.SAMA_CONFIG = {
     // actif: false = caché au paiement (en attente du vrai numéro)
     orange: { label: "Orange Money", numero: "", couleur: "#ff7900", actif: false },
     free: { label: "Free Money", numero: "", couleur: "#cd0e2d", actif: false },
-    livraison: { label: "Paiement à la livraison", numero: "", couleur: "#00853F" }
+    livraison: { label: "Paiement à la livraison", numero: "", couleur: "#00853F", actif: false }
   },
   // Frais de livraison par zone (FCFA)
   livraison: [

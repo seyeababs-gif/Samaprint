@@ -79,6 +79,7 @@ function catalogue() {
     produits: Object.fromEntries(w.SAMA_PRODUITS.map(p => [p.id, p.prix])), designs,
     livraison: Object.fromEntries(w.SAMA_CONFIG.livraison.map(z => [z.id, z.prix])),
     remises: [...w.SAMA_CONFIG.remisesVolume].sort((a, b) => b.min - a.min),
+    paiements: Object.entries(w.SAMA_CONFIG.paiement).filter(([, p]) => p.actif !== false).map(([k]) => k),
     impression: w.SAMA_CONFIG.prixImpressionFace, commission: w.SAMA_CONFIG.commissionCreateur || 0.7
   };
 }
@@ -310,7 +311,7 @@ async function api(req, res, route, q) {
       const c = await corps(req), cli = c.client || {};
       if (!txt(cli.nom) || !/^[+\d][\d\s]{7,15}$/.test(txt(cli.telephone, 30))) erreur(400, "Nom ou téléphone invalide");
       if (!Array.isArray(c.lignes) || !c.lignes.length || c.lignes.length > 50) erreur(400, "Panier vide ou trop grand");
-      if (!["wave", "orange", "free", "livraison"].includes(c.paiement)) erreur(400, "Moyen de paiement invalide");
+      if (!catalogue().paiements.includes(c.paiement)) erreur(400, "Moyen de paiement invalide");
       const liv = c.livraison || {}, zoneId = txt(liv.zoneId, 30);
       const [lignes, totaux] = recalculer(c.lignes, zoneId, catalogue());
       if (c.promo) {
