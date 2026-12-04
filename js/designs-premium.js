@@ -7,10 +7,6 @@
   // Un « fichier » qui contient « / » vient d'un autre compte Higgsfield : chemin complet depuis l'hôte
   const url = f => (f.includes("/") ? HOTE : CDN) + f;
   const collection = [
-    // ----- Tes visuels + marabouts (en tête du catalogue) -----
-    { id: "sn-teranga-collage", nom: "Sénégal Teranga, collage", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-collage", natW: 1444 },
-    { id: "sn-teranga-dakar", nom: "Sénégal Teranga, Dakar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-dakar", natW: 1519 },
-    { id: "sn-renaissance-dakar", nom: "Dakar, Renaissance africaine", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Dakar", "Monument"], vitrine: "#ffffff", local: "designs/sn-renaissance-dakar", natW: 1180 },
     // ----- Studio Defnice : 10 directions artistiques (déc. 2026) -----
     { id: "da-ndank-ndank-ukiyo", nom: "Ndank Ndank, ukiyo-e", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Wolof Expressions",  "Wolof",  "Art",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140325_56c71c1d-fa1f-456a-9abd-15cdb2784047" },
     { id: "da-car-rapide", nom: "Car Rapide Express", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Dakar Street Culture",  "Dakar",  "Vintage"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140148_fb48dcda-c401-4982-b344-c93863dee885" },
@@ -22,6 +18,10 @@
     { id: "da-sabar-graffiti", nom: "Sabar graffiti", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "African Streetwear",  "Musique",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140149_64613bdd-07b6-4d41-b454-721a309f9518" },
     { id: "da-made-in-senegal", nom: "Made in Senegal, blason", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Made in Senegal",  "Luxe",  "Mode",  "Lion"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140552_fd24e7c8-1ae3-42dd-a8fb-8a98e119aedf" },
     { id: "da-dafa-neex", nom: "Dafa Neex !", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Wolof Expressions",  "Humour",  "Wolof",  "Culture"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140552_1779d909-3b35-46b0-bb88-c73ea9f09b42" },
+    // ----- Tes visuels + marabouts (en tête du catalogue) -----
+    { id: "sn-teranga-collage", nom: "Sénégal Teranga, collage", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-collage", natW: 1444 },
+    { id: "sn-teranga-dakar", nom: "Sénégal Teranga, Dakar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-dakar", natW: 1519 },
+    { id: "sn-renaissance-dakar", nom: "Dakar, Renaissance africaine", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Dakar", "Monument"], vitrine: "#ffffff", local: "designs/sn-renaissance-dakar", natW: 1180 },
     // ----- Collection Signature (techniques haut de gamme) -----
     { id: "sg-vitrail-gainde", nom: "Gaïndé vitrail", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Lion", "Art"], vitrine: "#141414", fichier: "20261201_190355_8ef39ee3-dab3-46e1-b201-9d392a0974d3" },
     { id: "sg-patch-dakar", nom: "Patch brodé Dakar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Dakar", "Vintage"], vitrine: "#ffffff", fichier: "20261201_190354_e5396fb2-cf7d-4854-89c0-4eced1cae49e" },
