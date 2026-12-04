@@ -266,7 +266,7 @@ if ($ressource === 'catalogue') {
 if ($ressource === 'premium' && $id !== '') {
   // Collection Premium et photos portées : image téléchargée une fois depuis le CDN, réduite avec GD si possible, puis mise en cache
   $src = @file_get_contents(dirname(__DIR__) . '/js/designs-premium.js') ?: '';
-  if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '"[^\n]*?fichier:\s*"([\w-]+)"([^\n]*)/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
+  if (!preg_match('/\{\s*id:\s*"' . preg_quote($id, '/') . '"[^\n]*?fichier:\s*"([\w\/-]+)"([^\n]*)/u', $src, $mm) || !preg_match('/const CDN = "(https:\/\/d8j0ntlcm91z4\.cloudfront\.net\/[\w\/]+)";/', $src, $cdn))
     repondre(404, ['erreur' => 'Introuvable']);
   $ext = preg_match('/ext:\s*"(webp|jpg|jpeg|png|mp4)"/', $mm[2], $me) ? $me[1] : 'png';
   $types = ['png' => 'image/png', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'mp4' => 'video/mp4'];
@@ -276,7 +276,7 @@ if ($ressource === 'premium' && $id !== '') {
   if (!is_file($sortie)) {
     $orig = "$D/premium/$id-orig.$ext";
     if (!is_file($orig)) {
-      $url = $cdn[1] . $mm[1] . '.' . $ext; $bin = false;
+      $url = (strpos($mm[1], '/') !== false ? 'https://d8j0ntlcm91z4.cloudfront.net/' : $cdn[1]) . $mm[1] . '.' . $ext; $bin = false;
       if (function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_FOLLOWLOCATION => true]); $bin = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $bin = false; curl_close($ch); }
       else $bin = @file_get_contents($url);
       if (!$bin || strlen($bin) < 100) repondre(502, ['erreur' => 'Image indisponible']);

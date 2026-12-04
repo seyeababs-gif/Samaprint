@@ -1,13 +1,27 @@
-// Collection « Premium » : 114 illustrations haute définition (générées avec Higgsfield, personnages fictifs).
+// Collection « Premium » : illustrations haute définition (générées avec Higgsfield, personnages fictifs).
 // Le serveur télécharge chaque image une seule fois, la redimensionne et la sert depuis le site (api/?r=premium/ID).
 (function () {
   const CFG = window.SAMA_CONFIG || {};
   const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_33tFAnmtBydJTHrZjNdCvemoAtn/hf_";
+  const HOTE = "https://d8j0ntlcm91z4.cloudfront.net/";
+  // Un « fichier » qui contient « / » vient d'un autre compte Higgsfield : chemin complet depuis l'hôte
+  const url = f => (f.includes("/") ? HOTE : CDN) + f;
   const collection = [
     // ----- Tes visuels + marabouts (en tête du catalogue) -----
     { id: "sn-teranga-collage", nom: "Sénégal Teranga, collage", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-collage", natW: 1444 },
     { id: "sn-teranga-dakar", nom: "Sénégal Teranga, Dakar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Sénégal", "Dakar"], vitrine: "#ffffff", local: "designs/sn-teranga-dakar", natW: 1519 },
     { id: "sn-renaissance-dakar", nom: "Dakar, Renaissance africaine", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Dakar", "Monument"], vitrine: "#ffffff", local: "designs/sn-renaissance-dakar", natW: 1180 },
+    // ----- Studio Defnice : 10 directions artistiques (déc. 2026) -----
+    { id: "da-ndank-ndank-ukiyo", nom: "Ndank Ndank, ukiyo-e", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Wolof Expressions",  "Wolof",  "Art",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140325_56c71c1d-fa1f-456a-9abd-15cdb2784047" },
+    { id: "da-car-rapide", nom: "Car Rapide Express", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Dakar Street Culture",  "Dakar",  "Vintage"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140148_fb48dcda-c401-4982-b344-c93863dee885" },
+    { id: "da-lions-teranga", nom: "Lions de la Teranga", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Lions Pride",  "Sport",  "Lion",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140325_c432a89b-895b-4bd1-902c-030d03fb4788" },
+    { id: "da-goree-poster", nom: "Gorée, affiche de voyage", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Senegal Landmarks",  "Voyage",  "Vintage",  "Mer"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140149_77e075d2-5d4f-420d-a9a0-62b5d6b0fb63" },
+    { id: "da-lac-rose-pop", nom: "Lac Rose pop art", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Senegal Landmarks",  "Femme",  "Art",  "Voyage"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140329_5384ef56-9126-46f2-97c2-96d097c0f833" },
+    { id: "da-laamb-3000", nom: "Laamb 3000", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "African Future",  "Sport",  "Geek"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140400_f453ba90-cb6a-4e79-9df8-19226554ca95" },
+    { id: "da-jerejef", nom: "Jërëjëf, ataya", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Teranga Collection",  "Wolof",  "Mode"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140149_6fe35335-cf12-435d-93ee-7055962a748a" },
+    { id: "da-sabar-graffiti", nom: "Sabar graffiti", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "African Streetwear",  "Musique",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140149_64613bdd-07b6-4d41-b454-721a309f9518" },
+    { id: "da-made-in-senegal", nom: "Made in Senegal, blason", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Made in Senegal",  "Luxe",  "Mode",  "Lion"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140552_fd24e7c8-1ae3-42dd-a8fb-8a98e119aedf" },
+    { id: "da-dafa-neex", nom: "Dafa Neex !", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Wolof Expressions",  "Humour",  "Wolof",  "Culture"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140552_1779d909-3b35-46b0-bb88-c73ea9f09b42" },
     // ----- Collection Signature (techniques haut de gamme) -----
     { id: "sg-vitrail-gainde", nom: "Gaïndé vitrail", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Lion", "Art"], vitrine: "#141414", fichier: "20261201_190355_8ef39ee3-dab3-46e1-b201-9d392a0974d3" },
     { id: "sg-patch-dakar", nom: "Patch brodé Dakar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Dakar", "Vintage"], vitrine: "#ffffff", fichier: "20261201_190354_e5396fb2-cf7d-4854-89c0-4eced1cae49e" },
@@ -147,7 +161,7 @@
   collection.forEach(d => {
     d.collection = "Premium";
     if (d.local) { d.src = d.local + ".webp?v=1"; d.mini = d.local + "-m.webp?v=1"; d.natW = d.natW || 2000; return; }
-    d.distant = CDN + d.fichier + ".png";
+    d.distant = url(d.fichier) + ".png";
     d.natW = 2048; // résolution d'origine utilisée pour l'impression
     d.collection = "Premium";
     d.src = CFG.sansServeur ? d.distant : "api/?r=premium/" + d.id;
@@ -166,7 +180,7 @@
     { id: "lb-just-married", design: "pr-just-married", produit: "tshirt", titre: "Just Married", lieu: "Mariage à Saly", fichier: "20261201_171356_a22206d9-7cca-437c-8b46-bc79451d4ec0", ext: "webp" },
   ];
   lookbook.forEach(l => {
-    l.distant = CDN + l.fichier + "." + l.ext;
+    l.distant = url(l.fichier) + "." + l.ext;
     l.src = CFG.sansServeur ? l.distant : "api/?r=premium/" + l.id;
   });
   window.SAMA_LOOKBOOK = lookbook;
@@ -178,7 +192,7 @@
     partage: { id: "partage-defnice", fichier: "20261202_110139_98999ac1-4f0b-479b-8916-cee131b39616", ext: "jpeg" },
   };
   Object.values(medias).forEach(x => {
-    x.distant = CDN + x.fichier + "." + x.ext;
+    x.distant = url(x.fichier) + "." + x.ext;
     x.src = CFG.sansServeur ? x.distant : "api/?r=premium/" + x.id;
   });
   window.SAMA_MEDIAS = medias;
