@@ -22,7 +22,7 @@
     const PLACEMENTS_OBJET = [["centre", "Centré"], ["grand", "Pleine surface"]];
     const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0) + (avecMaillot() ? CFG.prixImpressionFace : 0);
     const createurLien = d.boutique ? `<a href="#/boutique/${esc(d.boutique)}">${esc(d.createur)}</a>` : esc(d.createur);
-    const lien = urlPage("#/design/" + d.id);
+    const lien = (d.fichier || d.local) && location.protocol === "https:" ? location.origin + "/design/" + d.id : urlPage("#/design/" + d.id);
 
     app.innerHTML = `<section class="fiche">
       <div class="fiche-visuel"><div class="fiche-scene" id="scene"></div>

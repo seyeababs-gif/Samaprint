@@ -549,7 +549,7 @@ async function api(req, res, route, q) {
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon" };
 const PUBLICS = ["index.html", "admin.html", "manifest.webmanifest", "sw.js"], DOSSIERS = ["css/", "js/", "mockups/", "icons/", "designs/"];
-function statique(req, res, chemin) {
+function statique(req, res, chemin, pageSeo) {
   let rel = decodeURIComponent(chemin).replace(/^\/+/, "");
   if (rel === "" ) rel = "index.html";
   if (rel === "admin") rel = "admin.html";
@@ -558,12 +558,7 @@ function statique(req, res, chemin) {
   if (!ok || !fichier.startsWith(RACINE)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Page introuvable"); }
   fs.readFile(fichier, (err, contenu) => {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Page introuvable"); }
-    if (rel === "index.html") {
-      // Image de partage WhatsApp/Facebook : les robots exigent une adresse absolue
-      const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
-      const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0] === "http" ? "http" : "https";
-      if (hote) contenu = Buffer.from(contenu.toString("utf8").replace('content="icons/icone-512.png"', `content="${proto}://${hote}/api/?r=premium/partage-defnice"`).replace('<meta property="og:url" content="">', `<meta property="og:url" content="https://${SITE_HOTE}/">`).replace('<link rel="canonical" href="">', `<link rel="canonical" href="https://${SITE_HOTE}/">`));
-    }
+    if (rel === "index.html") contenu = Buffer.from(seo.enrichir(contenu.toString("utf8"), pageSeo || null));
     const ext = path.extname(fichier);
     res.writeHead(200, { "Content-Type": TYPES[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
       "Cache-Control": [".html", ".js", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "public, max-age=2592000" });
@@ -573,6 +568,7 @@ function statique(req, res, chemin) {
 
 // ---------- Domaine principal : www.defnice.com et l'adresse Hostinger provisoire redirigent vers https://defnice.com ----------
 const SITE_HOTE = (process.env.SITE_HOTE || "defnice.com").toLowerCase();
+const seo = require("./lib/seo").creerSeo(RACINE, SITE_HOTE);
 function redirectionDomaine(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") return false;
   const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
@@ -587,11 +583,12 @@ http.createServer(async (req, res) => {
   try {
     if (redirectionDomaine(req, res)) return;
     if (url.pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\nSitemap: https://${SITE_HOTE}/sitemap.xml\n`); }
-    if (url.pathname === "/sitemap.xml") { res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
-      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${SITE_HOTE}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>\n`); }
+      return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nAllow: /api/?r=premium\nDisallow: /api/\nSitemap: https://${SITE_HOTE}/sitemap.xml\n`); }
+    if (url.pathname === "/sitemap.xml") { res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(seo.sitemap()); }
     if (url.pathname === "/api/" || url.pathname === "/api" || url.pathname === "/api/index.php") return await api(req, res, url.searchParams.get("r") || "", url.searchParams);
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { erreur: "Méthode non autorisée" });
+    const pageSeo = seo.page(url.pathname);
+    if (pageSeo || /^\/(design|produit)\/[\w-]+\/?$/.test(url.pathname)) return statique(req, res, "/index.html", pageSeo);
     statique(req, res, url.pathname);
   } catch (e) {
     if (e instanceof ErreurHttp) return json(res, e.code, { erreur: e.message });

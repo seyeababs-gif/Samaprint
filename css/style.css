@@ -635,3 +635,4 @@ label.paie { border-left: 5px solid var(--c); }
 .tendance .carte-design { background: #fff; color: #141414; }
 .btn-wave { background: #1dc8ff; color: #06263a; font-weight: 800; width: 100%; justify-content: center; margin-top: .6rem; }
 .btn-wave:hover { background: #12b5ea; }
+.seo-texte{padding:24px 16px;max-width:720px;margin:0 auto}.seo-texte h1{font-size:1.6rem;margin:0 0 8px}

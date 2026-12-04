@@ -82,6 +82,13 @@
     "": vueAccueil, produits: vueProduits, creer: vueCreer, designs: vueDesigns, volume: vueVolume,
     createurs: vueCreateurs, panier: vuePanier, commande: vueCommande, merci: vueMerci, suivi: vueSuivi
   };
+  // Adresses référencées par Google (/design/ID, /produit/ID, /designs, /produits) : on bascule sur la route #/… équivalente
+  (() => {
+    const m = /^\/(design|produit|designs|produits)(?:\/([\w-]+))?\/?$/.exec(location.pathname);
+    if (!m || location.hash) return;
+    const h = m[1] === "produit" ? "#/creer/" + m[2] : "#/" + m[1] + (m[2] ? "/" + m[2] : "");
+    history.replaceState(null, "", "/" + location.search + h);
+  })();
   // Retour de Wave (?wave=ok&commande=DN-…) : on bascule vers la page de remerciement
   (() => {
     const u = new URLSearchParams(location.search);
@@ -97,6 +104,8 @@
     $("#modale").hidden = true;
     document.body.classList.toggle("mode-editeur", nom === "creer");
     (routes[nom] || vueAccueil)(params, query);
+    const titreD = nom === "design" && DESIGNS.find(d => d.id === params[0]), titreP = nom === "creer" && PRODUITS.find(p => p.id === params[0]);
+    document.title = titreD ? `${titreD.nom} — T-shirt personnalisé | ${CFG.nom}` : titreP ? `${titreP.nom} personnalisé | ${CFG.nom}` : `${CFG.nom} — T-shirts personnalisés au Sénégal`;
     $$(".nav a, .barre-bas a").forEach(a => {
       const h = a.getAttribute("href").replace(/^#\/?/, "").split(/[/?]/)[0];
       a.classList.toggle("actif", h === nom);

@@ -164,3 +164,6 @@ Après 10 tentatives ratées, l'accès est bloqué 15 minutes pour cette adresse
 
 ## Domaine
 Le site principal est **https://defnice.com**. `www.defnice.com` et l'adresse provisoire `*.hostingersite.com` redirigent (301) vers lui ; `robots.txt` et `sitemap.xml` sont générés par le serveur. Pour changer de domaine : variable d'environnement `SITE_HOTE` (ex. `defnice.sn`).
+
+## Référencement (SEO)
+`lib/seo.js` : chaque design et produit a une adresse indexable (`/design/ID`, `/produit/ID`, `/designs`, `/produits`) servie avec son propre titre, sa description, son image, une balise canonique et des données structurées schema.org (Product + prix en XOF, OnlineStore). L'application bascule ensuite sur la route `#/…`. `sitemap.xml` liste toutes ces pages avec leurs images. Les liens partagés d'un design utilisent `/design/ID` (aperçu WhatsApp avec l'image du design).
