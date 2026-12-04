@@ -11,7 +11,7 @@
     const d = DESIGNS.find(x => x.id === params[0]);
     if (!d) { app.innerHTML = `<section class="bloc centre"><h1>Design introuvable</h1><a class="btn btn-primaire" href="#/designs">Voir la marketplace</a></section>`; return; }
     const look = (window.SAMA_LOOKBOOK || []).find(l => l.design === d.id);
-    let p = produit((q && q.produit && PRODUITS.some(x => x.id === q.produit)) ? q.produit : "tshirt"), couleur = d.vitrine || U.VITRINE[d.id] || "#ffffff";
+    let p = produit((q && q.produit && PRODUITS.some(x => x.id === q.produit)) ? q.produit : "tshirt"), couleur = (q && /^#[0-9a-f]{6}$/i.test(q.couleur || "") && q.couleur) || d.vitrine || U.VITRINE[d.id] || "#ffffff";
     if (!p.couleurs.some(c => c.hex === couleur)) couleur = p.couleurs[0].hex;
     const tailles = {};
     // Emplacement du design : mode, décalage vertical, taille, face

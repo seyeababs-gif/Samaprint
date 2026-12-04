@@ -233,7 +233,10 @@
     remplirProduits($("#accueil-produits"), PRODUITS);
     // Incontournables : vraies meilleures ventes dès qu'il y en a assez, sinon la sélection de config.js
     const parId = id => visibles().find(d => d.id === id);
-    const vedettes = (CFG.vedettes || []).map(parId).filter(Boolean).map(d => ({ ...d, badge: "★ Incontournable" }));
+    // Une vedette peut être un id, ou { id, produit, couleur } pour la montrer sur un autre article (ex. sweat blanc)
+    const vedettes = (CFG.vedettes || []).map(v => typeof v === "string" ? { id: v } : v).map(v => {
+      const d = parId(v.id); return d && { ...d, badge: "★ Incontournable", vitrineProduit: v.produit, vitrineCouleur: v.couleur };
+    }).filter(Boolean);
     remplirDesigns($("#accueil-vedettes"), vedettes);
     window.Sama.api("populaires").then(top => {
       const vendus = (Array.isArray(top) ? top : []).map(t => { const d = parId(t.id); return d && { ...d, badge: `🔥 ${t.ventes} vendu${t.ventes > 1 ? "s" : ""}` }; }).filter(Boolean);
@@ -271,12 +274,12 @@
   }
   function remplirDesigns(el, liste) {
     el.innerHTML = liste.map(d => `
-      <a class="carte-design" href="#/design/${d.id}">
+      <a class="carte-design" href="#/design/${d.id}${d.vitrineProduit ? "?produit=" + d.vitrineProduit + (d.vitrineCouleur ? "&couleur=" + encodeURIComponent(d.vitrineCouleur) : "") : ""}">
         <button class="coeur ${window.Sama.Favoris.a(d.id) ? "on" : ""}" data-fav="${d.id}" aria-label="Ajouter aux favoris">${ico("coeur")}</button>
-        <div class="fond-produit vitrine" data-vitrine="${d.id}"></div>
+        <div class="fond-produit vitrine" data-vitrine="${d.id}" data-produit="${d.vitrineProduit || "tshirt"}" data-couleur="${esc(d.vitrineCouleur || "")}"></div>
         <div class="infos"><h3>${esc(d.nom)}</h3><p>par ${esc(d.createur)}</p>
           ${d.badge ? `<span class="badge-nouveau badge-top">${esc(d.badge)}</span>` : d.nouveau ? `<span class="badge-nouveau">Nouveau</span>` : d.collection === "Premium" ? `<span class="badge-nouveau badge-hd">HD</span>` : ""}
-          <div class="pied"><span class="prix">${fcfa(produit("tshirt").prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Voir ${ico("fleche")}</span></div></div>
+          <div class="pied"><span class="prix">${fcfa((produit(d.vitrineProduit || "tshirt") || produit("tshirt")).prix + CFG.prixImpressionFace + d.prix)}</span><span class="utiliser">Voir ${ico("fleche")}</span></div></div>
       </a>`).join("") || `<p class="vide">Aucun design trouvé.</p>`;
     // Rendu progressif des mockups (seulement quand la carte devient visible)
     const io = "IntersectionObserver" in window ? new IntersectionObserver(entrees => entrees.forEach(en => {
@@ -284,7 +287,7 @@
     }), { rootMargin: "200px" }) : null;
     const peindre = box => {
       const d = DESIGNS.find(x => x.id === box.dataset.vitrine);
-      if (d && !box.firstChild) box.appendChild(miniature(produit("tshirt"), d.vitrine || VITRINE[d.id] || "#ffffff", d.mini || d.src, "front", 360));
+      if (d && !box.firstChild) box.appendChild(miniature(produit(box.dataset.produit) || produit("tshirt"), box.dataset.couleur || d.vitrine || VITRINE[d.id] || "#ffffff", d.mini || d.src, "front", 360));
     };
     $$("[data-vitrine]", el).forEach(b => (io ? io.observe(b) : peindre(b)));
   }
