@@ -588,16 +588,38 @@
     if (!policesChargees[nom]) policesChargees[nom] = document.fonts.load(`48px "${nom}"`).catch(() => {});
     return policesChargees[nom];
   }
-  // Rend transparent le fond clair d'une image (logos sur fond blanc)
-  function retirerFond(src, seuil = 236) {
+  // Retire le fond d'une image, quelle que soit sa couleur (blanc, noir, couleur unie, dégradé léger) :
+  // la couleur du fond est déduite des bords, puis on « remplit » depuis les bords tout ce qui lui ressemble.
+  // Les zones de même couleur à l'intérieur du dessin (non reliées au bord) sont conservées.
+  function retirerFond(src, tolerance = 42) {
     return precharger(src).then(img => {
       const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
-      const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
-      const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
-      for (let i = 0; i < px.length; i += 4) {
-        const m = Math.min(px[i], px[i + 1], px[i + 2]);
-        if (m >= seuil) px[i + 3] = 0;
-        else if (m > seuil - 30) px[i + 3] = Math.round(px[i + 3] * (seuil - m) / 30); // bord adouci
+      const W = c.width, H = c.height, ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, W, H), px = d.data;
+      // 1. Couleur dominante des bords (déjà transparents exclus)
+      const compte = new Map(), bord = [];
+      const noter = i => { if (px[i * 4 + 3] < 20) return; bord.push(i); const k = (px[i * 4] >> 4) << 8 | (px[i * 4 + 1] >> 4) << 4 | (px[i * 4 + 2] >> 4); compte.set(k, (compte.get(k) || 0) + 1); };
+      for (let x = 0; x < W; x++) { noter(x); noter((H - 1) * W + x); }
+      for (let y = 1; y < H - 1; y++) { noter(y * W); noter(y * W + W - 1); }
+      if (!bord.length) return src; // déjà transparent
+      let cle = 0, max = 0; compte.forEach((n, k) => { if (n > max) { max = n; cle = k; } });
+      let r = 0, g = 0, b = 0, n = 0;
+      bord.forEach(i => { const k = (px[i * 4] >> 4) << 8 | (px[i * 4 + 1] >> 4) << 4 | (px[i * 4 + 2] >> 4); if (k === cle) { r += px[i * 4]; g += px[i * 4 + 1]; b += px[i * 4 + 2]; n++; } });
+      r /= n; g /= n; b /= n;
+      const dist = i => { const dr = px[i * 4] - r, dg = px[i * 4 + 1] - g, db = px[i * 4 + 2] - b; return Math.sqrt(dr * dr * .3 + dg * dg * .59 + db * db * .11) * 1.7; };
+      // 2. Remplissage depuis les bords : le fond devient transparent, avec un bord adouci
+      const vu = new Uint8Array(W * H), pile = new Int32Array(W * H); let sp = 0;
+      const bande = 28;
+      bord.forEach(i => { if (!vu[i] && dist(i) <= tolerance + bande) { vu[i] = 1; pile[sp++] = i; } });
+      while (sp) {
+        const i = pile[--sp], e = dist(i);
+        if (e <= tolerance) px[i * 4 + 3] = 0;
+        else { px[i * 4 + 3] = Math.min(px[i * 4 + 3], Math.round(255 * (e - tolerance) / bande)); continue; } // bord : on n'avance plus
+        const x = i % W, y = (i / W) | 0;
+        if (x > 0 && !vu[i - 1] && dist(i - 1) <= tolerance + bande) { vu[i - 1] = 1; pile[sp++] = i - 1; }
+        if (x < W - 1 && !vu[i + 1] && dist(i + 1) <= tolerance + bande) { vu[i + 1] = 1; pile[sp++] = i + 1; }
+        if (y > 0 && !vu[i - W] && dist(i - W) <= tolerance + bande) { vu[i - W] = 1; pile[sp++] = i - W; }
+        if (y < H - 1 && !vu[i + W] && dist(i + W) <= tolerance + bande) { vu[i + W] = 1; pile[sp++] = i + W; }
       }
       ctx.putImageData(d, 0, 0);
       return c.toDataURL("image/png");

@@ -390,7 +390,7 @@
                 ${ico("photo")}<b>Importer une photo ou un logo</b><small>PNG, JPG, WEBP ou SVG · 10 Mo max</small>
               </label>
               <ul class="conseils">
-                <li>${ico("check")} Logo sur fond blanc ? Le bouton <b>Retirer le fond</b> le rend transparent.</li>
+                <li>${ico("check")} Logo sur un fond uni (blanc, noir, couleur) ? Le bouton <b>Retirer le fond</b> le rend transparent.</li>
                 <li>${ico("check")} On t'indique la qualité d'impression en direct.</li>
                 <li>${ico("check")} Tu certifies avoir les droits sur l'image importée.</li>
               </ul>
@@ -538,7 +538,7 @@
           </div>
           <div class="bascules"><button class="${o.gras ? "on" : ""}" data-tog="gras"><b>G</b> Gras</button><button class="${o.italique ? "on" : ""}" data-tog="italique"><i>I</i> Italique</button></div>
         ` : ""}
-        ${photo ? `<button class="btn btn-secondaire plein" data-action="fond">${ico("gomme")} ${o.srcOriginal ? "Remettre le fond" : "Retirer le fond blanc"}</button>` : ""}
+        ${photo ? `<button class="btn btn-secondaire plein" data-action="fond">${ico("gomme")} ${o.srcOriginal ? "Remettre le fond" : "Retirer le fond"}</button>` : ""}
         <div class="reglages">
           <label>Taille <output>${Math.round(o.echelle * 100)} %</output><input type="range" min="8" max="400" value="${Math.round(o.echelle * 100)}" data-range="echelle"></label>
           <label>Rotation <output>${o.rot}°</output><input type="range" min="-180" max="180" value="${o.rot}" data-range="rot"></label>
@@ -696,7 +696,7 @@
       const r = new FileReader();
       r.onload = async () => {
         const src = await reduireImage(r.result, 2000);
-        const o = await ed.ajouterImage(src, { nom: f.name.replace(/\.[^.]+$/, "").slice(0, 30) });
+        const brut = f.name.replace(/\.[^.]+$/, ""), o = await ed.ajouterImage(src, { nom: /^(img|image|photo|dsc|pxl|screenshot)[_ -]?\d|^[0-9a-f]{8}-|^\d+$/i.test(brut) || brut.length > 24 ? "Ma photo" : brut });
         const qa = ed.qualite(o);
         toast(qa.niveau === "faible" ? "Image ajoutée, mais sa résolution est faible" : "Image ajoutée", qa.niveau === "faible" ? "erreur" : "ok");
       };
