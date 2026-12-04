@@ -435,6 +435,9 @@ label.paie { border-left: 5px solid var(--c); }
   .ed-panneau.ouvert .feuille { transform: none; }
   .poignee { display: flex !important; justify-content: center; position: sticky; top: 0; z-index: 2; margin: 0 -14px .3rem; padding: .6rem 0 .5rem; border: 0; background: #fff; }
   .poignee i { width: 42px; height: 5px; border-radius: 3px; background: #d6d0c4; }
+  .poignee { align-items: center; padding: .7rem 0 .6rem; touch-action: none; }
+  .poignee-txt { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: .2rem; padding: .3rem .7rem; border-radius: 999px; background: var(--vert-clair); color: var(--vert); font: 600 .82rem/1 var(--corps); }
+  .poignee-txt svg { width: 14px; height: 14px; transform: rotate(90deg); }
   .volet + .volet { border-top: 0; padding-top: 0; margin-top: 0; }
   .props { background: none; border: 0; padding: 0; margin: 0; }
   .choix-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }

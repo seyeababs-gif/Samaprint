@@ -359,7 +359,7 @@
             <button data-outil="tailles" class="seul-mobile">${ico("tailles")}<span>Tailles</span></button>
           </div>
           <div class="feuille" id="feuille">
-            <button class="poignee" data-action="fermer-feuille" aria-label="Fermer le panneau"><i></i></button>
+            <button class="poignee" data-action="fermer-feuille" aria-label="Réduire le panneau"><i></i><span class="poignee-txt">Réduire ${ico("fleche")}</span></button>
             <div class="props" id="props" hidden></div>
 
             <div class="volet" data-volet="produit">
@@ -589,6 +589,29 @@
       ed.ajouterTexte(m.texte, style);
     }
 
+    // ---------- Mobile : réduire le panneau en le glissant vers le bas, ou en touchant l'aperçu ----------
+    (() => {
+      const feuille = $("#feuille"); let y0 = null, dy = 0;
+      feuille.addEventListener("touchstart", e => {
+        const surPoignee = e.target.closest(".poignee");
+        y0 = (surPoignee || feuille.scrollTop <= 0) ? e.touches[0].clientY : null; dy = 0;
+      }, { passive: true });
+      feuille.addEventListener("touchmove", e => {
+        if (y0 === null) return;
+        dy = e.touches[0].clientY - y0;
+        if (dy > 0) { feuille.style.transition = "none"; feuille.style.transform = `translateY(${dy}px)`; } else { y0 = null; feuille.style.transform = ""; }
+      }, { passive: true });
+      feuille.addEventListener("touchend", () => {
+        if (y0 === null) return;
+        feuille.style.transition = ""; feuille.style.transform = "";
+        if (dy > 70) { if (panneau.dataset.outil === "props") { ed.selection = null; ed.rendre(); majUI(); } else outil(""); }
+        y0 = null; dy = 0;
+      });
+      // Toucher l'aperçu en dehors d'un élément referme le panneau pour voir le résultat en grand
+      $(".toile").addEventListener("click", () => {
+        if (estMobile() && !ed.selectionne && panneau.classList.contains("ouvert") && panneau.dataset.outil !== "props") outil("");
+      });
+    })();
     // ---------- Événements ----------
     app.onclick = async e => {
       const t = e.target.closest("button"); if (!t || !app.contains(t)) return;
