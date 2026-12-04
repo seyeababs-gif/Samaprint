@@ -35,7 +35,7 @@ window.SAMA_CONFIG = {
   commissionCreateur: 0.7,
   // Accueil : designs mis en avant tant qu'il n'y a pas assez de ventes réelles
   // (dès 6 designs vendus, l'accueil affiche automatiquement les vraies meilleures ventes)
-  vedettes: ["da-lions-teranga", "da-car-rapide", "da-dafa-neex", "da-goree-poster", "st-arche", "pr-lions-221", "pr-gainde", "sn-teranga-dakar", "pr-ibra-fall-medaillon", "pr-senegal-wax",
+  vedettes: ["da-lions-teranga", "da-car-rapide", "da-dafa-neex", "da-goree-poster", "pr-st-arche-hd", "pr-lions-221", "pr-gainde", "sn-teranga-dakar", "pr-ibra-fall-medaillon", "pr-senegal-wax",
     "ev-joyeux-anniv", "pr-just-married", "pr-galsen-hiphop", "pr-yaay-boy", "sg-vitrail-gainde", "pr-dakar-221"],
   // Bannière « du moment » : à changer selon la saison (Korité, Tabaski, Magal, rentrée, CAN…)
   tendance: {
