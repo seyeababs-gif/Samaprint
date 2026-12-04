@@ -39,7 +39,7 @@
     { id: "sg-monogramme-dn", nom: "Monogramme DN", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Mode", "Luxe"], vitrine: "#ffffff", fichier: "20261202_110136_c83a1ca0-e16a-435f-a507-37873c7555a8" },
     { id: "sg-galsen-wildstyle", nom: "GALSEN wildstyle", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Streetwear", "Musique"], vitrine: "#ffffff", fichier: "20261201_190544_b41b9eda-508d-4ba8-86c8-ca495b46c716" },
     { id: "sg-sunu-gaal-reve", nom: "Sunu Gaal, le rêve", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Signature", "Mer", "Art", "Nature"], vitrine: "#141414", fichier: "20261201_190546_15f04276-bd40-4874-89bd-3a7d46bbac94" },
-    { id: "pr-baye-niass", nom: "Baye Niass, portrait à l'encre", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Religion", "Baye Niass"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_164240_7baadf4f-6db8-4a9e-b611-fa91a36b9615" },
+    { id: "pr-baye-niass", nom: "Baye Niass, portrait à l'encre", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Religion", "Baye Niass"], vitrine: "#ffffff", badge: "Nouveau", local: "designs/pr-baye-niass", natW: 2178, v: 2 },
     { id: "pr-ibra-fall-medaillon", nom: "Mame Cheikh Ibra Fall, médaillon", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Religion", "Baye Fall"], vitrine: "#ffffff", fichier: "20261201_140524_3259fff1-f9f9-492f-97bb-fea316964a43" },
     { id: "pr-ibra-fall-street", nom: "Mame Cheikh Ibra Fall streetwear", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Religion", "Baye Fall", "Streetwear"], vitrine: "#ffffff", fichier: "20261201_140601_1325e1d1-c80e-4d29-8670-3139dbd5c9b7" },
     { id: "pr-st-arche-hd", nom: "Serigne Touba, arche HD", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Culture", "Religion", "Serigne Touba"], vitrine: "#141414", fichier: "20261201_140518_a788c224-7a7f-4f57-b65a-7681b258a751" },
@@ -161,7 +161,7 @@
   ];
   collection.forEach(d => {
     d.collection = "Premium";
-    if (d.local) { d.src = d.local + ".webp?v=1"; d.mini = d.local + "-m.webp?v=1"; d.natW = d.natW || 2000; return; }
+    if (d.local) { d.src = d.local + ".webp?v=" + (d.v || 1); d.mini = d.local + "-m.webp?v=" + (d.v || 1); d.natW = d.natW || 2000; return; }
     d.distant = url(d.fichier) + ".png";
     d.natW = 2048; // résolution d'origine utilisée pour l'impression
     d.collection = "Premium";
