@@ -1,6 +1,6 @@
 // Service worker Defnice : site installable et rapide, même avec un réseau faible.
-const CACHE = "defnice-v11";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icone-192.png"];
+const CACHE = "defnice-v12";
+const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icone-192.png?v=2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
