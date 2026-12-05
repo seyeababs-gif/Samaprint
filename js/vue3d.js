@@ -35,7 +35,9 @@
     // Modèle (mis en cache entre deux ouvertures)
     if (!modeles[opts.modele]) modeles[opts.modele] = new Promise((ok, ko) => new GLTFLoader().load(opts.modele, g => ok(g.scene), undefined, ko));
     const source = await modeles[opts.modele];
-    const racine = source.clone(true);
+    const racine0 = source.clone(true), racine = new THREE.Group(); racine.add(racine0);
+    if (opts.orient) racine0.rotation.set(...opts.orient); // modèle couché (ex. coque) : on le redresse face à la caméra
+    racine.updateMatrixWorld(true);
     // Normalisation : centré, hauteur 2
     const b = new THREE.Box3().setFromObject(racine), taille = new THREE.Vector3(), centre = new THREE.Vector3();
     b.getSize(taille); b.getCenter(centre);
