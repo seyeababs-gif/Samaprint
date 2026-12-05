@@ -348,7 +348,7 @@
             <div class="ed-actions">
               <button class="ic" id="btn-annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler">${ico("annuler")}</button>
               <button class="ic" id="btn-retablir" title="Rétablir" aria-label="Rétablir">${ico("retablir")}</button>
-              <button class="ic" id="btn-apercu" title="Aperçu réaliste" aria-label="Aperçu réaliste" aria-pressed="false">${ico("oeil")}</button>
+              <button class="ic" id="btn-apercu" title="Voir et partager mon article" aria-label="Voir et partager mon article">${ico("oeil")}</button>
               <button class="ic" id="btn-sauver" title="Sauvegarder ma création" aria-label="Sauvegarder ma création">${ico("signet")}</button>
             </div>
           </div>
@@ -396,10 +396,11 @@
                 <input type="file" id="fichier" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
                 ${ico("photo")}<b>Importer une photo ou un logo</b><small>PNG, JPG, WEBP ou SVG · 10 Mo max</small>
               </label>
+              <p class="confidentialite">${ico("bouclier")} <span><b>Ta photo reste sur ton téléphone.</b> Elle n'est envoyée que si tu commandes (pour imprimer ton article) ou si tu sauvegardes ta création dans ton compte. Elle n'est jamais publiée ni réutilisée.</span></p>
               <ul class="conseils">
-                <li>${ico("check")} Logo sur un fond uni (blanc, noir, couleur) ? Le bouton <b>Retirer le fond</b> le rend transparent.</li>
-                <li>${ico("check")} On t'indique la qualité d'impression en direct.</li>
-                <li>${ico("check")} Tu certifies avoir les droits sur l'image importée.</li>
+                <li>${ico("check")} <span>Logo sur un fond uni (blanc, noir, couleur) ? Le bouton <b>Retirer le fond</b> le rend transparent.</span></li>
+                <li>${ico("check")} <span>On t'indique la qualité d'impression en direct.</span></li>
+                <li>${ico("check")} <span>Tu certifies avoir les droits sur l'image importée.</span></li>
               </ul>
             </div>
 
@@ -649,7 +650,8 @@
       else if ("propContour" in d) { ed.modifier({ contour: d.propContour }); t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t)); }
       else if (t.id === "btn-annuler") { ed.annuler(); dernierSel = undefined; majUI(); }
       else if (t.id === "btn-retablir") { ed.retablir(); dernierSel = undefined; majUI(); }
-      else if (t.id === "btn-apercu") {
+      else if (t.id === "btn-apercu") { ouvrirVitrine(); }
+      else if (t.id === "btn-apercu-ancien") {
         ed.apercuPur = !ed.apercuPur; t.setAttribute("aria-pressed", ed.apercuPur); t.classList.toggle("on", ed.apercuPur);
         if (ed.apercuPur) ed.selection = null;
         ed.rendre(); majUI();
@@ -735,6 +737,56 @@
         <div class="apercus-modale">${Object.values(apercus).map(s => `<img src="${s}" alt="">`).join("")}</div>
         <p>${esc(ligne.nom)} · ${esc(ligne.couleurNom)} · ${qte} pièce${qte > 1 ? "s" : ""}</p>
         <div class="cta colonne"><a class="btn btn-primaire" href="#/panier" data-fermer>Voir le panier et commander</a><button class="btn btn-secondaire" data-fermer>Continuer à personnaliser</button></div>`);
+    }
+
+    // ---------- Vitrine : aperçu animé devant/dos + partage de l'image (inspiré des maquettes animées) ----------
+    function ouvrirVitrine() {
+      const sel = ed.selection; ed.selection = null;
+      const faces = ed.facesPersonnalisees(), vues = faces.length ? faces : [ed.vue];
+      const img = vues.map(v => ed.apercu(v, 720, "image/png"));
+      ed.selection = sel; ed.rendre();
+      const deux = img.length > 1;
+      afficherModale(`<h2>Ton ${esc(ed.produit.nom.toLowerCase())}</h2>
+        <div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">
+          <img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}
+        </div><div class="v3d-ombre"></div></div>
+        <p class="petit">${deux ? "Devant et dos, tel qu'il sera imprimé." : "Tel qu'il sera imprimé."} Envoie-le à tes amis avant de commander !</p>
+        <div class="cta colonne"><button class="btn btn-whatsapp" id="v3d-partager">${ico("partager")} Partager mon ${esc(ed.produit.nom.split(" ")[0].toLowerCase())}</button>
+        <button class="btn btn-secondaire" id="v3d-telecharger">Télécharger l'image</button></div>`);
+      const fabriquer = async () => {
+        const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+        const x = c.getContext("2d"); x.fillStyle = "#f6f3ec"; x.fillRect(0, 0, W, H);
+        const charger = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+        const ims = await Promise.all(img.map(charger)), logo = await charger("icons/logo-d-96.png?v=5");
+        if (ims.length === 1) x.drawImage(ims[0], 90, 170, 900, 900 * ims[0].height / ims[0].width);
+        else ims.forEach((im, k) => {
+          const w = 520, h = w * im.height / im.width, y = 170 + (H - 150 - 170 - h - 60) / 2;
+          x.drawImage(im, 13 + k * 534, y, w, h);
+          x.fillStyle = "#6b665c"; x.font = "600 34px 'DM Sans', sans-serif"; x.textAlign = "center";
+          x.fillText(k ? "Dos" : "Devant", 13 + k * 534 + w / 2, y + h + 50); x.textAlign = "left";
+        });
+        if (logo) x.drawImage(logo, 60, 50, 84, 84);
+        x.fillStyle = "#151515"; x.font = "800 50px 'DM Sans', sans-serif"; x.fillText("Def", 162, 110);
+        const l = x.measureText("Def").width; x.fillStyle = "#0a8a3a"; x.fillText("nice", 162 + l, 110);
+        x.fillStyle = "#0a5c36"; x.fillRect(0, H - 150, W, 150);
+        x.fillStyle = "#fff"; x.font = "700 44px 'DM Sans', sans-serif"; x.textAlign = "center";
+        x.fillText("Crée le tien sur defnice.com", W / 2, H - 82);
+        x.font = "500 30px 'DM Sans', sans-serif"; x.fillStyle = "#cfe8d8"; x.fillText("Imprimé à Dakar · Livré partout au Sénégal", W / 2, H - 34);
+        return new Promise(ok => c.toBlob(ok, "image/jpeg", .9));
+      };
+      const nomFichier = "ma-creation-defnice.jpg";
+      $("#v3d-telecharger").onclick = async () => {
+        const b = await fabriquer(), u = URL.createObjectURL(b), a = document.createElement("a");
+        a.href = u; a.download = nomFichier; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      };
+      $("#v3d-partager").onclick = async () => {
+        const b = await fabriquer(), f = new File([b], nomFichier, { type: "image/jpeg" });
+        const texte = `Regarde mon ${ed.produit.nom.toLowerCase()} personnalisé ! Crée le tien sur ${location.origin}`;
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: texte }); return; }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        $("#v3d-telecharger").click(); window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
+      };
     }
 
     // ---------- Démarrage ----------
