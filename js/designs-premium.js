@@ -193,6 +193,15 @@
     partage: { id: "partage-defnice", fichier: "20261202_110139_98999ac1-4f0b-479b-8916-cee131b39616", ext: "jpeg" },
     // Modèles 3D (Higgsfield / Meshy 7) pour la vue 3D de l'éditeur
     modeleTshirt: { id: "modele-3d-tshirt", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_133006_9eb76cba-96e3-40a4-b281-8d2d1261c930", ext: "glb" },
+    modeleHoodie: { id: "modele-3d-hoodie", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_140908_1a5ff186-5160-4dfb-81b2-c94822a194bd", ext: "glb" },
+    modelePolo: { id: "modele-3d-polo", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141210_ce9152ea-d2a7-4fa3-b8f5-22d2e222a29e", ext: "glb" },
+    modeleTshirtFemme: { id: "modele-3d-tshirt-femme", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141211_c1791d03-eef7-4a65-ae68-f325e63d372d", ext: "glb" },
+    modeleManchesLongues: { id: "modele-3d-manches-longues", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141211_03cb7520-6fd7-4783-9a0a-6bb234a12733", ext: "glb" },
+    modeleDebardeur: { id: "modele-3d-debardeur", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141212_195a47bf-fbc8-4715-aaba-b098befed2fc", ext: "glb" },
+    modeleCasquette: { id: "modele-3d-casquette", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141343_3880948b-c64b-4839-a3cb-5e0e23d3f392", ext: "glb" },
+    modeleTote: { id: "modele-3d-tote", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141344_96278fdd-ab43-4688-8c55-461daf3aa35a", ext: "glb" },
+    modeleCoussin: { id: "modele-3d-coussin", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141345_bf2f7238-1514-4783-9b0f-ee7037d0dc1d", ext: "glb" },
+    modeleCoque: { id: "modele-3d-coque", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_141346_591e2425-30f4-41e5-9160-87937cfab293", ext: "glb" },
     modeleMug: { id: "modele-3d-mug", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_133008_69086d9b-f7bc-4dd8-ae16-c9d8edcddd5c", ext: "glb" },
   };
   Object.values(medias).forEach(x => {

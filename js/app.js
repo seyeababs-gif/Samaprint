@@ -775,12 +775,23 @@
       ed.selection = sel; ed.rendre();
       const deux = img.length > 1, M = window.SAMA_MEDIAS || {};
       // Vraie 3D (modèle Higgsfield) pour le t-shirt et le mug ; sinon aperçu 2D pivotant
-      const R3D = { tshirt: { modele: M.modeleTshirt, type: "textile", boite: { front: [-0.347, 0.349, -0.408, 0.718], back: [-0.363, 0.363, -0.389, 0.668] } },
+      // cadres : contour du produit sur sa photo (éditeur 500 × 560), pour placer la zone d'impression sur le modèle 3D
+      const R3D = { tshirt: { modele: M.modeleTshirt, cadres: { front: [20, 17.5, 479.5, 546.5], back: [29.5, 17, 470.5, 547] } },
+        "tshirt-femme": { modele: M.modeleTshirtFemme, cadres: { front: [28.5, 17.5, 470.5, 546], back: [50.5, 17, 449.5, 547] } },
+        polo: { modele: M.modelePolo, cadres: { front: [25, 17.5, 475, 546], back: [44, 17.5, 455.5, 546] } },
+        hoodie: { modele: M.modeleHoodie, cadres: { front: [37.5, 17.5, 463.5, 545.5], back: [34.5, 17, 465.5, 547] } },
+        "manches-longues": { modele: M.modeleManchesLongues, cadres: { front: [32, 17.5, 468.5, 546.5], back: [44, 17, 455.5, 547] } },
+        debardeur: { modele: M.modeleDebardeur, cadres: { front: [96, 17.5, 404.5, 545.5], back: [104.5, 17, 395, 547] } },
+        casquette: { modele: M.modeleCasquette, cadres: { front: [44, 58, 455.5, 505.5] } },
+        tote: { modele: M.modeleTote, cadres: { front: [81.5, 18, 418, 546], back: [81.5, 18, 418, 546] } },
+        coussin: { modele: M.modeleCoussin, cadres: { front: [35.5, 75.5, 465, 488.5] } },
+        coque: { modele: M.modeleCoque, orient: [Math.PI / 2, 0, 0], cadres: { front: [111.5, 17, 388.5, 546.5] } },
         mug: { modele: M.modeleMug, type: "mug", cyl: { arc: 1.61, y0: -0.563, y1: 0.55 } } }[ed.produit.id];
+      if (R3D && !R3D.type) { R3D.type = "textile"; R3D.zones = Object.fromEntries(Object.entries(ed.produit.vues).map(([v, d]) => [v, d.zone])); }
       const vraie3d = R3D && R3D.modele && window.SamaVue3D && window.WebGLRenderingContext;
       const mug3d = !vraie3d && ed.produit.id === "mug" && window.SamaMug3D;
       const apercuHtml = vraie3d
-        ? `<div class="vue-3d" id="vue-3d"><span class="chargement-3d">Chargement de la 3D…</span></div><p class="petit"><b>Fais tourner ${ed.produit.id === "mug" ? "le mug" : "le t-shirt"} avec ton doigt${deux ? " pour voir le dos" : ""}.</b> Envoie-le à tes amis avant de commander !</p>`
+        ? `<div class="vue-3d" id="vue-3d"><span class="chargement-3d">Chargement de la 3D…</span></div><p class="petit"><b>Fais-le tourner avec ton doigt${deux ? " pour voir le dos" : ""}.</b> Envoie-le à tes amis avant de commander !</p>`
         : mug3d
         ? `<div class="mug-3d" id="mug-3d"></div><p class="petit"><b>Fais tourner le mug avec ton doigt.</b> Envoie-le à tes amis avant de commander !</p>`
         : `<div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">

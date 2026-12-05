@@ -53,6 +53,12 @@
     const vide = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); vide.needsUpdate = true;
     const teinte = new THREE.Color(opts.couleur || "#ffffff");
     const bn = new THREE.Box3().setFromObject(racine);
+    // Cadrage automatique : l'objet remplit la vue, quelle que soit sa forme (casquette large, coque fine…)
+    if (opts.type !== "mug") {
+      const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), h = bn.max.y - bn.min.y, l = Math.max(bn.max.x - bn.min.x, bn.max.z - bn.min.z);
+      const d = Math.max(h / 2 / t, l / 2 / t / camera.aspect) * 1.18 + (bn.max.z - bn.min.z) / 2;
+      camera.position.set(0, 0.12 * h / 2, d); camera.lookAt(0, 0, 0);
+    }
     // Zone d'impression sur le modèle : la photo du produit (cadre) et le modèle 3D ont la même silhouette,
     // on convertit donc la zone de l'éditeur (coordonnées 500 × 560) en coordonnées du modèle.
     const versModele = (cadre, z, dos) => {
