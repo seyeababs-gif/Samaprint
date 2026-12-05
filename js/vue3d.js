@@ -27,7 +27,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, largeur / hauteur, 0.1, 50);
-    camera.position.set(0, 0.15, 4.6); camera.lookAt(0, 0, 0);
+    camera.position.set(0, opts.type === "mug" ? 1.05 : 0.15, opts.type === "mug" ? 4.9 : 4.6); camera.lookAt(0, -0.05, 0);
     scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c4, 1.35));
     const cle = new THREE.DirectionalLight(0xffffff, 1.6); cle.position.set(2.2, 3, 3.5); scene.add(cle);
     const contre = new THREE.DirectionalLight(0xffffff, 0.55); contre.position.set(-3, 1.5, -2.5); scene.add(contre);
@@ -59,6 +59,7 @@
     racine.traverse(o => {
       if (!o.isMesh) return;
       const m = o.material = o.material.clone();
+      if (opts.type === "mug") { m.roughness = 0.28; m.metalness = 0; } // céramique brillante
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, {
           uFront: { value: tF || vide }, uBack: { value: tB || vide }, uTeinte: { value: teinte },
@@ -89,8 +90,8 @@
                 vec2 uv = vec2(ang / uCyl.x + 0.5, (vP.y - uCyl.y) / (uCyl.z - uCyl.y));
                 if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) d = texture2D(uFront, uv);
               }
-            } else if (vN.z > 0.15) d = motif(uFront, uBoxF, vP.x, vP.y);
-            else if (vN.z < -0.15) d = motif(uBack, uBoxB, -vP.x, vP.y);
+            } else if (vN.z > 0.1) { d = motif(uFront, uBoxF, vP.x, vP.y); d.a *= smoothstep(0.1, 0.45, vN.z); }
+            else if (vN.z < -0.1) { d = motif(uBack, uBoxB, -vP.x, vP.y); d.a *= smoothstep(0.1, 0.45, -vN.z); }
             diffuseColor.rgb = mix(diffuseColor.rgb, d.rgb * mix(1.0, lumTissu, 0.85), d.a);`);
       };
       m.needsUpdate = true;

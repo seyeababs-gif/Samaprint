@@ -191,6 +191,9 @@
     heroVideo: { id: "hero-video", fichier: "20261201_172803_ef4eac2d-88c0-4b82-b57b-3a44837092ec", ext: "mp4" },
     pubVerticale: { id: "pub-verticale", fichier: "20261201_172806_80b5461c-0676-410c-9a80-ae5ed667f44b", ext: "mp4" },
     partage: { id: "partage-defnice", fichier: "20261202_110139_98999ac1-4f0b-479b-8916-cee131b39616", ext: "jpeg" },
+    // Modèles 3D (Higgsfield / Meshy 7) pour la vue 3D de l'éditeur
+    modeleTshirt: { id: "modele-3d-tshirt", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_133006_9eb76cba-96e3-40a4-b281-8d2d1261c930", ext: "glb" },
+    modeleMug: { id: "modele-3d-mug", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261205_133008_69086d9b-f7bc-4dd8-ae16-c9d8edcddd5c", ext: "glb" },
   };
   Object.values(medias).forEach(x => {
     x.distant = url(x.fichier) + "." + x.ext;

@@ -668,3 +668,6 @@ label.paie { border-left: 5px solid var(--c); }
 .v3d-reflet { position: absolute; inset: 0; border-radius: 16px; pointer-events: none; opacity: .2; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) 50% 0 / 300% 100% no-repeat; mix-blend-mode: soft-light; transform: translateZ(1px); }
 .recto-verso .v3d-reflet { display: none; }
 .vitrine-3d { background: radial-gradient(closest-side, #f6f3ec, transparent); border-radius: 50%; }
+.vue-3d { position: relative; display: flex; justify-content: center; align-items: center; min-height: 300px; margin: .2rem auto .4rem; width: min(340px, 82vw); background: radial-gradient(closest-side, #f6f3ec, transparent); }
+.vue-3d canvas { display: block; }
+.chargement-3d { position: absolute; font-size: .85rem; color: var(--doux); }

@@ -773,8 +773,15 @@
       const faces = ed.facesPersonnalisees(), vues = faces.length ? faces : [ed.vue];
       const img = vues.map(v => ed.apercu(v, 720, "image/png", null));
       ed.selection = sel; ed.rendre();
-      const deux = img.length > 1, mug3d = ed.produit.id === "mug" && window.SamaMug3D;
-      const apercuHtml = mug3d
+      const deux = img.length > 1, M = window.SAMA_MEDIAS || {};
+      // Vraie 3D (modèle Higgsfield) pour le t-shirt et le mug ; sinon aperçu 2D pivotant
+      const R3D = { tshirt: { modele: M.modeleTshirt, type: "textile", boite: { front: [-0.347, 0.349, -0.408, 0.718], back: [-0.363, 0.363, -0.389, 0.668] } },
+        mug: { modele: M.modeleMug, type: "mug", cyl: { arc: 1.61, y0: -0.563, y1: 0.55 } } }[ed.produit.id];
+      const vraie3d = R3D && R3D.modele && window.SamaVue3D && window.WebGLRenderingContext;
+      const mug3d = !vraie3d && ed.produit.id === "mug" && window.SamaMug3D;
+      const apercuHtml = vraie3d
+        ? `<div class="vue-3d" id="vue-3d"><span class="chargement-3d">Chargement de la 3D…</span></div><p class="petit"><b>Fais tourner ${ed.produit.id === "mug" ? "le mug" : "le t-shirt"} avec ton doigt${deux ? " pour voir le dos" : ""}.</b> Envoie-le à tes amis avant de commander !</p>`
+        : mug3d
         ? `<div class="mug-3d" id="mug-3d"></div><p class="petit"><b>Fais tourner le mug avec ton doigt.</b> Envoie-le à tes amis avant de commander !</p>`
         : `<div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">
           <img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}<i class="v3d-reflet"></i>
@@ -783,7 +790,16 @@
       afficherModale(`<h2>Ton ${esc(ed.produit.nom.toLowerCase())}</h2>${apercuHtml}
         <div class="cta colonne"><button class="btn btn-whatsapp" id="v3d-partager">${ico("partager")} Partager mon ${esc(ed.produit.nom.split(" ")[0].toLowerCase())}</button>
         <button class="btn btn-secondaire" id="v3d-telecharger">Télécharger l'image</button></div>`);
-      if (!mug3d) pivoter($(".vitrine-3d"), deux);
+      if (vraie3d) {
+        const boite3d = $("#vue-3d"), faces3d = { front: ed.fichierImpression("front", 3) };
+        if (ed.produit.vues.back) faces3d.back = ed.fichierImpression("back", 3);
+        window.SamaVue3D.ouvrir(boite3d, { ...R3D, modele: R3D.modele.src, faces: faces3d, couleur: ed.couleur })
+          .then(() => { const c = boite3d.querySelector(".chargement-3d"); if (c) c.remove(); })
+          .catch(() => { // pas de WebGL ou réseau trop lent : aperçu 2D à la place
+            boite3d.outerHTML = `<div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte"><img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}<i class="v3d-reflet"></i></div><div class="v3d-ombre"></div></div>`;
+            pivoter($(".vitrine-3d"), deux);
+          });
+      } else if (!mug3d) pivoter($(".vitrine-3d"), deux);
       if (mug3d) {
         const vue = ed.produit.vues.front, z = vue.zone, cyl = vue.cylindre || { r: z.w };
         window.SamaMug3D.ouvrir($("#mug-3d"), { texture: ed.fichierImpression("front", 3), couleur: ed.couleur, arc: z.w / cyl.r, hauteurDesign: 0.78 });
