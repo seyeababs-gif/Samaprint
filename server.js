@@ -357,7 +357,7 @@ async function api(req, res, route, q) {
   if (ressource === "premium" && id && m === "GET") {
     const fichier = await premium.obtenir(id, q.get("t") === "m" ? "m" : "g").catch(e => { console.warn("Premium", id, e.message); return null; });
     if (!fichier) erreur(404, "Image indisponible");
-    const type = fichier.endsWith(".webp") ? "image/webp" : /\.jpe?g$/.test(fichier) ? "image/jpeg" : fichier.endsWith(".mp4") ? "video/mp4" : "image/png";
+    const type = fichier.endsWith(".webp") ? "image/webp" : /\.jpe?g$/.test(fichier) ? "image/jpeg" : fichier.endsWith(".mp4") ? "video/mp4" : fichier.endsWith(".glb") ? "model/gltf-binary" : "image/png";
     const taille = fs.statSync(fichier).size, entetes = { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Accept-Ranges": "bytes" };
     // Lecture partielle (Range) : indispensable pour la vidéo sur iPhone
     const plage = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
