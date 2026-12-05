@@ -739,22 +739,51 @@
         <div class="cta colonne"><a class="btn btn-primaire" href="#/panier" data-fermer>Voir le panier et commander</a><button class="btn btn-secondaire" data-fermer>Continuer à personnaliser</button></div>`);
     }
 
+    // Rotation au doigt de l'aperçu (effet 3D) : perspective, reflet de lumière qui glisse, inertie
+    function pivoter(boite, rectoVerso) {
+      const carte = boite.querySelector(".v3d-carte"), reflet = boite.querySelector(".v3d-reflet");
+      let angle = 0, glisse = false, x0 = 0, vit = 0, actif = false;
+      const appliquer = () => {
+        if (!rectoVerso) angle = Math.max(-38, Math.min(38, angle));
+        carte.style.transform = `rotateY(${angle}deg)`;
+        const a = ((angle % 360) + 360) % 360, vu = a > 90 && a < 270 ? a - 180 : (a > 180 ? a - 360 : a);
+        reflet.style.opacity = String(0.15 + Math.abs(vu) / 90 * 0.45);
+        reflet.style.backgroundPosition = `${50 - vu * 1.6}% 0`;
+      };
+      const boucle = () => {
+        if (!boite.isConnected) return;
+        if (!glisse && Math.abs(vit) > 0.05) { angle += vit; vit *= 0.93; appliquer(); }
+        else if (!glisse && rectoVerso) { // revient doucement sur la face la plus proche
+          const cible = Math.round(angle / 180) * 180; angle += (cible - angle) * 0.08; appliquer();
+        } else if (!glisse && !rectoVerso) { angle *= 0.92; appliquer(); }
+        requestAnimationFrame(boucle);
+      };
+      boite.addEventListener("pointerdown", e => {
+        if (!actif) { actif = true; boite.classList.add("manuel"); requestAnimationFrame(boucle); }
+        glisse = true; x0 = e.clientX; vit = 0; boite.setPointerCapture(e.pointerId);
+      });
+      boite.addEventListener("pointermove", e => { if (!glisse) return; const d = (e.clientX - x0) * 0.6; x0 = e.clientX; angle += d; vit = d; appliquer(); });
+      const lacher = () => { glisse = false; };
+      boite.addEventListener("pointerup", lacher); boite.addEventListener("pointercancel", lacher);
+    }
+
     // ---------- Vitrine : aperçu animé devant/dos + partage de l'image (inspiré des maquettes animées) ----------
     function ouvrirVitrine() {
       const sel = ed.selection; ed.selection = null;
       const faces = ed.facesPersonnalisees(), vues = faces.length ? faces : [ed.vue];
-      const img = vues.map(v => ed.apercu(v, 720, "image/png"));
+      const img = vues.map(v => ed.apercu(v, 720, "image/png", null));
       ed.selection = sel; ed.rendre();
       const deux = img.length > 1, mug3d = ed.produit.id === "mug" && window.SamaMug3D;
       const apercuHtml = mug3d
         ? `<div class="mug-3d" id="mug-3d"></div><p class="petit"><b>Fais tourner le mug avec ton doigt.</b> Envoie-le à tes amis avant de commander !</p>`
         : `<div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">
-          <img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}
+          <img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}<i class="v3d-reflet"></i>
           </div><div class="v3d-ombre"></div></div>
-          <p class="petit">${deux ? "Devant et dos, tel qu'il sera imprimé." : "Tel qu'il sera imprimé."} Envoie-le à tes amis avant de commander !</p>`;
+          <p class="petit"><b>Fais-le pivoter avec ton doigt${deux ? " pour voir le dos" : ""}.</b> Envoie-le à tes amis avant de commander !</p>`;
       afficherModale(`<h2>Ton ${esc(ed.produit.nom.toLowerCase())}</h2>${apercuHtml}
         <div class="cta colonne"><button class="btn btn-whatsapp" id="v3d-partager">${ico("partager")} Partager mon ${esc(ed.produit.nom.split(" ")[0].toLowerCase())}</button>
         <button class="btn btn-secondaire" id="v3d-telecharger">Télécharger l'image</button></div>`);
+      if (!mug3d) pivoter($(".vitrine-3d"), deux);
       if (mug3d) {
         const vue = ed.produit.vues.front, z = vue.zone, cyl = vue.cylindre || { r: z.w };
         window.SamaMug3D.ouvrir($("#mug-3d"), { texture: ed.fichierImpression("front", 3), couleur: ed.couleur, arc: z.w / cyl.r, hauteurDesign: 0.78 });

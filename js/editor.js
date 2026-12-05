@@ -382,12 +382,12 @@
     }
 
     // ---------- Exports ----------
-    apercu(vue = this.vue, taille = 320, format = "image/jpeg") {
+    apercu(vue = this.vue, taille = 320, format = "image/jpeg", fond = "#f2efe8") {
       const off = document.createElement("canvas"); off.width = W * 2; off.height = H * 2;
       const c = off.getContext("2d");
       this.rendre(c, vue, false, 2);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-over";
-      c.fillStyle = "#f2efe8"; c.fillRect(0, 0, off.width, off.height);
+      if (fond) { c.fillStyle = fond; c.fillRect(0, 0, off.width, off.height); }
       const out = document.createElement("canvas");
       out.width = taille; out.height = Math.round(taille * H / W);
       const oc = out.getContext("2d"); oc.imageSmoothingQuality = "high";
