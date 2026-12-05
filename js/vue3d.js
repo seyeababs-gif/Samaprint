@@ -60,20 +60,31 @@
       if (!o.isMesh) return;
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); // certains modèles n'ont pas de normales
       const m = o.material = o.material.clone();
+      // Luminance moyenne de la texture du modèle : sert de référence pour garder les plis sans assombrir le tissu
+      let lumRef = 0.86;
+      try {
+        const im = m.map && m.map.image;
+        if (im) {
+          const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 32, 32);
+          const px = g.getImageData(0, 0, 32, 32).data; let t = 0, n = 0;
+          for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 128) continue; const l = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; t += Math.pow(l, 2.2); n++; }
+          if (n) lumRef = Math.max(0.05, t / n * 1.08);
+        }
+      } catch (e) { /* texture non lisible : valeur par défaut */ }
       if (opts.type === "mug") { m.roughness = 0.28; m.metalness = 0; } // céramique brillante
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, {
           uFront: { value: tF || vide }, uBack: { value: tB || vide }, uTeinte: { value: teinte },
           uBoxF: { value: new THREE.Vector4(...bf) }, uBoxB: { value: new THREE.Vector4(...bb) },
           uMug: { value: opts.type === "mug" ? 1 : 0 }, uCyl: { value: new THREE.Vector3(cyl.arc, cyl.y0, cyl.y1) }, uAxe: { value: axe }, uRayon: { value: rayon },
-          uNorm: { value: o.matrixWorld.clone() }, // repère normalisé du modèle (pivot encore à l'identité)
+          uNorm: { value: o.matrixWorld.clone() }, uLumRef: { value: lumRef }, // repère normalisé du modèle (pivot encore à l'identité)
         });
         sh.vertexShader = sh.vertexShader
           .replace("#include <common>", "#include <common>\nuniform mat4 uNorm; varying vec3 vP; varying vec3 vN;")
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = (uNorm * vec4(position, 1.0)).xyz; vN = normalize(mat3(uNorm) * normal);");
         sh.fragmentShader = sh.fragmentShader
           .replace("#include <common>", `#include <common>
-            uniform sampler2D uFront; uniform sampler2D uBack; uniform vec3 uTeinte; uniform vec4 uBoxF; uniform vec4 uBoxB;
+            uniform float uLumRef; uniform sampler2D uFront; uniform sampler2D uBack; uniform vec3 uTeinte; uniform vec4 uBoxF; uniform vec4 uBoxB;
             uniform float uMug; uniform vec3 uCyl; uniform vec2 uAxe; uniform float uRayon; varying vec3 vP; varying vec3 vN;
             vec4 motif(sampler2D t, vec4 bx, float x, float y) {
               vec2 uv = vec2((x - bx.x) / (bx.y - bx.x), (y - bx.z) / (bx.w - bx.z));
@@ -81,7 +92,7 @@
               return texture2D(t, uv);
             }`)
           .replace("#include <map_fragment>", `#include <map_fragment>
-            float lumTissu = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) / 0.86, 0.0, 1.25);
+            float lumTissu = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) / uLumRef, 0.0, 1.2);
             diffuseColor.rgb = mix(diffuseColor.rgb, uTeinte * lumTissu, 0.92);
             vec4 d = vec4(0.0);
             if (uMug > 0.5) {
