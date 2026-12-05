@@ -58,6 +58,7 @@
 
     racine.traverse(o => {
       if (!o.isMesh) return;
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); // certains modèles n'ont pas de normales
       const m = o.material = o.material.clone();
       if (opts.type === "mug") { m.roughness = 0.28; m.metalness = 0; } // céramique brillante
       m.onBeforeCompile = sh => {
