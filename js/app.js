@@ -745,14 +745,20 @@
       const faces = ed.facesPersonnalisees(), vues = faces.length ? faces : [ed.vue];
       const img = vues.map(v => ed.apercu(v, 720, "image/png"));
       ed.selection = sel; ed.rendre();
-      const deux = img.length > 1;
-      afficherModale(`<h2>Ton ${esc(ed.produit.nom.toLowerCase())}</h2>
-        <div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">
+      const deux = img.length > 1, mug3d = ed.produit.id === "mug" && window.SamaMug3D;
+      const apercuHtml = mug3d
+        ? `<div class="mug-3d" id="mug-3d"></div><p class="petit"><b>Fais tourner le mug avec ton doigt.</b> Envoie-le à tes amis avant de commander !</p>`
+        : `<div class="vitrine-3d${deux ? " recto-verso" : ""}"><div class="v3d-carte">
           <img class="v3d-face" src="${img[0]}" alt="Devant">${deux ? `<img class="v3d-face v3d-dos" src="${img[1]}" alt="Dos">` : ""}
-        </div><div class="v3d-ombre"></div></div>
-        <p class="petit">${deux ? "Devant et dos, tel qu'il sera imprimé." : "Tel qu'il sera imprimé."} Envoie-le à tes amis avant de commander !</p>
+          </div><div class="v3d-ombre"></div></div>
+          <p class="petit">${deux ? "Devant et dos, tel qu'il sera imprimé." : "Tel qu'il sera imprimé."} Envoie-le à tes amis avant de commander !</p>`;
+      afficherModale(`<h2>Ton ${esc(ed.produit.nom.toLowerCase())}</h2>${apercuHtml}
         <div class="cta colonne"><button class="btn btn-whatsapp" id="v3d-partager">${ico("partager")} Partager mon ${esc(ed.produit.nom.split(" ")[0].toLowerCase())}</button>
         <button class="btn btn-secondaire" id="v3d-telecharger">Télécharger l'image</button></div>`);
+      if (mug3d) {
+        const vue = ed.produit.vues.front, z = vue.zone, cyl = vue.cylindre || { r: z.w };
+        window.SamaMug3D.ouvrir($("#mug-3d"), { texture: ed.fichierImpression("front", 3), couleur: ed.couleur, arc: z.w / cyl.r, hauteurDesign: 0.78 });
+      }
       const fabriquer = async () => {
         const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
         const x = c.getContext("2d"); x.fillStyle = "#f6f3ec"; x.fillRect(0, 0, W, H);
