@@ -50,10 +50,19 @@
     const [tF, tB] = await Promise.all([tex(opts.faces && opts.faces.front), tex(opts.faces && opts.faces.back)]);
     const vide = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); vide.needsUpdate = true;
     const teinte = new THREE.Color(opts.couleur || "#ffffff");
-    const bf = (opts.boite && opts.boite.front) || [-0.3, 0.3, -0.4, 0.4], bb = (opts.boite && opts.boite.back) || bf;
+    const bn = new THREE.Box3().setFromObject(racine);
+    // Zone d'impression sur le modèle : la photo du produit (cadre) et le modèle 3D ont la même silhouette,
+    // on convertit donc la zone de l'éditeur (coordonnées 500 × 560) en coordonnées du modèle.
+    const versModele = (cadre, z, dos) => {
+      const [c0, r0, c1, r1] = cadre, xa = dos ? -bn.max.x : bn.min.x, xb = dos ? -bn.min.x : bn.max.x;
+      const X = ex => xa + (ex - c0) / (c1 - c0) * (xb - xa), Y = ey => bn.max.y - (ey - r0) / (r1 - r0) * (bn.max.y - bn.min.y);
+      return [X(z.x), X(z.x + z.w), Y(z.y + z.h), Y(z.y)];
+    };
+    const auto = v => opts.cadres && opts.cadres[v] && opts.zones && opts.zones[v] ? versModele(opts.cadres[v], opts.zones[v], v === "back") : null;
+    const bf = (opts.boite && opts.boite.front) || auto("front") || [-0.3, 0.3, -0.4, 0.4], bb = (opts.boite && opts.boite.back) || auto("back") || bf;
     const cyl = opts.cyl || { arc: 1.6, y0: -0.6, y1: 0.6 };
     // Mug : l'axe du corps n'est pas au centre de la boîte (l'anse la décale) ; rayon = demi-profondeur
-    const bn = new THREE.Box3().setFromObject(racine), rayon = (bn.max.z - bn.min.z) / 2;
+    const rayon = (bn.max.z - bn.min.z) / 2;
     const axe = new THREE.Vector2(opts.anse === "gauche" ? bn.max.x - rayon : bn.min.x + rayon, (bn.max.z + bn.min.z) / 2);
 
     racine.traverse(o => {
