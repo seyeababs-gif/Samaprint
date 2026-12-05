@@ -671,3 +671,4 @@ label.paie { border-left: 5px solid var(--c); }
 .vue-3d { position: relative; display: flex; justify-content: center; align-items: center; min-height: 300px; margin: .2rem auto .4rem; width: min(340px, 82vw); background: radial-gradient(closest-side, #f6f3ec, transparent); }
 .vue-3d canvas { display: block; }
 .chargement-3d { position: absolute; font-size: .85rem; color: var(--doux); }
+.adresse-atelier a { color: inherit; opacity: .85; font-size: .88rem; }

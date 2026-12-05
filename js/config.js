@@ -20,10 +20,13 @@ window.SAMA_CONFIG = {
     { id: "banlieue", label: "Banlieue (Pikine, Guédiawaye, Keur Massar, Rufisque)", prix: 2000, delai: "24–48 h" },
     { id: "thies", label: "Thiès, Mbour, Saly", prix: 3000, delai: "48 h" },
     { id: "regions", label: "Autres régions (Saint-Louis, Touba, Kaolack, Ziguinchor…)", prix: 3500, delai: "2–4 jours" },
-    { id: "retrait", label: "Retrait à l'atelier (Dakar)", prix: 0, delai: "Dès que prêt" }
+    { id: "retrait", label: "Retrait à l'atelier (Parcelles Assainies, U7)", prix: 0, delai: "Dès que prêt" }
   ],
   // Coût d'impression par face personnalisée
-  prixImpressionFace: 1500,
+  prixImpressionFace: 2000,
+  // Atelier (retrait des commandes, fiche Google)
+  adresse: "Parcelles Assainies, Unité 7, derrière le dépôt de gaz, Dakar",
+  carte: "https://www.google.com/maps/search/?api=1&query=Parcelles+Assainies+Unit%C3%A9+7+Dakar+S%C3%A9n%C3%A9gal",
   // Remises en volume (quantité minimum → % de remise)
   remisesVolume: [
     { min: 100, remise: 25 },

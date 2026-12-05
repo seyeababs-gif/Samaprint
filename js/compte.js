@@ -319,7 +319,7 @@
       faq: `<div class="faq">${FAQ.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div>`,
       tailles: `<p>Mesures du vêtement à plat, en centimètres (± 2 cm).</p><div class="scroll"><table class="tableau"><thead><tr><th>Taille</th><th>Largeur poitrine</th><th>Longueur</th></tr></thead><tbody>${[["XS", 45, 67], ["S", 48, 70], ["M", 51, 72], ["L", 54, 74], ["XL", 57, 76], ["XXL", 60, 78], ["3XL", 63, 80]].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>
         <p class="aide">Enfants : 2-4 ans (largeur 32 cm), 6-8 ans (36 cm), 10-12 ans (41 cm). Sweat : +2 cm. T-shirt femme : coupe ajustée.</p>`,
-      livraison: `<h3>Livraison</h3><ul class="liste-check">${CFG.livraison.map(z => `<li>${ico("check")}<span><b>${esc(z.label)}</b> : ${z.prix ? fcfa(z.prix) : "gratuit"}, ${esc(z.delai)}</span></li>`).join("")}</ul>
+      livraison: `<h3>Livraison</h3><p>Retrait gratuit à notre atelier : <b>${esc(CFG.adresse)}</b> (<a target="_blank" rel="noopener" href="${esc(CFG.carte)}">voir le plan</a>).</p><ul class="liste-check">${CFG.livraison.map(z => `<li>${ico("check")}<span><b>${esc(z.label)}</b> : ${z.prix ? fcfa(z.prix) : "gratuit"}, ${esc(z.delai)}</span></li>`).join("")}</ul>
         <h3>Retours et échanges</h3><p>Chaque article étant imprimé spécialement pour toi, il n'est ni repris ni échangé pour un changement d'avis ou de taille (vérifie le guide des tailles). En revanche, si ton article arrive abîmé, mal imprimé ou différent de l'aperçu validé, écris-nous sous 7 jours avec une photo : on le refait ou on te rembourse.</p>`,
       cgv: `<h3>1. Objet</h3><p>Les présentes conditions régissent les ventes d'articles personnalisés réalisées sur le site ${esc(CFG.nom)}.</p>
         <h3>2. Commande et paiement</h3><p>Le client valide l'aperçu de son article avant de commander. Le paiement se fait intégralement par Wave à la commande ; la production démarre dès réception du paiement. Le paiement à la livraison n'est pas proposé.</p>
@@ -328,7 +328,7 @@
         <h3>5. Production et livraison</h3><p>Délais indicatifs : 48 à 72 h de production, puis livraison selon la zone choisie.</p>
         <h3>6. Réclamations</h3><p>Toute réclamation doit être faite sous 7 jours après réception, photo à l'appui.</p>
         <h3>7. Données personnelles</h3><p>Les données collectées (nom, téléphone, adresse) servent uniquement à traiter la commande. Elles ne sont ni vendues ni cédées.</p>`,
-      contact: `<p>Le plus rapide : WhatsApp.</p><div class="cta"><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp("Bonjour, j'ai une question.")}">${ico("whatsapp")} Écrire sur WhatsApp</a></div><p class="doux">Numéro : +${esc(CFG.whatsapp)}</p>`
+      contact: `<p>Le plus rapide : WhatsApp.</p><div class="cta"><a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${lienWhatsApp("Bonjour, j'ai une question.")}">${ico("whatsapp")} Écrire sur WhatsApp</a></div><p class="doux">Numéro : +${esc(CFG.whatsapp)}</p><h3>Notre atelier</h3><p>${esc(CFG.adresse)}</p><div class="cta"><a class="btn btn-secondaire" target="_blank" rel="noopener" href="${esc(CFG.carte)}">Voir sur Google Maps</a></div>`
     };
     app.innerHTML = `<section class="bloc aide-page"><h1>Centre d'aide</h1>
       <nav class="filtres defile-x">${nav.map(([k, v]) => `<a class="chip ${k === s ? "on" : ""}" href="#/aide/${k}">${v}</a>`).join("")}</nav>

@@ -10,7 +10,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const app = $("#app");
   const produit = id => PRODUITS.find(p => p.id === id);
-  // Détail lisible d'un prix unitaire : « T-shirt 3 000 + impression 1 face 1 500 + design 1 000 »
+  // Détail lisible d'un prix unitaire : « T-shirt 3 000 + impression 1 face 2 000 + design 1 000 »
   const nb = n => Number(n).toLocaleString("fr-FR");
   const detailPrix = (nomProduit, prixProduit, faces, designs) => [`${nomProduit} ${nb(prixProduit)}`,
     faces ? `impression ${faces} face${faces > 1 ? "s" : ""} ${nb(faces * CFG.prixImpressionFace)}` : "",
@@ -1058,6 +1058,7 @@
       <h1>Merci ${esc(c.client.nom.split(" ")[0])}, commande reçue !</h1>
       <p>Numéro de commande <b class="code">${esc(c.id)}</b></p>
       <div class="apercus-modale">${c.lignes.flatMap(l => Object.values(l.apercus || {})).slice(0, 4).map(s => `<img src="${s}" alt="">`).join("")}</div>
+      ${c.livraison && c.livraison.zoneId === "retrait" ? `<div class="encart"><h2>Retrait à l'atelier</h2><p>Dès que ta commande est prête, on te prévient sur WhatsApp. Adresse : <b>${esc(CFG.adresse)}</b>.</p><a class="btn btn-secondaire" target="_blank" rel="noopener" href="${esc(CFG.carte)}">Voir sur Google Maps</a></div>` : ""}
       ${c.paiement === "livraison" ? `<div class="encart"><h2>Paiement à la livraison</h2><p>Prépare <b>${fcfa(c.totaux.total)}</b> en espèces ou par mobile money pour le livreur.</p></div>`
         : c.paiement === "wave" && CFG.waveActif ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2><p>Paie <b>${fcfa(c.totaux.total)}</b> en un clic, ta commande est confirmée automatiquement.</p><button class="btn btn-wave" id="btn-wave">Payer avec Wave</button></div>`
         : c.paiement === "wave" && p.lien ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2>
@@ -1186,6 +1187,7 @@
   icones();
   $("#annee").textContent = new Date().getFullYear();
   $("#lien-wa").href = lienWhatsApp("Bonjour Defnice, j'ai une question.");
+  if ($("#lien-carte")) $("#lien-carte").href = CFG.carte;
   majBadge();
   // Les designs publiés depuis l'admin rejoignent la marketplace (2 s max d'attente)
   Promise.race([window.Sama.Catalogue.charger(), new Promise(ok => setTimeout(() => ok([]), 2000))]).then(liste => {
