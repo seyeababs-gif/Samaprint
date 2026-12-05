@@ -27,9 +27,9 @@
       description: "100 % coton, 180 g/m². Coupe unisexe, confortable sous la chaleur de Dakar.",
       couleurs: COULEURS_TEXTILE, tailles: ["2-4 ans", "6-8 ans", "10-12 ans", ...TAILLES_ADULTE],
       vues: {
-        front: { label: "Devant", zone: { x: 130, y: 72, w: 240, h: 420, std: { x: 160, y: 92, w: 180, h: 298 } },
+        front: { label: "Devant", zone: { x: 135, y: 80, w: 230, h: 279, std: { x: 160, y: 92, w: 180, h: 267 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_FRONT, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140 M170 40 Q250 110 330 40", c); } },
-        back: { label: "Dos", zone: { x: 132, y: 62, w: 236, h: 430, std: { x: 160, y: 105, w: 180, h: 280 } },
+        back: { label: "Dos", zone: { x: 135, y: 70, w: 230, h: 279, std: { x: 160, y: 105, w: 180, h: 244 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140", c); } }
       }
     },
@@ -38,13 +38,13 @@
       description: "Piqué coton 220 g/m², col et boutonnière. Idéal pour les tenues d'entreprise.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 132, y: 92, w: 236, h: 398, std: { x: 270, y: 140, w: 100, h: 90 } },
+        front: { label: "Devant", zone: { x: 135, y: 95, w: 230, h: 279, std: { x: 270, y: 140, w: 95, h: 90 } },
           dessiner(ctx, c) {
             corps(ctx, TSHIRT_FRONT, c);
             remplir(ctx, "M170 40 L215 120 L250 92 Z M330 40 L285 120 L250 92 Z", ombre(c, -0.12), c);
             trait(ctx, "M250 92 L250 175 M240 112 L260 112 M240 140 L260 140 M240 166 L260 166", c);
           } },
-        back: { label: "Dos", zone: { x: 135, y: 70, w: 230, h: 425, std: { x: 160, y: 110, w: 180, h: 270 } },
+        back: { label: "Dos", zone: { x: 135, y: 75, w: 230, h: 279, std: { x: 160, y: 110, w: 180, h: 244 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); remplir(ctx, "M170 40 Q250 70 330 40 L330 52 Q250 82 170 52 Z", ombre(c, -0.12), c); } }
       }
     },
@@ -53,13 +53,13 @@
       description: "Molleton 280 g/m², poche kangourou. Parfait pour les soirées fraîches de l'harmattan.",
       couleurs: COULEURS_TEXTILE.filter(c => c.nom !== "Jaune soleil"), tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 130, y: 115, w: 240, h: 370, std: { x: 165, y: 168, w: 170, h: 200 } },
+        front: { label: "Devant", zone: { x: 135, y: 118, w: 230, h: 215, std: { x: 165, y: 168, w: 170, h: 165 } },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 -20 340 58 Q310 128 250 134 Q190 128 160 58 Z", ombre(c, -0.15), c);
             trait(ctx, "M160 400 L340 400 L372 486 L128 486 Z M232 134 L226 210 M268 134 L274 210 M106 506 L394 506", c);
           } },
-        back: { label: "Dos", zone: { x: 125, y: 180, w: 250, h: 320, std: { x: 160, y: 205, w: 180, h: 240 } },
+        back: { label: "Dos", zone: { x: 135, y: 180, w: 230, h: 279, std: { x: 160, y: 205, w: 180, h: 240 } },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 10 340 58 L320 120 Q250 140 180 120 Z", ombre(c, -0.1), c);
@@ -72,8 +72,8 @@
       description: "Coupe ajustée, col rond dégagé, coton doux 160 g/m².",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 150, y: 70, w: 200, h: 420, std: { x: 172, y: 102, w: 156, h: 274 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
-        back: { label: "Dos", zone: { x: 150, y: 60, w: 200, h: 430, std: { x: 170, y: 105, w: 160, h: 260 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
+        front: { label: "Devant", zone: { x: 150, y: 78, w: 200, h: 279, std: { x: 172, y: 102, w: 156, h: 255 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
+        back: { label: "Dos", zone: { x: 150, y: 68, w: 200, h: 279, std: { x: 170, y: 105, w: 160, h: 242 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
       }
     },
     {
@@ -81,8 +81,8 @@
       description: "Jersey coton 180 g/m², poignets côtelés. Pour l'harmattan et la clim.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 135, y: 72, w: 230, h: 420, std: { x: 160, y: 96, w: 180, h: 294 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
-        back: { label: "Dos", zone: { x: 135, y: 62, w: 230, h: 428, std: { x: 162, y: 105, w: 176, h: 280 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
+        front: { label: "Devant", zone: { x: 135, y: 80, w: 230, h: 279, std: { x: 160, y: 96, w: 180, h: 263 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
+        back: { label: "Dos", zone: { x: 135, y: 70, w: 230, h: 279, std: { x: 162, y: 105, w: 176, h: 244 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
       }
     },
     {
@@ -90,8 +90,8 @@
       description: "Léger et respirant, parfait pour le sport et la plage.",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 140, y: 150, w: 220, h: 345, std: { x: 166, y: 145, w: 168, h: 255 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
-        back: { label: "Dos", zone: { x: 140, y: 115, w: 220, h: 380, std: { x: 170, y: 120, w: 160, h: 270 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
+        front: { label: "Devant", zone: { x: 140, y: 145, w: 220, h: 279, std: { x: 166, y: 145, w: 168, h: 255 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
+        back: { label: "Dos", zone: { x: 140, y: 115, w: 220, h: 279, std: { x: 170, y: 120, w: 160, h: 270 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
       }
     },
     {
