@@ -21,7 +21,7 @@
     rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     rendu.setSize(largeur, hauteur);
     rendu.outputColorSpace = THREE.SRGBColorSpace;
-    rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.05;
+    rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.15;
     const cv = rendu.domElement; cv.style.touchAction = "none"; cv.style.cursor = "grab";
     conteneur.appendChild(cv);
 
@@ -52,6 +52,9 @@
     const teinte = new THREE.Color(opts.couleur || "#ffffff");
     const bf = (opts.boite && opts.boite.front) || [-0.3, 0.3, -0.4, 0.4], bb = (opts.boite && opts.boite.back) || bf;
     const cyl = opts.cyl || { arc: 1.6, y0: -0.6, y1: 0.6 };
+    // Mug : l'axe du corps n'est pas au centre de la boîte (l'anse la décale) ; rayon = demi-profondeur
+    const bn = new THREE.Box3().setFromObject(racine), rayon = (bn.max.z - bn.min.z) / 2;
+    const axe = new THREE.Vector2(opts.anse === "gauche" ? bn.max.x - rayon : bn.min.x + rayon, (bn.max.z + bn.min.z) / 2);
 
     racine.traverse(o => {
       if (!o.isMesh) return;
@@ -60,7 +63,7 @@
         Object.assign(sh.uniforms, {
           uFront: { value: tF || vide }, uBack: { value: tB || vide }, uTeinte: { value: teinte },
           uBoxF: { value: new THREE.Vector4(...bf) }, uBoxB: { value: new THREE.Vector4(...bb) },
-          uMug: { value: opts.type === "mug" ? 1 : 0 }, uCyl: { value: new THREE.Vector3(cyl.arc, cyl.y0, cyl.y1) },
+          uMug: { value: opts.type === "mug" ? 1 : 0 }, uCyl: { value: new THREE.Vector3(cyl.arc, cyl.y0, cyl.y1) }, uAxe: { value: axe }, uRayon: { value: rayon },
           uNorm: { value: o.matrixWorld.clone() }, // repère normalisé du modèle (pivot encore à l'identité)
         });
         sh.vertexShader = sh.vertexShader
@@ -69,7 +72,7 @@
         sh.fragmentShader = sh.fragmentShader
           .replace("#include <common>", `#include <common>
             uniform sampler2D uFront; uniform sampler2D uBack; uniform vec3 uTeinte; uniform vec4 uBoxF; uniform vec4 uBoxB;
-            uniform float uMug; uniform vec3 uCyl; varying vec3 vP; varying vec3 vN;
+            uniform float uMug; uniform vec3 uCyl; uniform vec2 uAxe; uniform float uRayon; varying vec3 vP; varying vec3 vN;
             vec4 motif(sampler2D t, vec4 bx, float x, float y) {
               vec2 uv = vec2((x - bx.x) / (bx.y - bx.x), (y - bx.z) / (bx.w - bx.z));
               if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
@@ -80,9 +83,9 @@
             diffuseColor.rgb = mix(diffuseColor.rgb, uTeinte * lumTissu, 0.92);
             vec4 d = vec4(0.0);
             if (uMug > 0.5) {
-              float r = length(vP.xz);
-              if (dot(normalize(vN.xz + 1e-5), normalize(vP.xz + 1e-5)) > 0.4 && r > 0.2) {
-                float ang = atan(vP.x, vP.z);
+              vec2 q = vP.xz - uAxe; float r = length(q);
+              if (dot(normalize(vN.xz + 1e-5), normalize(q + 1e-5)) > 0.4 && r > uRayon * 0.85 && r < uRayon * 1.08) {
+                float ang = atan(q.x, q.y);
                 vec2 uv = vec2(ang / uCyl.x + 0.5, (vP.y - uCyl.y) / (uCyl.z - uCyl.y));
                 if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) d = texture2D(uFront, uv);
               }
@@ -94,8 +97,11 @@
     });
 
     // Ombre au sol
-    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.12 }));
-    sol.rotation.x = -Math.PI / 2; sol.position.y = -1.02; sol.scale.set(0.9, 0.9, 1); scene.add(sol);
+    const ombre = document.createElement("canvas"); ombre.width = ombre.height = 128;
+    const og = ombre.getContext("2d"), gr = og.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, "rgba(0,0,0,.32)"); gr.addColorStop(1, "rgba(0,0,0,0)"); og.fillStyle = gr; og.fillRect(0, 0, 128, 128);
+    const sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ombre), transparent: true, depthWrite: false }));
+    sol.rotation.x = -Math.PI / 2; sol.position.y = bn.min.y - 0.02; sol.scale.set((bn.max.x - bn.min.x) * 1.1, (bn.max.z - bn.min.z) * 1.6, 1); scene.add(sol);
 
     // Rotation au doigt + balancement automatique au départ
     let rot = opts.rotation || 0, glisse = false, x0 = 0, vit = 0, touche = false, fini = false; const t0 = performance.now();
