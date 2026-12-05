@@ -71,7 +71,8 @@
           if (n) lumRef = Math.max(0.05, t / n * 1.08);
         }
       } catch (e) { /* texture non lisible : valeur par défaut */ }
-      if (opts.type === "mug") { m.roughness = 0.28; m.metalness = 0; } // céramique brillante
+      m.metalness = 0; // glTF met « métal » par défaut quand le modèle ne précise rien : le tissu paraîtrait gris
+      if (opts.type === "mug") m.roughness = 0.28; else m.roughness = Math.max(m.roughness ?? 1, 0.85); // céramique brillante / tissu mat
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, {
           uFront: { value: tF || vide }, uBack: { value: tB || vide }, uTeinte: { value: teinte },
