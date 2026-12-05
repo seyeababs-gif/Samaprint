@@ -7,6 +7,7 @@
   // Un « fichier » qui contient « / » vient d'un autre compte Higgsfield : chemin complet depuis l'hôte
   const url = f => (f.includes("/") ? HOTE : CDN) + f;
   const collection = [
+    { id: "pr-da-fass", nom: "Da Fass, Dial Diop Sangomar", createur: "Defnice Studio", prix: 1000, tags: ["Premium", "Sport", "Lutte", "Culture", "Dakar"], vitrine: "#ffffff", badge: "Nouveau", local: "designs/pr-da-fass", natW: 819 },
     // ----- Studio Defnice : 10 directions artistiques (déc. 2026) -----
     { id: "da-ndank-ndank-ukiyo", nom: "Ndank Ndank, ukiyo-e", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Wolof Expressions",  "Wolof",  "Art",  "Streetwear"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140325_56c71c1d-fa1f-456a-9abd-15cdb2784047" },
     { id: "da-car-rapide", nom: "Car Rapide Express", createur: "Defnice Studio", prix: 1000, tags: ["Premium",  "Studio",  "Dakar Street Culture",  "Dakar",  "Vintage"], vitrine: "#ffffff", badge: "Nouveau", fichier: "user_3N0geLH1OBUB0SGtLPAhAKYJ2ET/hf_20261204_140148_fb48dcda-c401-4982-b344-c93863dee885" },
