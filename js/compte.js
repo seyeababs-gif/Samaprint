@@ -18,7 +18,7 @@
     const pl = { mode: "centre", decalage: 0, taille: 1, face: "front" };
     const maillot = { nom: "", numero: "" };
     const avecMaillot = () => !!(p.vues.back && (maillot.nom || maillot.numero));
-    const PLACEMENTS_TEXTILE = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format"]];
+    const PLACEMENTS_TEXTILE = [["centre", "Centré"], ["haut", "Haut poitrine"], ["coeur", "Cœur"], ["grand", "Grand format (toute la zone)"]];
     const PLACEMENTS_OBJET = [["centre", "Centré"], ["grand", "Pleine surface"]];
     const prixUnit = () => p.prix + CFG.prixImpressionFace + (d.prix || 0) + (avecMaillot() ? CFG.prixImpressionFace : 0);
     const createurLien = d.boutique ? `<a href="#/boutique/${esc(d.boutique)}">${esc(d.createur)}</a>` : esc(d.createur);
@@ -81,7 +81,7 @@
       if (avecMaillot()) {
         await window.SamaEditeur.chargerPolice("Anton");
         ed.vue = "back";
-        const z = ed.zone;
+        const z = ed.zoneStd;
         let bas = z.y + z.h * 0.05;
         if (maillot.nom) {
           const o = ed.ajouterTexte(maillot.nom, { police: "Anton", taille: 60, espacement: 4, courbe: 10, y: 1 });

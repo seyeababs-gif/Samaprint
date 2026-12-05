@@ -27,9 +27,9 @@
       description: "100 % coton, 180 g/m². Coupe unisexe, confortable sous la chaleur de Dakar.",
       couleurs: COULEURS_TEXTILE, tailles: ["2-4 ans", "6-8 ans", "10-12 ans", ...TAILLES_ADULTE],
       vues: {
-        front: { label: "Devant", zone: { x: 160, y: 92, w: 180, h: 298 },
+        front: { label: "Devant", zone: { x: 130, y: 72, w: 240, h: 420, std: { x: 160, y: 92, w: 180, h: 298 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_FRONT, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140 M170 40 Q250 110 330 40", c); } },
-        back: { label: "Dos", zone: { x: 160, y: 105, w: 180, h: 280 },
+        back: { label: "Dos", zone: { x: 132, y: 62, w: 236, h: 430, std: { x: 160, y: 105, w: 180, h: 280 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); trait(ctx, "M104 192 L104 140 M396 192 L396 140", c); } }
       }
     },
@@ -38,13 +38,13 @@
       description: "Piqué coton 220 g/m², col et boutonnière. Idéal pour les tenues d'entreprise.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 270, y: 140, w: 100, h: 90 },
+        front: { label: "Devant", zone: { x: 132, y: 92, w: 236, h: 398, std: { x: 270, y: 140, w: 100, h: 90 } },
           dessiner(ctx, c) {
             corps(ctx, TSHIRT_FRONT, c);
             remplir(ctx, "M170 40 L215 120 L250 92 Z M330 40 L285 120 L250 92 Z", ombre(c, -0.12), c);
             trait(ctx, "M250 92 L250 175 M240 112 L260 112 M240 140 L260 140 M240 166 L260 166", c);
           } },
-        back: { label: "Dos", zone: { x: 160, y: 110, w: 180, h: 270 },
+        back: { label: "Dos", zone: { x: 135, y: 70, w: 230, h: 425, std: { x: 160, y: 110, w: 180, h: 270 } },
           dessiner(ctx, c) { corps(ctx, TSHIRT_BACK, c); remplir(ctx, "M170 40 Q250 70 330 40 L330 52 Q250 82 170 52 Z", ombre(c, -0.12), c); } }
       }
     },
@@ -53,13 +53,13 @@
       description: "Molleton 280 g/m², poche kangourou. Parfait pour les soirées fraîches de l'harmattan.",
       couleurs: COULEURS_TEXTILE.filter(c => c.nom !== "Jaune soleil"), tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 165, y: 168, w: 170, h: 200 },
+        front: { label: "Devant", zone: { x: 130, y: 115, w: 240, h: 370, std: { x: 165, y: 168, w: 170, h: 200 } },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 -20 340 58 Q310 128 250 134 Q190 128 160 58 Z", ombre(c, -0.15), c);
             trait(ctx, "M160 400 L340 400 L372 486 L128 486 Z M232 134 L226 210 M268 134 L274 210 M106 506 L394 506", c);
           } },
-        back: { label: "Dos", zone: { x: 160, y: 205, w: 180, h: 240 },
+        back: { label: "Dos", zone: { x: 125, y: 180, w: 250, h: 320, std: { x: 160, y: 205, w: 180, h: 240 } },
           dessiner(ctx, c) {
             corps(ctx, HOODIE_BODY, c);
             remplir(ctx, "M160 58 Q250 10 340 58 L320 120 Q250 140 180 120 Z", ombre(c, -0.1), c);
@@ -72,8 +72,8 @@
       description: "Coupe ajustée, col rond dégagé, coton doux 160 g/m².",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 172, y: 102, w: 156, h: 274 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
-        back: { label: "Dos", zone: { x: 170, y: 105, w: 160, h: 260 }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
+        front: { label: "Devant", zone: { x: 150, y: 70, w: 200, h: 420, std: { x: 172, y: 102, w: 156, h: 274 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "118"), c); } },
+        back: { label: "Dos", zone: { x: 150, y: 60, w: 200, h: 430, std: { x: 170, y: 105, w: 160, h: 260 } }, dessiner(ctx, c) { corps(ctx, FEMME.replace("{c}", "70"), c); } }
       }
     },
     {
@@ -81,8 +81,8 @@
       description: "Jersey coton 180 g/m², poignets côtelés. Pour l'harmattan et la clim.",
       couleurs: COULEURS_TEXTILE, tailles: TAILLES_ADULTE,
       vues: {
-        front: { label: "Devant", zone: { x: 160, y: 96, w: 180, h: 294 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
-        back: { label: "Dos", zone: { x: 162, y: 105, w: 176, h: 280 }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
+        front: { label: "Devant", zone: { x: 135, y: 72, w: 230, h: 420, std: { x: 160, y: 96, w: 180, h: 294 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "108"), c); } },
+        back: { label: "Dos", zone: { x: 135, y: 62, w: 230, h: 428, std: { x: 162, y: 105, w: 176, h: 280 } }, dessiner(ctx, c) { corps(ctx, LONGUES.replace("{c}", "64"), c); } }
       }
     },
     {
@@ -90,8 +90,8 @@
       description: "Léger et respirant, parfait pour le sport et la plage.",
       couleurs: COULEURS_TEXTILE, tailles: ["XS", "S", "M", "L", "XL", "XXL"],
       vues: {
-        front: { label: "Devant", zone: { x: 166, y: 145, w: 168, h: 255 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
-        back: { label: "Dos", zone: { x: 170, y: 120, w: 160, h: 270 }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
+        front: { label: "Devant", zone: { x: 140, y: 150, w: 220, h: 345, std: { x: 166, y: 145, w: 168, h: 255 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "124"), c); } },
+        back: { label: "Dos", zone: { x: 140, y: 115, w: 220, h: 380, std: { x: 170, y: 120, w: 160, h: 270 } }, dessiner(ctx, c) { corps(ctx, DEBARDEUR.replace("{c}", "76"), c); } }
       }
     },
     {
@@ -100,7 +100,7 @@
       couleurs: COULEURS_TEXTILE.filter(c => ["Blanc", "Noir", "Vert Sénégal", "Rouge", "Bleu nuit", "Sable"].includes(c.nom)),
       tailles: ["Unique"],
       vues: {
-        front: { label: "Devant", zone: { x: 168, y: 140, w: 164, h: 150 },
+        front: { label: "Devant", zone: { x: 150, y: 118, w: 200, h: 180, std: { x: 168, y: 140, w: 164, h: 150 } },
           dessiner(ctx, c) {
             corps(ctx, "M90 330 Q86 112 250 104 Q414 112 410 330 Z", c, false);
             trait(ctx, "M250 104 L250 330 M170 120 Q150 220 160 330 M330 120 Q350 220 340 330", c);
@@ -115,9 +115,9 @@
       couleurs: [{ nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Blanc", hex: "#ffffff" }, { nom: "Vert Sénégal", hex: "#00853F" }],
       tailles: ["Unique"],
       vues: {
-        front: { label: "Face A", zone: { x: 125, y: 270, w: 250, h: 240 },
+        front: { label: "Face A", zone: { x: 105, y: 250, w: 290, h: 280, std: { x: 125, y: 270, w: 250, h: 240 } },
           dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } },
-        back: { label: "Face B", zone: { x: 125, y: 270, w: 250, h: 240 },
+        back: { label: "Face B", zone: { x: 105, y: 250, w: 290, h: 280, std: { x: 125, y: 270, w: 250, h: 240 } },
           dessiner(ctx, c) { anses(ctx, c); corps(ctx, "M88 186 L412 186 L432 540 L68 540 Z", c, false); } }
       }
     },
@@ -126,7 +126,7 @@
       description: "45 × 45 cm, housse en toile de coton avec garnissage. Un cadeau qui marque.",
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Naturel", hex: "#efe4cc" }, { nom: "Noir", hex: "#141414" }, { nom: "Gris chiné", hex: "#a3a7ad" }, { nom: "Bleu ciel", hex: "#8ec5ee" }],
       tailles: ["45 × 45 cm"],
-      vues: { front: { label: "Face", zone: { x: 95, y: 125, w: 310, h: 310 }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
+      vues: { front: { label: "Face", zone: { x: 60, y: 100, w: 380, h: 370, std: { x: 95, y: 125, w: 310, h: 310 } }, dessiner(ctx, c) { corps(ctx, "M 74 112 Q 160 98 250 104 Q 340 98 426 112 Q 440 200 434 304 Q 440 408 426 496 Q 340 510 250 504 Q 160 510 74 496 Q 60 408 66 304 Q 60 200 74 112 Z", c, false); } } }
     },
     {
       id: "coque", nom: "Coque de téléphone", categorie: "Accessoires", prix: 3000,
@@ -134,7 +134,7 @@
       couleurs: [{ nom: "Blanc", hex: "#ffffff" }, { nom: "Noir", hex: "#141414" }, { nom: "Vert Sénégal", hex: "#00853F" }, { nom: "Rouge", hex: "#E31B23" }, { nom: "Bleu nuit", hex: "#1f2a44" }, { nom: "Rose", hex: "#f4b6c8" }, { nom: "Sable", hex: "#e6d5b3" }],
       libelleTaille: "Modèle",
       tailles: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 13 Pro", "iPhone 14", "iPhone 14 Pro", "iPhone 14 Pro Max", "iPhone 15", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 17", "iPhone 17 Pro", "iPhone 17 Pro Max", "Samsung A15", "Samsung A25", "Samsung A35", "Samsung S24", "Tecno Spark 20", "Tecno Camon 30", "Infinix Hot 40", "Redmi Note 13", "Autre modèle"],
-      vues: { front: { label: "Dos", zone: { x: 132, y: 162, w: 236, h: 360 },
+      vues: { front: { label: "Dos", zone: { x: 122, y: 150, w: 256, h: 372, std: { x: 132, y: 162, w: 236, h: 360 } },
         dessiner(ctx, c) {
           corps(ctx, "M 158 17 L 341 17 Q 388 17 388 64 L 388 499 Q 388 546 341 546 L 158 546 Q 111 546 111 499 L 111 64 Q 111 17 158 17 Z", c, false);
           remplir(ctx, "M 150 35 L 215 35 Q 237 35 237 57 L 237 129 Q 237 151 215 151 L 150 151 Q 128 151 128 129 L 128 57 Q 128 35 150 35 Z", "#1b1b1b", "#1b1b1b");

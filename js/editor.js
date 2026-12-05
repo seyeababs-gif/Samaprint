@@ -49,6 +49,8 @@
 
     // ---------- Accès ----------
     get zone() { return this.produit.vues[this.vue].zone; }
+    // Zone « standard » (poitrine / dos) pour les positions et tailles par défaut ; la zone complète reste imprimable
+    get zoneStd() { const z = this.zone; return z.std || z; }
     get liste() { return this.objets[this.vue]; }
     get selectionne() { return this.liste.find(o => o.id === this.selection) || null; }
 
@@ -99,7 +101,7 @@
 
     // ---------- Ajouts ----------
     ajouterTexte(texte = "Ton texte", style = {}) {
-      const z = this.zone;
+      const z = this.zoneStd;
       const o = { id: nouvelId(), type: "texte", texte, police: "Anton", couleur: lum(this.couleur) > 0.55 ? "#141414" : "#ffffff",
         taille: 48, gras: false, italique: false, contour: "", courbe: 0, espacement: 0,
         x: z.x + z.w / 2, y: z.y + z.h / 2, echelle: 1, rot: 0, ...style };
@@ -113,7 +115,7 @@
 
     async ajouterImage(src, meta = {}) {
       const img = await precharger(src);
-      const z = this.zone;
+      const z = this.zoneStd;
       const ratio = img.naturalWidth / img.naturalHeight || 1;
       const base = 300;
       const w = ratio >= 1 ? base : base * ratio, h = ratio >= 1 ? base / ratio : base;
@@ -121,7 +123,7 @@
       const o = { id: nouvelId(), type: "image", src, w, h, x: z.x + z.w / 2, y: z.y + z.h / 2, echelle, rot: 0,
         natW: Math.max(img.naturalWidth, ((window.SAMA_DESIGNS || []).find(d => d.id === meta.designId) || {}).natW || 0), vectoriel: /^data:image\/svg/.test(src),
         designId: meta.designId || null, prixDesign: meta.prix || 0, nom: meta.nom || "Image" };
-      if (meta.placement) Object.assign(o, placer(z, w, h, meta.placement));
+      if (meta.placement) Object.assign(o, placer(this.zone, w, h, meta.placement));
       else if (this.liste.length) {
         // Déjà du contenu : le visuel se place en haut, sans recouvrir le texte
         o.echelle = Math.min(o.echelle, (z.h * 0.4) / h);
@@ -161,7 +163,7 @@
     }
     centrer(axe = "x") {
       const o = this.selectionne; if (!o) return;
-      if (axe === "x") o.x = this.zone.x + this.zone.w / 2; else o.y = this.zone.y + this.zone.h / 2;
+      if (axe === "x") o.x = this.zone.x + this.zone.w / 2; else o.y = this.zoneStd.y + this.zoneStd.h / 2;
       this.changer(true);
     }
     miroir() { const o = this.selectionne; if (o) { o.miroir = !o.miroir; this.changer(true); } }
@@ -545,8 +547,10 @@
   /** Vignette autonome (catalogue, marketplace) : renvoie un canvas qui se complète au chargement. */
   // Placement d'un design dans la zone : centre, haut (poitrine), coeur (petit logo), grand ; décalage vertical et taille réglables
   const COEF = { centre: 0.78, haut: 0.62, coeur: 0.3, grand: 1 };
-  function placer(z, w, h, pl = {}) {
+  function placer(zone, w, h, pl = {}) {
     const mode = COEF[pl.mode] ? pl.mode : "centre";
+    // « Grand format » occupe toute la zone imprimable ; les autres positions se calent sur la zone standard
+    const z = mode === "grand" ? zone : (zone.std || zone);
     const sMax = Math.min((z.w * 0.96) / w, (z.h * 0.96) / h);
     const s = sMax * COEF[mode] * Math.min(1.25, Math.max(0.4, pl.taille || 1));
     const dw = w * s, dh = h * s;
@@ -556,7 +560,7 @@
     else if (mode === "grand") y = z.y + z.h / 2;
     else y = z.y + Math.min(z.h * 0.42, z.h - dh / 2);
     y += (pl.decalage || 0) * z.h;
-    y = Math.max(z.y + dh / 2, Math.min(z.y + z.h - dh / 2, y));
+    y = Math.max(zone.y + dh / 2, Math.min(zone.y + zone.h - dh / 2, y));
     return { x, y, echelle: s };
   }
 
@@ -567,7 +571,7 @@
     let objets = [];
     const dessiner = () => { ctx.setTransform(e, 0, 0, e, 0, 0); ctx.clearRect(0, 0, W, H); composer(ctx, { produit, vue, couleur, objets, e, cache, onLoad: dessiner }); };
     if (designSrc) precharger(designSrc).then(img => {
-      const z = produit.vues[vue].zone, r = img.naturalWidth / img.naturalHeight || 1;
+      const z0 = produit.vues[vue].zone, z = placement ? z0 : (z0.std || z0), r = img.naturalWidth / img.naturalHeight || 1;
       const w = r >= 1 ? 300 : 300 * r, h = r >= 1 ? 300 / r : 300;
       const pos = placement ? placer(z, w, h, placement) : (() => { const s = Math.min((z.w * 0.96) / w, (z.h * 0.8) / h); return { x: z.x + z.w / 2, y: z.y + (h * s) / 2 + z.h * 0.03, echelle: s }; })();
       objets = [{ type: "image", src: designSrc, w, h, x: pos.x, y: pos.y, echelle: pos.echelle, rot: 0 }];
