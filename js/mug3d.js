@@ -18,7 +18,8 @@
     cv.setAttribute("aria-label", "Mug en 3D : fais-le tourner avec ton doigt");
     conteneur.appendChild(cv);
     const x = cv.getContext("2d");
-    const S = cv.width, R = S * 0.27, H = S * 0.62, e = 0.2, cx = S * 0.46, haut = S * 0.2;
+    // Proportions du mug de base (330 ml) : corps droit, vue presque de face, grande anse en « D »
+    const S = cv.width, R = S * 0.27, H = R * 2.45, e = 0.09, cx = S * 0.43, haut = S * 0.17;
     const couleur = opts.couleur || "#ffffff", fonce = /^#(0|1|2)/.test(couleur);
     const arc = opts.arc || 1.7, hD = (opts.hauteurDesign || 0.8) * H;
 
@@ -35,25 +36,28 @@
       return lum;
     };
 
+    // Anse en « D » comme sur le mug de base : un tube épais, attaché sous le bord et au-dessus du fond
     function anse(devant) {
       const th = Math.PI / 2; // anse sur le côté droit quand rot = 0
       const sx = Math.sin(th + rot), cz = Math.cos(th + rot);
       if ((cz > 0) !== devant) return;
-      const y1 = haut + H * 0.2, y2 = haut + H * 0.74, d = R * 0.62;
-      x.lineCap = "round";
-      for (const [larg, coul] of [[R * 0.26, assombrir(couleur, fonce ? 1 : 0.74)], [R * 0.17, assombrir(couleur, fonce ? 1.6 : 0.96)]]) {
-        x.beginPath();
-        for (let t = 0; t <= 1.0001; t += 0.04) {
-          const rho = R * 0.96 + d * Math.sin(Math.PI * t);
-          const px = cx + rho * sx, py = y1 + (y2 - y1) * t + e * rho * cz;
-          t === 0 ? x.moveTo(px, py) : x.lineTo(px, py);
-        }
-        x.strokeStyle = coul; x.lineWidth = larg; x.stroke();
-      }
+      const yc = haut + H * 0.47, b = H * 0.31, a = R * 0.46, base = R * 0.86;
+      const point = t => { // t de 0 (attache haute) à 1 (attache basse), demi-ellipse extérieure
+        const ang = -Math.PI / 2 + Math.PI * t;
+        const rho = base + a * Math.cos(ang) + R * 0.08, y = yc + b * Math.sin(ang);
+        return [cx + rho * sx, y + e * rho * cz];
+      };
+      const trace = () => { x.beginPath(); for (let t = 0; t <= 1.0001; t += 0.025) { const [px, py] = point(t); t === 0 ? x.moveTo(px, py) : x.lineTo(px, py); } };
+      x.lineCap = "round"; x.lineJoin = "round";
+      const lum = 0.55 + 0.45 * Math.abs(sx);
+      trace(); x.strokeStyle = assombrir(couleur, fonce ? 0.9 : 0.66 + 0.12 * lum); x.lineWidth = R * 0.36; x.stroke();
+      trace(); x.strokeStyle = assombrir(couleur, fonce ? 1.4 : 0.84 + 0.14 * lum); x.lineWidth = R * 0.28; x.stroke();
+      x.save(); x.translate(-R * 0.03 * sx, -R * 0.02); trace(); x.strokeStyle = fonce ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.75)"; x.lineWidth = R * 0.05; x.stroke(); x.restore();
     }
 
     function dessiner() {
       x.clearRect(0, 0, S, cv.height);
+      x.fillStyle = "#f2efe8"; x.beginPath(); x.roundRect ? x.roundRect(0, 0, S, cv.height, 18 * dpr) : x.rect(0, 0, S, cv.height); x.fill();
       // ombre au sol
       const g = x.createRadialGradient(cx, haut + H + e * R + 4 * dpr, 2, cx, haut + H + e * R + 4 * dpr, R * 1.15);
       g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -67,7 +71,7 @@
         const xn = (i + pas / 2) / R - 1, a = Math.asin(Math.max(-1, Math.min(1, xn)));
         const px = cx - R + i, dy = e * R * Math.cos(a);
         const lum = colonne(a);
-        x.fillStyle = assombrir(couleur, fonce ? 0.6 + 0.9 * lum : 0.72 + 0.28 * lum);
+        x.fillStyle = assombrir(couleur, fonce ? 0.6 + 0.9 * lum : 0.8 + 0.2 * lum);
         x.fillRect(px, haut + dy, pas + 0.6, H);
         if (tex) {
           const theta = a - rot; // angle sur le mug (0 = centre du design)
@@ -79,8 +83,8 @@
           }
         }
         // ombrage et reflet
-        x.fillStyle = `rgba(0,0,0,${(1 - lum) * 0.45})`; x.fillRect(px, haut + dy, pas + 0.6, H);
-        const reflet = Math.exp(-Math.pow((xn + 0.42) / 0.09, 2)) * 0.55;
+        x.fillStyle = `rgba(0,0,0,${(1 - lum) * 0.32})`; x.fillRect(px, haut + dy, pas + 0.6, H);
+        const reflet = Math.exp(-Math.pow((xn + 0.5) / 0.07, 2)) * 0.6 + Math.exp(-Math.pow((xn - 0.62) / 0.12, 2)) * 0.22;
         if (reflet > 0.02) { x.fillStyle = `rgba(255,255,255,${reflet})`; x.fillRect(px, haut + dy, pas + 0.6, H); }
       }
       // ouverture
