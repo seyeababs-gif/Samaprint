@@ -371,6 +371,17 @@ async function api(req, res, route, q) {
     res.writeHead(200, { ...entetes, "Content-Length": taille });
     return fs.createReadStream(fichier).pipe(res);
   }
+  // Aperçu du produit designé d'une commande (lien partagé sur WhatsApp)
+  if (ressource === "apercu" && id && m === "GET") {
+    const c = idValide(id) && lire(f("commandes", id + ".json"));
+    const l = c && (c.lignes || [])[Math.max(0, parseInt(q.get("l") || "0") || 0)];
+    const ap = l && l.apercus ? (l.apercus[q.get("f")] || Object.values(l.apercus)[0]) : null;
+    const d = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(ap || "");
+    if (!d) erreur(404, "Aperçu indisponible");
+    const buf = Buffer.from(d[2], "base64");
+    res.writeHead(200, { "Content-Type": d[1], "Content-Length": buf.length, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" });
+    return res.end(buf);
+  }
   if (ressource === "image" && id) {
     const p = idValide(id) && lire(f("publies", id + ".json"));
     const mt = p && /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/s.exec(p.image || "");
@@ -590,7 +601,14 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/sitemap.xml") { res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(seo.sitemap()); }
     if (url.pathname === "/api/" || url.pathname === "/api" || url.pathname === "/api/index.php") return await api(req, res, url.searchParams.get("r") || "", url.searchParams);
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { erreur: "Méthode non autorisée" });
-    const pageSeo = seo.page(url.pathname);
+    let pageSeo = seo.page(url.pathname);
+    // Lien de suivi partagé sur WhatsApp : aperçu du produit designé
+    const ms = /^\/suivi\/([\w-]+)\/?$/.exec(url.pathname), cmd = ms && idValide(ms[1]) && lire(f("commandes", ms[1] + ".json"));
+    if (cmd) {
+      const noms = (cmd.lignes || []).map(l => `${l.nom}${l.couleurNom ? " " + l.couleurNom.toLowerCase() : ""}`).join(", ");
+      pageSeo = { ...pageSeo, titre: `Commande ${cmd.id} — ${noms} | Defnice`, description: `${noms} personnalisé(s), imprimé(s) à Dakar par Defnice.`,
+        image: `https://${SITE_HOTE}/api/?r=apercu/${cmd.id}`, canonique: `https://${SITE_HOTE}/suivi/${cmd.id}`, texte: "", noindex: true };
+    }
     if (pageSeo || /^\/(design|produit|creer|boutique|aide|merci|suivi)(\/[\w%-]+)?\/?$/.test(url.pathname)) return statique(req, res, "/index.html", pageSeo);
     statique(req, res, url.pathname);
   } catch (e) {

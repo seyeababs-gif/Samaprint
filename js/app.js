@@ -898,7 +898,11 @@
       };
       $("#v3d-partager").onclick = async () => {
         const b = await fabriquer(), f = new File([b], nomFichier, { type: "image/jpeg" });
-        const texte = `Regarde mon ${ed.produit.nom.toLowerCase()} personnalisé ! Crée le tien sur ${location.origin}`;
+        const vus = new Map(); Object.values(ed.objets).flat().forEach(o => { if (o && o.designId) vus.set(o.designId, o.nom); });
+        const coul = (ed.produit.couleurs.find(c => c.hex === ed.couleur) || {}).nom;
+        const texte = [`Regarde mon ${ed.produit.nom.toLowerCase()}${coul ? " " + coul.toLowerCase() : ""} personnalisé sur Defnice !`,
+          ...[...vus].map(([id, nom]) => `Design « ${nom} » : ${location.origin}/design/${id}?produit=${ed.produit.id}&couleur=${encodeURIComponent(ed.couleur)}`),
+          `Crée le tien : ${location.origin}/produit/${ed.produit.id}`].join("\n");
         try {
           if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: texte }); return; }
         } catch (e) { if (e && e.name === "AbortError") return; }
@@ -1071,9 +1075,19 @@
   function sessionSet(k, v) { try { sessionStorage.setItem(k, JSON.stringify({ ...v, lignes: v.lignes.map(l => ({ ...l, design: undefined })) })); } catch {} }
   function sessionGet(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }
 
+  // Message WhatsApp de commande : chaque produit avec ses designs et le lien de son aperçu
   function messageWhatsApp(c) {
-    return [`Bonjour ${CFG.nom},`, `Commande *${c.id}*`, ...c.lignes.map(l => `• ${l.nom} (${l.couleurNom}) : ${Object.entries(l.tailles).map(([k, n]) => `${k}×${n}`).join(", ")}`),
-      `Livraison : ${c.livraison.zone} — ${c.livraison.adresse}`, `Paiement : ${CFG.paiement[c.paiement].label}`, `Total : ${fcfa(c.totaux.total)}`, `Nom : ${c.client.nom} · ${c.client.telephone}`].join("\n");
+    const site = location.origin, api = `${site}/api/?r=apercu/${encodeURIComponent(c.id)}`;
+    const lignes = c.lignes.map((l, i) => {
+      const p = produit(l.produitId), qte = Object.values(l.tailles).reduce((a, b) => a + b, 0);
+      return [`*${i + 1}. ${l.nom}*${l.couleurNom ? " — " + l.couleurNom : ""}`,
+        `Tailles : ${Object.entries(l.tailles).map(([k, n]) => `${k}×${n}`).join(", ")}`,
+        ...(l.designs || []).map(d => `Design : ${d.nom} — ${site}/design/${d.id}`),
+        ...Object.keys(l.apercus || {}).map(v => `Aperçu ${((p && p.vues[v] && p.vues[v].label) || v).toLowerCase()} : ${api}&l=${i}&f=${v}`),
+        `Prix : ${fcfa(l.prixUnitaire)} × ${qte}`].join("\n");
+    });
+    return [`Bonjour ${CFG.nom},`, `Commande *${c.id}*`, `Voir ma commande : ${site}/suivi/${c.id}`, "", ...lignes.flatMap(t => [t, ""]),
+      `Livraison : ${c.livraison.zone} — ${c.livraison.adresse}`, `Paiement : ${CFG.paiement[c.paiement].label}`, `*Total : ${fcfa(c.totaux.total)}*`, `Nom : ${c.client.nom} · ${c.client.telephone}`].join("\n");
   }
 
   async function payerWave(id, btn) {
