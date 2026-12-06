@@ -87,13 +87,42 @@
     "": vueAccueil, produits: vueProduits, creer: vueCreer, designs: vueDesigns, volume: vueVolume,
     createurs: vueCreateurs, panier: vuePanier, commande: vueCommande, merci: vueMerci, suivi: vueSuivi
   };
-  // Adresses référencées par Google (/design/ID, /produit/ID, /designs, /produits) : on bascule sur la route #/… équivalente
+  // ---------- Adresses propres pour Google ----------
+  // Le site fonctionne avec des routes #/…, mais tous les liens affichent de vraies adresses (/designs, /design/ID,
+  // /aide/faq, /t-shirt-personnalise-dakar…) que Google peut explorer. Au clic, on bascule vers la route #/… équivalente.
+  const PAGES = window.SAMA_PAGES || [];
+  const ROUTES_SPA = ["design", "produit", "designs", "produits", "creer", "volume", "createurs", "boutique", "aide", "suivi", "compte", "panier", "commande", "merci", "page"];
+  const versHash = chemin => { // "/produit/tshirt?x=1" -> "#/creer/tshirt?x=1"
+    const [p, q] = chemin.split("?"), seg = p.replace(/^\/+|\/+$/g, "").split("/");
+    if (!seg[0]) return "#/" + (q ? "?" + q : "");
+    if (PAGES.some(x => x.slug === seg[0])) return "#/page/" + seg[0];
+    if (!ROUTES_SPA.includes(seg[0])) return null;
+    if (seg[0] === "produit") seg[0] = "creer";
+    return "#/" + seg.join("/") + (q ? "?" + q : "");
+  };
+  const versChemin = h => { // "#/page/slug" -> "/slug", "#/creer/tshirt" -> "/produit/tshirt"
+    const r = h.replace(/^#\/?/, "");
+    if (r.startsWith("page/")) return "/" + r.slice(5);
+    if (/^creer\/[\w-]+$/.test(r)) return "/produit/" + r.slice(6);
+    return "/" + r;
+  };
   (() => {
-    const m = /^\/(design|produit|designs|produits)(?:\/([\w-]+))?\/?$/.exec(location.pathname);
-    if (!m || location.hash) return;
-    const h = m[1] === "produit" ? "#/creer/" + m[2] : "#/" + m[1] + (m[2] ? "/" + m[2] : "");
-    history.replaceState(null, "", "/" + location.search + h);
+    if (location.hash || location.pathname === "/") return;
+    const h = versHash(location.pathname + location.search);
+    if (h) history.replaceState(null, "", "/" + h);
   })();
+  // Réécrit les liens #/… en vraies adresses (au rendu de chaque page)
+  const reecrireLiens = racine => (racine.querySelectorAll ? racine.querySelectorAll('a[href^="#/"], a[href="#"]') : []).forEach(a => {
+    const h = a.getAttribute("href"); if (h === "#") return; a.setAttribute("href", versChemin(h));
+  });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches && n.matches('a[href^="#/"]') ? reecrireLiens(n.parentNode || n) : reecrireLiens(n))))).observe(document.body, { childList: true, subtree: true });
+  reecrireLiens(document);
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || a.target === "_blank") return;
+    const href = a.getAttribute("href"); if (!href.startsWith("/") || href.startsWith("//")) return;
+    const h = versHash(href); if (!h) return;
+    e.preventDefault(); if (location.hash === h) routeur(); else location.hash = h;
+  });
   // Retour de Wave (?wave=ok&commande=DN-…) : on bascule vers la page de remerciement
   (() => {
     const u = new URLSearchParams(location.search);
@@ -110,14 +139,36 @@
     document.body.classList.toggle("mode-editeur", nom === "creer");
     (routes[nom] || vueAccueil)(params, query);
     const titreD = nom === "design" && DESIGNS.find(d => d.id === params[0]), titreP = nom === "creer" && PRODUITS.find(p => p.id === params[0]);
-    document.title = titreD ? `${titreD.nom} — T-shirt personnalisé | ${CFG.nom}` : titreP ? `${titreP.nom} personnalisé | ${CFG.nom}` : `${CFG.nom} — T-shirts personnalisés au Sénégal`;
+    if (nom !== "page") document.title = titreD ? `${titreD.nom} — T-shirt personnalisé | ${CFG.nom}` : titreP ? `${titreP.nom} personnalisé | ${CFG.nom}` : `${CFG.nom} — T-shirts personnalisés au Sénégal`;
     $$(".nav a, .barre-bas a").forEach(a => {
-      const h = a.getAttribute("href").replace(/^#\/?/, "").split(/[/?]/)[0];
+      const h = a.getAttribute("href").replace(/^#?\/?/, "").split(/[/?]/)[0].replace(/^produit$/, "creer");
       a.classList.toggle("actif", h === nom);
     });
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", routeur);
+
+  // ---------- Pages guides (référencement) : /t-shirt-personnalise-dakar… ----------
+  const remplirPrix = t => String(t).replace(/\{prix:([\w-]+)\}/g, (_, id) => { const p = produit(id); return p ? fcfa(p.prix + CFG.prixImpressionFace) : ""; });
+  routes.page = params => {
+    const pg = PAGES.find(x => x.slug === params[0]);
+    if (!pg) return vueAccueil();
+    document.title = remplirPrix(pg.titre);
+    const lies = pg.tag ? visibles(DESIGNS).filter(d => (d.tags || []).includes(pg.tag)).slice(0, 8) : [];
+    app.innerHTML = `<article class="bloc page-guide">
+      <nav class="ariane"><a href="#/">Accueil</a> › <span>${esc(pg.h1)}</span></nav>
+      <h1>${esc(pg.h1)}</h1>
+      <p class="chapeau">${esc(remplirPrix(pg.intro))}</p>
+      <div class="cta">${pg.liens.map(([t, h], i) => `<a class="btn ${i ? "btn-secondaire" : "btn-primaire"}" href="${esc(versHash(h) || h)}">${esc(t)}</a>`).join("")}</div>
+      ${pg.sections.map(s => `<h2>${esc(s.h2)}</h2><p>${esc(remplirPrix(s.texte))}</p>`).join("")}
+      ${lies.length ? `<h2>Designs à découvrir</h2><div class="grille-designs" id="guide-designs"></div>` : ""}
+      <h2>Questions fréquentes</h2>
+      <div class="faq">${pg.faq.map(([q, r]) => `<details open><summary>${esc(q)}</summary><p>${esc(remplirPrix(r))}</p></details>`).join("")}</div>
+      <h2>Nos autres guides</h2>
+      <ul class="liens-guides">${PAGES.filter(x => x.slug !== pg.slug).map(x => `<li><a href="#/page/${x.slug}">${esc(x.h1)}</a></li>`).join("")}</ul>
+    </article>`;
+    if (lies.length) remplirDesigns($("#guide-designs"), lies);
+  };
   // Outils partagés avec js/compte.js (pages compte, design, boutique, aide)
   window.SamaUI = { $, $$, esc, ico, fcfa, toast, afficherModale: (...a) => afficherModale(...a), miniature, produit, PRODUITS, DESIGNS, visibles, CFG, routes,
     remplirDesigns: (...a) => remplirDesigns(...a), lienWhatsApp, VITRINE, somme, detailPrix };
@@ -293,7 +344,11 @@
     }), { rootMargin: "200px" }) : null;
     const peindre = box => {
       const d = DESIGNS.find(x => x.id === box.dataset.vitrine);
-      if (d && !box.firstChild) box.appendChild(miniature(produit(box.dataset.produit) || produit("tshirt"), box.dataset.couleur || d.vitrine || VITRINE[d.id] || "#ffffff", d.mini || d.src, "front", 360));
+      if (d && !box.firstChild) {
+        const pr = produit(box.dataset.produit) || produit("tshirt");
+        box.appendChild(miniature(pr, box.dataset.couleur || d.vitrine || VITRINE[d.id] || "#ffffff", d.mini || d.src, "front", 360));
+        box.firstChild.setAttribute("aria-label", `${pr.nom} personnalisé avec le design ${d.nom}`);
+      }
     };
     $$("[data-vitrine]", el).forEach(b => (io ? io.observe(b) : peindre(b)));
   }

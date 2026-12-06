@@ -23,22 +23,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=202612051830">
+  <link rel="stylesheet" href="css/style.css?v=202612061200">
 </head>
 <body>
   <header class="entete">
-    <a class="logo" href="#/" aria-label="Defnice, accueil"><span class="logo-s"><img src="icons/logo-d-96.png?v=5" alt="" width="42" height="42"></span><span>Def<b>nice</b></span></a>
+    <a class="logo" href="/" aria-label="Defnice, accueil"><span class="logo-s"><img src="icons/logo-d-96.png?v=5" alt="" width="42" height="42"></span><span>Def<b>nice</b></span></a>
     <nav class="nav" aria-label="Navigation principale">
-      <a href="#/produits">Produits</a>
-      <a href="#/designs">Designs</a>
-      <a href="#/volume">Entreprises &amp; événements</a>
-      <a href="#/createurs">Créateurs</a>
-      <a href="#/aide">Aide</a>
-      <a href="#/suivi">Suivi</a>
+      <a href="/produits">Produits</a>
+      <a href="/designs">Designs</a>
+      <a href="/volume">Entreprises &amp; événements</a>
+      <a href="/createurs">Créateurs</a>
+      <a href="/aide">Aide</a>
+      <a href="/suivi">Suivi</a>
     </nav>
-    <a class="btn btn-primaire btn-entete" href="#/creer/tshirt">Créer mon article</a>
-    <a class="panier-btn" href="#/compte" aria-label="Mon compte" id="btn-compte"><span data-ico="utilisateur"></span></a>
-    <a class="panier-btn" href="#/panier" aria-label="Panier"><span data-ico="panier"></span><span class="badge" id="badge-panier" hidden>0</span></a>
+    <a class="btn btn-primaire btn-entete" href="/produit/tshirt">Créer mon article</a>
+    <a class="panier-btn" href="/compte" aria-label="Mon compte" id="btn-compte"><span data-ico="utilisateur"></span></a>
+    <a class="panier-btn" href="/panier" aria-label="Panier"><span data-ico="panier"></span><span class="badge" id="badge-panier" hidden>0</span></a>
   </header>
 
   <main id="app"></main>
@@ -46,35 +46,37 @@
   <footer class="pied-page">
     <div class="drapeau"><i></i><i></i><i></i></div>
     <div class="colonnes">
-      <div><a class="logo" href="#/"><span class="logo-s"><img src="icons/logo-d-96.png?v=5" alt="" width="42" height="42"></span><span>Def<b>nice</b></span></a><p>Textiles et objets personnalisés, imprimés à Dakar et livrés partout au Sénégal.</p><p class="adresse-atelier"><a id="lien-carte" target="_blank" rel="noopener">📍 Parcelles Assainies, Unité 7, derrière le dépôt de gaz, Dakar</a></p></div>
-      <div><h4>Boutique</h4><a href="#/produits">Produits</a><a href="#/designs">Marketplace</a><a href="#/volume">Entreprises &amp; événements</a></div>
-      <div><h4>Aide</h4><a href="#/aide">FAQ &amp; guide des tailles</a><a href="#/aide/livraison">Livraison &amp; retours</a><a href="#/aide/cgv">Conditions de vente</a><a href="#/suivi">Suivre ma commande</a><a id="lien-wa" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a><a href="#/createurs">Devenir créateur</a></div>
+      <div><a class="logo" href="/"><span class="logo-s"><img src="icons/logo-d-96.png?v=5" alt="" width="42" height="42"></span><span>Def<b>nice</b></span></a><p>Textiles et objets personnalisés, imprimés à Dakar et livrés partout au Sénégal.</p><p class="adresse-atelier"><a id="lien-carte" target="_blank" rel="noopener">📍 Parcelles Assainies, Unité 7, derrière le dépôt de gaz, Dakar</a></p></div>
+      <div><h4>Boutique</h4><a href="/produits">Produits</a><a href="/designs">Marketplace</a><a href="/volume">Entreprises &amp; événements</a></div>
+      <div class="guides"><h4>Guides</h4><a href="/t-shirt-personnalise-dakar">T-shirt personnalisé à Dakar</a><a href="/impression-t-shirt-senegal">Impression de t-shirts au Sénégal</a><a href="/maillot-personnalise-nom-numero">Maillot personnalisé avec nom et numéro</a><a href="/t-shirt-serigne-touba">T-shirts Serigne Touba</a><a href="/t-shirt-baye-fall">T-shirts Baye Fall et Mame Cheikh Ibra Fall</a><a href="/mug-personnalise-dakar">Mug personnalisé à Dakar</a><a href="/coque-telephone-personnalisee-senegal">Coque de téléphone personnalisée</a><a href="/t-shirt-anniversaire-mariage-bapteme">T-shirts pour anniversaire, mariage et baptême</a><a href="/t-shirt-entreprise-association">T-shirts et polos pour entreprises et associations</a><a href="/sweat-capuche-personnalise">Sweat à capuche personnalisé</a><a href="/cadeau-personnalise-senegal">Cadeaux personnalisés</a><a href="/t-shirt-supporter-lions-senegal">T-shirts de supporters des Lions</a></div>
+      <div><h4>Aide</h4><a href="/aide">FAQ &amp; guide des tailles</a><a href="/aide/livraison">Livraison &amp; retours</a><a href="/aide/cgv">Conditions de vente</a><a href="/suivi">Suivre ma commande</a><a id="lien-wa" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a><a href="/createurs">Devenir créateur</a></div>
     </div>
     <p class="copy">© <span id="annee"></span> Defnice · Dakar, Sénégal</p>
   </footer>
 
   <nav class="barre-bas" aria-label="Navigation mobile">
-    <a href="#/"><span data-ico="accueil"></span>Accueil</a>
-    <a href="#/produits"><span data-ico="grille"></span>Produits</a>
-    <a href="#/creer/tshirt" class="creer"><span data-ico="pinceau"></span>Créer</a>
-    <a href="#/designs"><span data-ico="designs"></span>Designs</a>
-    <a href="#/panier"><span data-ico="panier"></span>Panier<span class="badge" id="badge-panier-bas" hidden>0</span></a>
+    <a href="/"><span data-ico="accueil"></span>Accueil</a>
+    <a href="/produits"><span data-ico="grille"></span>Produits</a>
+    <a href="/produit/tshirt" class="creer"><span data-ico="pinceau"></span>Créer</a>
+    <a href="/designs"><span data-ico="designs"></span>Designs</a>
+    <a href="/panier"><span data-ico="panier"></span>Panier<span class="badge" id="badge-panier-bas" hidden>0</span></a>
   </nav>
 
   <div class="modale" id="modale" hidden><div class="modale-boite" role="dialog" aria-modal="true"><button class="fermer" data-fermer aria-label="Fermer"><span data-ico="fermer"></span></button><div id="modale-contenu"></div></div></div>
   <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/icons.js?v=202612051830"></script>
-  <script src="js/config.js?v=202612051830"></script>
-  <script src="js/products.js?v=202612051830"></script>
-  <script src="js/designs.js?v=202612051830"></script>
-  <script src="js/designs-senegal.js?v=202612051830"></script>
-  <script src="js/designs-premium.js?v=202612051830"></script>
-  <script src="js/store.js?v=202612051830"></script>
-  <script src="js/editor.js?v=202612051830"></script>
-  <script src="js/mug3d.js?v=202612051830"></script>
-  <script src="js/vue3d.js?v=202612051830"></script>
-  <script src="js/app.js?v=202612051830"></script>
-  <script src="js/compte.js?v=202612051830"></script>
+  <script src="js/icons.js?v=202612061200"></script>
+  <script src="js/config.js?v=202612061200"></script>
+  <script src="js/products.js?v=202612061200"></script>
+  <script src="js/designs.js?v=202612061200"></script>
+  <script src="js/designs-senegal.js?v=202612061200"></script>
+  <script src="js/designs-premium.js?v=202612061200"></script>
+  <script src="js/store.js?v=202612061200"></script>
+  <script src="js/editor.js?v=202612061200"></script>
+  <script src="js/mug3d.js?v=202612061200"></script>
+  <script src="js/vue3d.js?v=202612061200"></script>
+  <script src="js/pages-seo.js?v=202612061200"></script>
+  <script src="js/app.js?v=202612061200"></script>
+  <script src="js/compte.js?v=202612061200"></script>
 </body>
 </html>

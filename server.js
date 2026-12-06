@@ -586,12 +586,12 @@ http.createServer(async (req, res) => {
   try {
     if (redirectionDomaine(req, res)) return;
     if (url.pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nAllow: /api/?r=premium\nDisallow: /api/\nSitemap: https://${SITE_HOTE}/sitemap.xml\n`); }
+      return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /panier\nDisallow: /commande\nDisallow: /compte\nDisallow: /merci\nDisallow: /suivi\nAllow: /api/?r=premium\nDisallow: /api/\nSitemap: https://${SITE_HOTE}/sitemap.xml\n`); }
     if (url.pathname === "/sitemap.xml") { res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(seo.sitemap()); }
     if (url.pathname === "/api/" || url.pathname === "/api" || url.pathname === "/api/index.php") return await api(req, res, url.searchParams.get("r") || "", url.searchParams);
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { erreur: "Méthode non autorisée" });
     const pageSeo = seo.page(url.pathname);
-    if (pageSeo || /^\/(design|produit)\/[\w-]+\/?$/.test(url.pathname)) return statique(req, res, "/index.html", pageSeo);
+    if (pageSeo || /^\/(design|produit|creer|boutique|aide|merci|suivi)(\/[\w%-]+)?\/?$/.test(url.pathname)) return statique(req, res, "/index.html", pageSeo);
     statique(req, res, url.pathname);
   } catch (e) {
     if (e instanceof ErreurHttp) return json(res, e.code, { erreur: e.message });
