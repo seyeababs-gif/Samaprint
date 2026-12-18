@@ -126,9 +126,14 @@
   // Retour de Wave (?wave=ok&commande=DN-…) : on bascule vers la page de remerciement
   (() => {
     const u = new URLSearchParams(location.search);
-    if (u.get("commande") && u.get("wave")) history.replaceState(null, "", location.pathname + "#/merci/" + encodeURIComponent(u.get("commande")) + "?wave=" + (u.get("wave") === "ok" ? "ok" : "erreur"));
+    const cmd = (u.get("commande") || "").split("?")[0];  // PayDunya ajoute « ?token=… » à l'URL de retour
+    if (cmd && u.get("wave")) history.replaceState(null, "", location.pathname + "#/merci/" + encodeURIComponent(cmd) + "?wave=" + (u.get("wave") === "ok" ? "ok" : "erreur"));
+    if (cmd && u.get("pd")) history.replaceState(null, "", location.pathname + "#/merci/" + encodeURIComponent(cmd) + "?pd=" + (u.get("pd").startsWith("ok") ? "ok" : "erreur"));
   })();
-  window.Sama.api("paiement").then(r => { CFG.waveActif = !!(r && r.wave); }).catch(() => { CFG.waveActif = false; });
+  // Moyens de paiement en ligne activés côté serveur
+  const paiementEnLigne = window.Sama.api("paiement").then(r => { CFG.waveActif = !!(r && r.wave); CFG.paydunyaActif = !!(r && r.paydunya); })
+    .catch(() => { CFG.waveActif = false; CFG.paydunyaActif = false; });
+  const moyenVisible = (k, p) => p.actif !== false && (!p.serveur || (k === "paydunya" && CFG.paydunyaActif));
   function routeur() {
     const [chemin, qs] = (location.hash.replace(/^#\/?/, "") || "").split("?");
     const [nom, ...params] = chemin.split("/");
@@ -262,7 +267,7 @@
       <section class="bloc paiements">
         <h2>Paiement simple et sécurisé</h2>
         <p class="sous-titre">Tu paies ta commande avec Wave en quelques secondes, depuis ton téléphone. La production démarre dès réception du paiement.</p>
-        <div class="logos-paiement">${Object.values(CFG.paiement).filter(p => p.actif !== false).map(p => `<span style="--c:${p.couleur}">${esc(p.label)}</span>`).join("")}</div>
+        <div class="logos-paiement">${Object.entries(CFG.paiement).filter(([k, p]) => moyenVisible(k, p)).map(([, p]) => p).map(p => `<span style="--c:${p.couleur}">${esc(p.label)}</span>`).join("")}</div>
       </section>`;
 
     // Vidéo d'ambiance derrière le hero (pas en mode économie de données ni si l'utilisateur limite les animations)
@@ -985,6 +990,7 @@
   // ---------- Commande ----------
   function vueCommande() {
     if (!Panier.lignes().length) { location.hash = "#/panier"; return; }
+    if (CFG.paydunyaActif === undefined) { paiementEnLigne.then(() => { if (/^#\/commande/.test(location.hash)) vueCommande(); }); return; }
     const profil = window.Sama.Compte.profil() || {};
     const client = { nom: profil.nom, telephone: profil.telephone, email: profil.email, ...local.get("sama_client", {}) };
     let promo = null;
@@ -1003,8 +1009,8 @@
             <label>Instructions <small>(facultatif)</small><textarea name="note" rows="2" placeholder="Date souhaitée, point de repère…"></textarea></label>
           </fieldset>
           <fieldset><legend><span class="num">3</span> Paiement</legend>
-            ${Object.entries(CFG.paiement).filter(([, p]) => p.actif !== false).map(([k, p], i) => `<label class="radio paie" style="--c:${p.couleur}"><input type="radio" name="paiement" value="${k}" ${i === 0 ? "checked" : ""}>
-              <span><b>${esc(p.label)}</b><small>${k === "wave" ? "Paiement sécurisé, juste après la validation" : "Instructions après validation"}</small></span></label>`).join("")}
+            ${Object.entries(CFG.paiement).filter(([k, p]) => moyenVisible(k, p)).map(([k, p], i) => `<label class="radio paie" style="--c:${p.couleur}"><input type="radio" name="paiement" value="${k}" ${i === 0 ? "checked" : ""}>
+              <span><b>${esc(p.label)}</b><small>${esc(p.detail || (k === "wave" ? "Paiement sécurisé, juste après la validation" : "Instructions après validation"))}</small></span></label>`).join("")}
           </fieldset>
         </div>
         <aside class="resume"><div id="resume-commande"></div>
@@ -1065,6 +1071,10 @@
       }
       sessionSet("sama_derniere", cmd);
       Panier.vider();
+      if (cmd.paiement === "paydunya") {
+        btn.innerHTML = "Ouverture du paiement sécurisé…";
+        try { const r = await window.Sama.api("paiement/paydunya", { method: "POST", body: JSON.stringify({ commandeId: cmd.id }) }); if (r && r.url) { location.href = r.url; return; } } catch {}
+      }
       if (cmd.paiement === "wave" && CFG.waveActif) {
         btn.innerHTML = "Ouverture de Wave…";
         try { const r = await window.Sama.api("paiement/wave", { method: "POST", body: JSON.stringify({ commandeId: cmd.id }) }); if (r && r.url) { location.href = r.url; return; } } catch {}
@@ -1090,6 +1100,11 @@
       `Livraison : ${c.livraison.zone} — ${c.livraison.adresse}`, `Paiement : ${CFG.paiement[c.paiement].label}`, `*Total : ${fcfa(c.totaux.total)}*`, `Nom : ${c.client.nom} · ${c.client.telephone}`].join("\n");
   }
 
+  async function payerPayDunya(id, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "Ouverture du paiement…"; }
+    try { const r = await window.Sama.api("paiement/paydunya", { method: "POST", body: JSON.stringify({ commandeId: id }) }); location.href = r.url; }
+    catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = "Payer maintenant"; } }
+  }
   async function payerWave(id, btn) {
     if (btn) { btn.disabled = true; btn.textContent = "Ouverture de Wave…"; }
     try { const r = await window.Sama.api("paiement/wave", { method: "POST", body: JSON.stringify({ commandeId: id }) }); location.href = r.url; }
@@ -1097,22 +1112,23 @@
   }
   function vueMerci(params, q = {}) {
     const id = params[0];
-    if (q.wave && CFG.waveActif !== false) {
-      // Retour depuis Wave : on vérifie le paiement auprès du serveur
-      app.innerHTML = `<section class="bloc centre merci"><div class="modale-ok grand">${ico("check")}</div><h1 id="wave-titre">Vérification du paiement…</h1><p id="wave-texte">Un instant, nous confirmons ton paiement Wave.</p><div class="cta" id="wave-cta"></div></section>`;
+    if ((q.wave && CFG.waveActif !== false) || q.pd) {
+      // Retour depuis Wave ou PayDunya : on vérifie le paiement auprès du serveur
+      const pd = !!q.pd, etat = pd ? q.pd : q.wave, nomP = pd ? "" : " Wave";
+      app.innerHTML = `<section class="bloc centre merci"><div class="modale-ok grand">${ico("check")}</div><h1 id="wave-titre">Vérification du paiement…</h1><p id="wave-texte">Un instant, nous confirmons ton paiement${nomP}.</p><div class="cta" id="wave-cta"></div></section>`;
       let essais = 0;
       const verifier = async () => {
-        let r; try { r = await window.Sama.api("paiement/wave?commande=" + encodeURIComponent(id)); } catch { r = null; }
+        let r; try { r = await window.Sama.api((pd ? "paiement/paydunya" : "paiement/wave") + "?commande=" + encodeURIComponent(id)); } catch { r = null; }
         if (r && r.paye) {
           $("#wave-titre").textContent = "Paiement reçu, merci !";
           $("#wave-texte").innerHTML = `Ta commande <b class="code">${esc(id)}</b> est payée et part en production. Tu recevras des nouvelles sur WhatsApp.`;
           $("#wave-cta").innerHTML = `<a class="btn btn-primaire" href="#/suivi/${esc(id)}">Suivre ma commande</a>`;
-        } else if (q.wave === "ok" && ++essais < 6) setTimeout(verifier, 2500);
+        } else if (etat === "ok" && ++essais < 6) setTimeout(verifier, 2500);
         else {
-          $("#wave-titre").textContent = q.wave === "ok" ? "Paiement en cours de confirmation" : "Le paiement n'a pas abouti";
-          $("#wave-texte").innerHTML = q.wave === "ok" ? `Wave n'a pas encore confirmé. Ta commande <b class="code">${esc(id)}</b> sera mise à jour automatiquement.` : `Aucun montant n'a été débité. Tu peux réessayer.`;
-          $("#wave-cta").innerHTML = `<button class="btn btn-wave" id="re-wave">Payer avec Wave</button><a class="btn btn-secondaire" href="#/suivi/${esc(id)}">Suivre ma commande</a>`;
-          $("#re-wave").onclick = e => payerWave(id, e.target);
+          $("#wave-titre").textContent = etat === "ok" ? "Paiement en cours de confirmation" : "Le paiement n'a pas abouti";
+          $("#wave-texte").innerHTML = etat === "ok" ? `Le paiement n'est pas encore confirmé. Ta commande <b class="code">${esc(id)}</b> sera mise à jour automatiquement.` : `Aucun montant n'a été débité. Tu peux réessayer.`;
+          $("#wave-cta").innerHTML = `<button class="btn ${pd ? "btn-primaire" : "btn-wave"}" id="re-wave">${pd ? "Payer maintenant" : "Payer avec Wave"}</button><a class="btn btn-secondaire" href="#/suivi/${esc(id)}">Suivre ma commande</a>`;
+          $("#re-wave").onclick = e => (pd ? payerPayDunya : payerWave)(id, e.target);
         }
       };
       verifier();
@@ -1129,6 +1145,7 @@
       <div class="apercus-modale">${c.lignes.flatMap(l => Object.values(l.apercus || {})).slice(0, 4).map(s => `<img src="${s}" alt="">`).join("")}</div>
       ${c.livraison && c.livraison.zoneId === "retrait" ? `<div class="encart"><h2>Retrait à l'atelier</h2><p>Dès que ta commande est prête, on te prévient sur WhatsApp. Adresse : <b>${esc(CFG.adresse)}</b>.</p><a class="btn btn-secondaire" target="_blank" rel="noopener" href="${esc(CFG.carte)}">Voir sur Google Maps</a></div>` : ""}
       ${c.paiement === "livraison" ? `<div class="encart"><h2>Paiement à la livraison</h2><p>Prépare <b>${fcfa(c.totaux.total)}</b> en espèces ou par mobile money pour le livreur.</p></div>`
+        : c.paiement === "paydunya" ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement en ligne</h2><p>Paie <b>${fcfa(c.totaux.total)}</b> par Wave, Orange Money, Free Money ou carte : ta commande est confirmée automatiquement.</p><button class="btn btn-primaire" id="btn-pd">Payer maintenant</button></div>`
         : c.paiement === "wave" && CFG.waveActif ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2><p>Paie <b>${fcfa(c.totaux.total)}</b> en un clic, ta commande est confirmée automatiquement.</p><button class="btn btn-wave" id="btn-wave">Payer avec Wave</button></div>`
         : c.paiement === "wave" && p.lien ? `<div class="encart" style="--c:${p.couleur}"><h2>Paiement Wave</h2>
           <p>Montant à payer : <b>${fcfa(c.totaux.total)}</b></p>
@@ -1140,6 +1157,7 @@
       <a class="btn btn-secondaire" href="#/suivi/${esc(c.id)}">Suivre ma commande</a></div>
     </section>`;
     if ($("#btn-wave")) $("#btn-wave").onclick = e => payerWave(c.id, e.target);
+    if ($("#btn-pd")) $("#btn-pd").onclick = e => payerPayDunya(c.id, e.target);
   }
 
   async function vueSuivi(params) {

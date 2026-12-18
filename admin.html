@@ -121,7 +121,7 @@
           <select data-statut="${esc(x.id)}">${STATUTS.map(s => `<option ${s === x.statut ? "selected" : ""}>${s}</option>`).join("")}</select></div>
           <p><b>${esc(x.client.nom)}</b> · <a href="https://wa.me/${esc(String(x.client.telephone).replace(/\D/g, "").replace(/^(?!221)/, "221"))}" target="_blank" rel="noopener">${esc(x.client.telephone)}</a> ${x.client.email ? "· " + esc(x.client.email) : ""}<br>
           <span class="meta">${esc(x.livraison.zone)} — ${esc(x.livraison.adresse)} ${x.livraison.note ? "· « " + esc(x.livraison.note) + " »" : ""}</span><br>
-          <span class="meta">Paiement : ${esc(window.SAMA_CONFIG.paiement[x.paiement]?.label || x.paiement)} · Total <b>${fcfa(x.totaux?.total || 0)}</b></span></p>
+          <span class="meta">Paiement : ${esc(window.SAMA_CONFIG.paiement[x.paiement]?.label || x.paiement)} · Total <b>${fcfa(x.totaux?.total || 0)}</b>${x.paydunya ? ` · PayDunya : <b>${esc(x.paydunya.statut)}</b>${x.paydunya.moyen ? " (" + esc(x.paydunya.moyen) + ")" : ""}${x.paydunya.test ? " — TEST" : ""}${x.paydunya.recu ? ` · <a href="${esc(x.paydunya.recu)}" target="_blank" rel="noopener">reçu</a>` : ""}` : ""}${x.wave?.statut ? ` · Wave : <b>${esc(x.wave.statut)}</b>` : ""}</span></p>
           ${x.totaux?.promo ? `<p class="meta">Code promo ${esc(x.totaux.promo.code)} : -${fcfa(x.totaux.promo.remise)}</p>` : ""}
           <a class="btn btn-whatsapp" style="min-height:38px;padding:.4em 1em;font-size:.85rem" target="_blank" rel="noopener" href="${lienClient(x)}">Prévenir le client sur WhatsApp</a>
           ${x.alerte ? `<p class="alerte">⚠ ${esc(x.alerte)}. Vérifie le paiement reçu avant de lancer la production.</p>` : ""}

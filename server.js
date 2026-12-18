@@ -17,6 +17,10 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 // Paiement Wave (Wave Business API) : actif dès que WAVE_API_KEY est défini dans hPanel
 const WAVE_API_KEY = process.env.WAVE_API_KEY || "";
 const WAVE_WEBHOOK_SECRET = process.env.WAVE_WEBHOOK_SECRET || "";
+// Paiement PayDunya (Wave, Orange Money, Free Money, carte) : actif dès que les 3 clés sont définies dans hPanel.
+// PAYDUNYA_MODE=live pour les vrais paiements ; sinon mode test (sandbox).
+const PD = { master: process.env.PAYDUNYA_MASTER_KEY || "", prive: process.env.PAYDUNYA_PRIVATE_KEY || "", token: process.env.PAYDUNYA_TOKEN || "", live: process.env.PAYDUNYA_MODE === "live" };
+const PD_ACTIF = !!(PD.master && PD.prive && PD.token);
 const MAX_BODY = 25 * 1024 * 1024;
 const STATUTS = ["En attente de paiement", "Payée", "En production", "Expédiée", "Livrée", "Annulée"];
 
@@ -80,7 +84,7 @@ function catalogue() {
     livraison: Object.fromEntries(w.SAMA_CONFIG.livraison.map(z => [z.id, z.prix])),
     remises: [...w.SAMA_CONFIG.remisesVolume].sort((a, b) => b.min - a.min),
     paiements: Object.entries(w.SAMA_CONFIG.paiement).filter(([, p]) => p.actif !== false).map(([k]) => k),
-    impression: w.SAMA_CONFIG.prixImpressionFace, commission: w.SAMA_CONFIG.commissionCreateur || 0.7
+    impression: w.SAMA_CONFIG.prixImpressionFace, commission: w.SAMA_CONFIG.commissionCreateur || 0.7, CFG: w.SAMA_CONFIG
   };
 }
 function recalculer(lignes, zoneId, cat) {
@@ -243,6 +247,37 @@ function enregistrerPaiementWave(session) {
   console.log(`💸 Paiement Wave reçu : ${c.id} — ${session.amount} FCFA`);
   return c;
 }
+// ---------- PayDunya ----------
+async function paydunya(chemin, options = {}) {
+  let r, d = {};
+  try {
+    r = await fetch(`https://app.paydunya.com/${PD.live ? "api" : "sandbox-api"}/v1/${chemin}`, {
+      ...options, signal: AbortSignal.timeout(15000),
+      headers: { "Content-Type": "application/json", "PAYDUNYA-MASTER-KEY": PD.master, "PAYDUNYA-PRIVATE-KEY": PD.prive, "PAYDUNYA-TOKEN": PD.token }
+    });
+    d = await r.json().catch(() => ({}));
+  } catch (e) { console.warn("PayDunya injoignable :", e.message); throw new ErreurHttp(502, "Le paiement est momentanément injoignable, réessaie dans un instant"); }
+  return d;
+}
+// Vérifie une facture auprès de PayDunya (source de vérité) et marque la commande payée si tout concorde (idempotent)
+async function confirmerPayDunya(jeton) {
+  if (!/^[\w-]{6,80}$/.test(jeton || "")) return null;
+  const inv = await paydunya("checkout-invoice/confirm/" + encodeURIComponent(jeton));
+  if (inv.response_code !== "00") return null;
+  const id = String((inv.custom_data || {}).commande || "");
+  if (!idValide(id)) return null;
+  const fc = f("commandes", id + ".json"), c = lire(fc);
+  if (!c || !c.paydunya || c.paydunya.token !== jeton) return c || null;
+  if (c.paydunya.statut === "payé") return c;
+  const statut = String(inv.status || "").toLowerCase(), montant = parseInt((inv.invoice || {}).total_amount, 10) || 0;
+  if (statut !== "completed") { if (statut === "cancelled" || statut === "failed") { c.paydunya.statut = statut === "failed" ? "échoué" : "annulé"; ecrire(fc, c); } return c; }
+  if (montant < c.totaux.total) { c.alerte = `Paiement PayDunya incomplet : ${montant} FCFA reçus pour ${c.totaux.total}`; ecrire(fc, c); return c; }
+  c.paydunya = { ...c.paydunya, statut: "payé", montant, recu: inv.receipt_url || "", moyen: (inv.customer || {}).payment_method || "", date: new Date().toISOString(), test: !PD.live };
+  if (c.statut === STATUTS[0]) c.statut = STATUTS[1];
+  ecrire(fc, c);
+  console.log(`💸 Paiement PayDunya reçu : ${c.id} — ${montant} FCFA${PD.live ? "" : " (TEST)"}`);
+  return c;
+}
 function baseUrl(req) {
   const hote = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^\w.:-]/g, "");
   return "https://" + hote;
@@ -268,7 +303,50 @@ async function api(req, res, route, q) {
   if (!ressource) return json(res, 200, { ok: true, service: "Defnice API", node: process.version });
 
   // ----- Paiement Wave -----
-  if (ressource === "paiement" && !id && m === "GET") return json(res, 200, { wave: !!WAVE_API_KEY });
+  if (ressource === "paiement" && !id && m === "GET") return json(res, 200, { wave: !!WAVE_API_KEY, paydunya: PD_ACTIF, test: PD_ACTIF && !PD.live });
+  // ----- Paiement PayDunya -----
+  if (ressource === "paiement" && id === "paydunya") {
+    if (!PD_ACTIF) erreur(503, "Paiement en ligne pas encore activé");
+    const cid = txt(m === "POST" ? (await corps(req)).commandeId : q.get("commande"), 30);
+    const fc = idValide(cid) && f("commandes", cid + ".json"), c = fc && lire(fc);
+    if (!c) erreur(404, "Commande introuvable");
+    if (m === "GET") {
+      // Vérification au retour du client (au cas où la notification IPN arrive en retard)
+      if (c.paydunya && c.paydunya.token && c.paydunya.statut !== "payé") { try { await confirmerPayDunya(c.paydunya.token); } catch (e) { console.warn(e.message); } }
+      const maj = lire(fc);
+      return json(res, 200, { id: maj.id, statut: maj.statut, paye: !!(maj.paydunya && maj.paydunya.statut === "payé") });
+    }
+    if (m === "POST") {
+      if ((c.paydunya && c.paydunya.statut === "payé") || (c.wave && c.wave.statut === "payé")) erreur(409, "Cette commande est déjà payée");
+      if (c.statut === "Annulée") erreur(409, "Commande annulée");
+      const base = baseUrl(req), CFG = catalogue().CFG;
+      const inv = await paydunya("checkout-invoice/create", { method: "POST", body: JSON.stringify({
+        invoice: { total_amount: c.totaux.total, description: `Commande ${c.id} — ${(c.lignes || []).map(l => l.nom).join(", ")}`.slice(0, 250) },
+        store: { name: "Defnice", tagline: "T-shirts personnalisés, imprimés à Dakar", phone: CFG.whatsapp ? "+" + CFG.whatsapp : undefined,
+          postal_address: CFG.adresse, website_url: base, logo_url: base + "/icons/icone-512.png" },
+        custom_data: { commande: c.id },
+        actions: { return_url: `${base}/?pd=ok&commande=${c.id}`, cancel_url: `${base}/?pd=annule&commande=${c.id}`, callback_url: `${base}/api/?r=paydunya/ipn` }
+      }) });
+      if (inv.response_code !== "00" || !inv.token || !/^https:\/\//.test(inv.response_text || "")) {
+        console.warn("PayDunya refus :", inv.response_code, inv.response_text);
+        erreur(502, "Le paiement n'a pas pu être lancé : " + txt(inv.response_text || inv.description || "erreur PayDunya", 120));
+      }
+      c.paydunya = { statut: "en attente", token: inv.token, cree: new Date().toISOString(), test: !PD.live };
+      ecrire(fc, c);
+      return json(res, 200, { url: inv.response_text });
+    }
+  }
+  // Notification instantanée (IPN) de PayDunya : vérifiée par le hash de la clé principale, puis re-confirmée auprès de PayDunya
+  if (ressource === "paydunya" && id === "ipn" && m === "POST") {
+    if (!PD_ACTIF) erreur(503, "PayDunya non configuré");
+    const brut = await corpsBrut(req), u = new URLSearchParams(brut);
+    let hash = u.get("data[hash]") || "", jeton = u.get("data[invoice][token]") || "";
+    if (!hash) { try { const j = JSON.parse(brut); const d = j.data || j; hash = d.hash || ""; jeton = (d.invoice || {}).token || ""; } catch {} }
+    const attendu = crypto.createHash("sha512").update(PD.master).digest("hex");
+    if (!hash || hash.length !== attendu.length || !crypto.timingSafeEqual(Buffer.from(hash.toLowerCase()), Buffer.from(attendu))) erreur(401, "Signature invalide");
+    await confirmerPayDunya(jeton);
+    return json(res, 200, { ok: true });
+  }
   if (ressource === "paiement" && id === "wave") {
     if (!WAVE_API_KEY) erreur(503, "Paiement Wave pas encore activé");
     const cid = txt(m === "POST" ? (await corps(req)).commandeId : q.get("commande"), 30);
@@ -312,6 +390,7 @@ async function api(req, res, route, q) {
       if (!txt(cli.nom) || !/^[+\d][\d\s]{7,15}$/.test(txt(cli.telephone, 30))) erreur(400, "Nom ou téléphone invalide");
       if (!Array.isArray(c.lignes) || !c.lignes.length || c.lignes.length > 50) erreur(400, "Panier vide ou trop grand");
       if (!catalogue().paiements.includes(c.paiement)) erreur(400, "Moyen de paiement invalide");
+      if (c.paiement === "paydunya" && !PD_ACTIF) erreur(400, "Paiement en ligne pas encore activé : choisis un autre moyen de paiement");
       const liv = c.livraison || {}, zoneId = txt(liv.zoneId, 30);
       const [lignes, totaux] = recalculer(c.lignes, zoneId, catalogue());
       if (c.promo) {

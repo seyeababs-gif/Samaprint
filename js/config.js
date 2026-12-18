@@ -7,6 +7,9 @@ window.SAMA_CONFIG = {
   whatsapp: "221711113073",
   // Numéros marchands affichés au paiement (à remplacer)
   paiement: {
+    // PayDunya : Wave, Orange Money, Free Money et carte sur une seule page sécurisée.
+    // Affiché seulement quand les clés PAYDUNYA_* sont définies dans hPanel.
+    paydunya: { label: "Mobile Money ou carte", detail: "Wave, Orange Money, Free Money ou carte bancaire · paiement sécurisé", couleur: "#2563eb", serveur: true },
     // lien : lien marchand Wave Business (le montant de la commande est ajouté automatiquement)
     wave: { label: "Wave", numero: "71 111 30 73", couleur: "#1dc8f2", lien: "https://pay.wave.com/m/M_sn_pxAbnehhxZIT/c/sn/" },
     // actif: false = caché au paiement (en attente du vrai numéro)
